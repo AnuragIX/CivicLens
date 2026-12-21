@@ -158,8 +158,9 @@ function hashSeed(input: string): number {
 }
 
 /**
- * Deterministically offsets exact coordinates by 150-250 meters using a seeded hash
- * so public pins stay stable across reloads without revealing a citizen's doorstep.
+ * Deterministically offsets exact coordinates by 90-160 meters using a seeded hash
+ * so public pins stay stable across reloads and the real hazard always remains
+ * inside the ~200m generalized public circle without revealing a doorstep.
  */
 export function generalizeCoordinates(
   lat: number,
@@ -176,7 +177,7 @@ export function generalizeCoordinates(
   const u2 = h2 / 0x100000000;
 
   const angle = u1 * 2 * Math.PI;
-  const radiusMeters = 150 + u2 * 100; // [150m, 250m)
+  const radiusMeters = 90 + u2 * 70; // [90m, 160m) — inside 200m public circle
 
   const latOffset = (radiusMeters * Math.cos(angle)) / 111_320;
   const cosLat = Math.max(Math.abs(Math.cos((safeLat * Math.PI) / 180)), 0.01);

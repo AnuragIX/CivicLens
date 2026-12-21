@@ -276,7 +276,14 @@ export function LocationPicker({
 
   const handleUseCurrentLocation = () => {
     setGeoNotice(null);
-    if (typeof window === 'undefined' || !navigator.geolocation) {
+    if (typeof window === 'undefined') return;
+    if (!window.isSecureContext) {
+      setGeoNotice(
+        'Location access requires a secure connection (HTTPS or localhost). Click anywhere on the map or drag the red pin instead.'
+      );
+      return;
+    }
+    if (!navigator.geolocation) {
       setGeoNotice(
         'Location services are unavailable in this browser. Tap or drag the map pin manually.'
       );
@@ -295,21 +302,29 @@ export function LocationPicker({
           duration: 750,
         });
         setLocating(false);
-        setGeoNotice('Pin updated to your current GPS position.');
+        setGeoNotice('Pin updated to your approximate current location.');
       },
       (error) => {
         setLocating(false);
         if (error.code === error.PERMISSION_DENIED) {
           setGeoNotice(
-            'Location permission was declined. Click anywhere on the map or drag the red pin instead.'
+            'Location permission was denied. Allow location access in browser settings, or place the red pin directly on the map.'
+          );
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          setGeoNotice(
+            'Your device could not determine a location right now (no GPS/network fix). Please click the map or drag the red pin manually.'
+          );
+        } else if (error.code === error.TIMEOUT) {
+          setGeoNotice(
+            'Location lookup timed out after 10 seconds. Please retry or click directly on the map to set the pin.'
           );
         } else {
           setGeoNotice(
-            'Could not read device GPS right now. You can place the red pin directly on the map.'
+            'Could not read device location right now. You can place the red pin directly on the map.'
           );
         }
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30_000 }
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }
     );
   };
 

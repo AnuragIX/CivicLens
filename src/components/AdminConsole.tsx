@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { CivicButton } from '@/components/CivicButton';
 import {
+  formatLocationLabel,
   formatTimestamp,
   getProgressBadgeClasses,
   getSeverityBadgeClasses,
@@ -234,7 +235,7 @@ function PendingReviewCard({
             <p className="flex items-center gap-1.5 pt-1 text-xs text-slate-600 dark:text-slate-400">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>
-                {report.locality} ({report.city}, {report.state})
+                {formatLocationLabel(report.locality, report.city, report.state)}
               </span>
             </p>
           </div>
@@ -973,7 +974,8 @@ export function AdminConsole() {
                         {report.title}
                       </h3>
                       <p className="text-xs text-slate-700 dark:text-slate-300">
-                        {report.category} · {report.locality}
+                        {report.category} ·{' '}
+                        {formatLocationLabel(report.locality, report.city, report.state)}
                       </p>
                       <p className="font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
                         Confirmations: {report.upvotes} · Public Pin:{' '}
@@ -1051,7 +1053,8 @@ export function AdminConsole() {
                     {report.title}
                   </h3>
                   <p className="text-xs text-slate-700 dark:text-slate-300">
-                    {report.category} · {report.locality}
+                    {report.category} ·{' '}
+                    {formatLocationLabel(report.locality, report.city, report.state)}
                   </p>
                 </div>
 

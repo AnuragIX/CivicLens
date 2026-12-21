@@ -14,6 +14,32 @@ export function escapeHtml(raw: string): string {
     .replaceAll("'", '&#39;');
 }
 
+/**
+ * Joins locality, city, and state without repeating city/state names that
+ * already appear inside the locality string (case-insensitive).
+ */
+export function formatLocationLabel(
+  locality: string,
+  city?: string | null,
+  state?: string | null
+): string {
+  const cleanLocality = locality.trim().replace(/,+$/, '');
+  const cleanCity = city?.trim() ?? '';
+  const cleanState = state?.trim() ?? '';
+
+  const lowerLocality = cleanLocality.toLowerCase();
+  const parts: string[] = [];
+  if (cleanLocality) parts.push(cleanLocality);
+  if (cleanCity && !lowerLocality.includes(cleanCity.toLowerCase())) {
+    parts.push(cleanCity);
+  }
+  if (cleanState && !lowerLocality.includes(cleanState.toLowerCase())) {
+    parts.push(cleanState);
+  }
+
+  return parts.join(', ');
+}
+
 export function getSeverityColorHex(severity: ReportSeverity): string {
   if (severity === 'High') return '#DC2626';
   if (severity === 'Medium') return '#D97706';

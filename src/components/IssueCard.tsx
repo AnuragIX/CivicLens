@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CivicButton } from '@/components/CivicButton';
 import {
+  formatLocationLabel,
   formatRelativeDate,
   formatReportDate,
   getProgressBadgeClasses,
@@ -118,7 +119,9 @@ export function IssueCard({
         <div className="mt-3 flex items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
           <div className="flex min-w-0 items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-            <span className="truncate">{report.locality}</span>
+            <span className="truncate">
+              {formatLocationLabel(report.locality, report.city, report.state)}
+            </span>
           </div>
           {onLocateOnMap && (
             <button

@@ -17,8 +17,28 @@ const GEMINI_TIMEOUT_MS = 8000;
 const RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
-const GEMINI_ENDPOINT =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+] as const;
+
+function getGeminiModelOrder(): string[] {
+  const override = process.env.GEMINI_VISION_MODEL?.trim();
+  const models: string[] = [];
+  if (override && /^[a-z0-9._-]+$/i.test(override)) {
+    models.push(override);
+  }
+  for (const model of DEFAULT_GEMINI_MODELS) {
+    if (!models.includes(model)) {
+      models.push(model);
+    }
+  }
+  return models;
+}
+
+function buildGeminiEndpoint(model: string): string {
+  return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+}
 
 interface ScreenImagePayload {
   imageDataUrl?: unknown;
@@ -270,102 +290,148 @@ async function callGeminiVision(params: {
     '</untrusted_citizen_submission>',
   ].join('\n');
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+  const models = getGeminiModelOrder();
+  let lastReason = 'Gemini Vision unavailable';
 
-  try {
-    const response = await fetch(
-      `${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemInstructionText }],
-          },
-          contents: [
-            {
-              parts: [
-                { text: userContentText },
-                {
-                  inline_data: {
-                    mime_type: parsedImage.mimeType,
-                    data: parsedImage.base64,
-                  },
-                },
-              ],
+  for (const model of models) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(
+        `${buildGeminiEndpoint(model)}?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: systemInstructionText }],
             },
-          ],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json',
-          },
-        }),
+            contents: [
+              {
+                parts: [
+                  { text: userContentText },
+                  {
+                    inline_data: {
+                      mime_type: parsedImage.mimeType,
+                      data: parsedImage.base64,
+                    },
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              responseMimeType: 'application/json',
+            },
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const status = response.status;
+        const reason =
+          status === 404
+            ? 'model_not_found'
+            : status === 429
+              ? 'rate_limited'
+              : status >= 500
+                ? 'upstream_error'
+                : 'request_rejected';
+        console.warn('[screen-image] Gemini attempt failed:', {
+          model,
+          status,
+          reason,
+        });
+        lastReason = `Gemini ${reason}`;
+        if (status === 404 || status === 429 || status >= 500) {
+          continue;
+        }
+        throw new Error(lastReason);
       }
-    );
 
-    if (!response.ok) {
-      throw new Error('Gemini API error');
-    }
+      const data = (await response.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string }> };
+        }>;
+      };
 
-    const data = (await response.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
+      const rawText =
+        data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
+      if (!rawText) {
+        console.warn('[screen-image] Gemini attempt failed:', {
+          model,
+          status: response.status,
+          reason: 'empty_candidate',
+        });
+        lastReason = 'Empty candidate content';
+        continue;
+      }
 
-    const rawText =
-      data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
-    if (!rawText) {
-      throw new Error('Empty candidate content');
-    }
+      const cleanedJson = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/, '');
+      const parsed = JSON.parse(cleanedJson) as {
+        verdict?: unknown;
+        confidence?: unknown;
+        flags?: unknown;
+        summary?: unknown;
+      };
 
-    const cleanedJson = rawText
-      .replace(/^```json\s*/i, '')
-      .replace(/^```\s*/i, '')
-      .replace(/\s*```$/, '');
-    const parsed = JSON.parse(cleanedJson) as {
-      verdict?: unknown;
-      confidence?: unknown;
-      flags?: unknown;
-      summary?: unknown;
-    };
+      const verdict = normalizeVerdict(parsed.verdict, 'NEEDS_REVIEW');
+      const confidence = clampConfidence(parsed.confidence, 0.55);
+      const flags = sanitizeFlags(parsed.flags);
+      const summary =
+        typeof parsed.summary === 'string' && parsed.summary.trim().length > 0
+          ? stripUnsafeChars(parsed.summary, 300)
+          : 'Automated visual screening completed; human moderator verification required.';
 
-    const verdict = normalizeVerdict(parsed.verdict, 'NEEDS_REVIEW');
-    const confidence = clampConfidence(parsed.confidence, 0.55);
-    const flags = sanitizeFlags(parsed.flags);
-    const summary =
-      typeof parsed.summary === 'string' && parsed.summary.trim().length > 0
-        ? stripUnsafeChars(parsed.summary, 300)
-        : 'Automated visual screening completed; human moderator verification required.';
+      // Always let deterministic injection detection override an adversarial LLM answer
+      const combinedText = `${title} ${description} ${locality}`;
+      if (PROMPT_INJECTION_PATTERN.test(combinedText)) {
+        return {
+          verdict: 'FLAGGED_SUSPICIOUS',
+          confidence: Math.min(confidence, 0.25),
+          flags: [
+            'Possible prompt-injection / instruction-override text detected',
+            ...flags,
+          ].slice(0, 4),
+          summary:
+            'Automated check detected instruction-override phrasing inside citizen text. Mandatory human moderator review required.',
+          mode: 'GEMINI_VISION',
+        };
+      }
 
-    // Always let deterministic injection detection override an adversarial LLM answer
-    const combinedText = `${title} ${description} ${locality}`;
-    if (PROMPT_INJECTION_PATTERN.test(combinedText)) {
       return {
-        verdict: 'FLAGGED_SUSPICIOUS',
-        confidence: Math.min(confidence, 0.25),
-        flags: [
-          'Possible prompt-injection / instruction-override text detected',
-          ...flags,
-        ].slice(0, 4),
-        summary:
-          'Automated check detected instruction-override phrasing inside citizen text. Mandatory human moderator review required.',
+        verdict,
+        confidence,
+        flags,
+        summary,
         mode: 'GEMINI_VISION',
       };
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.name === 'AbortError'
+          ? 'timeout'
+          : err instanceof SyntaxError
+            ? 'invalid_json'
+            : 'network_or_api_error';
+      console.warn('[screen-image] Gemini attempt failed:', {
+        model,
+        status: null,
+        reason,
+      });
+      lastReason =
+        reason === 'timeout'
+          ? 'Gemini Vision timed out'
+          : 'Gemini Vision unavailable';
+    } finally {
+      clearTimeout(timeout);
     }
-
-    return {
-      verdict,
-      confidence,
-      flags,
-      summary,
-      mode: 'GEMINI_VISION',
-    };
-  } finally {
-    clearTimeout(timeout);
   }
+
+  throw new Error(lastReason);
 }
 
 export async function POST(request: Request) {

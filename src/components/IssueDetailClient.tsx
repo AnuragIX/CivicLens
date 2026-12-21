@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { CivicButton } from '@/components/CivicButton';
 import {
+  formatLocationLabel,
   formatReportDate,
   formatTimestamp,
   getProgressBadgeClasses,
@@ -335,7 +336,9 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700 dark:text-slate-300">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <MapPin className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              <span>{report.locality}</span>
+              <span>
+                {formatLocationLabel(report.locality, report.city, report.state)}
+              </span>
             </span>
             <span className="text-xs text-slate-600 dark:text-slate-400">
               Reported {formatReportDate(report.created_at)}
@@ -393,7 +396,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
               <IssueMiniMap
                 publicLat={report.public_lat}
                 publicLng={report.public_lng}
-                locality={report.locality}
+                locality={formatLocationLabel(report.locality, report.city, report.state)}
                 severity={report.severity}
               />
             </div>
