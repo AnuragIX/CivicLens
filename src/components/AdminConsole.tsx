@@ -81,7 +81,8 @@ function getAiVerdictMeta(verdict: AiVerdict): {
   if (verdict === 'LIKELY_VALID') {
     return {
       label: 'LIKELY VALID',
-      classes: 'border-civic-teal-border bg-civic-teal-bg text-civic-teal',
+      classes:
+        'border-civic-teal-border bg-civic-teal-bg text-civic-teal dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300',
       icon: CheckCircle2,
     };
   }
@@ -89,27 +90,28 @@ function getAiVerdictMeta(verdict: AiVerdict): {
     return {
       label: 'FLAGGED SUSPICIOUS',
       classes:
-        'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson',
+        'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-300',
       icon: ShieldAlert,
     };
   }
   return {
     label: 'NEEDS REVIEW',
-    classes: 'border-civic-amber-border bg-civic-amber-bg text-civic-amber',
+    classes:
+      'border-civic-amber-border bg-civic-amber-bg text-civic-amber dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300',
     icon: AlertTriangle,
   };
 }
 
 function AuditTrailDrawer({ entries }: { entries: AuditLogEntry[] }) {
   return (
-    <details className="group border-t border-slate-400/30 pt-3">
-      <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between rounded-2xl px-2.5 text-xs font-semibold text-civic-navy hover:bg-slate-300/40">
+    <details className="group border-t border-slate-400/30 pt-3 dark:border-slate-600/40">
+      <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between rounded-2xl px-2.5 text-xs font-semibold text-civic-navy hover:bg-slate-300/40 dark:text-sky-300 dark:hover:bg-slate-700/40">
         <span className="inline-flex items-center gap-1.5">
-          <History className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
+          <History className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400" aria-hidden="true" />
           <span>Audit Trail ({entries.length})</span>
         </span>
         <ChevronDown
-          className="h-4 w-4 text-slate-600 transition-transform group-open:rotate-180"
+          className="h-4 w-4 text-slate-600 transition-transform group-open:rotate-180 dark:text-slate-400"
           aria-hidden="true"
         />
       </summary>
@@ -117,21 +119,21 @@ function AuditTrailDrawer({ entries }: { entries: AuditLogEntry[] }) {
         {entries.map((entry, idx) => (
           <li
             key={`${entry.timestamp}-${idx}`}
-            className="flex flex-col gap-0.5 border-b border-slate-400/25 pb-2 text-xs last:border-b-0 last:pb-0"
+            className="flex flex-col gap-0.5 border-b border-slate-400/25 pb-2 text-xs last:border-b-0 last:pb-0 dark:border-slate-600/40"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-civic-ink">
+              <span className="font-semibold text-civic-ink dark:text-slate-100">
                 {entry.action}{' '}
-                <span className="rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                <span className="rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   {entry.actor}
                 </span>
               </span>
-              <span className="font-mono text-[10px] tabular-nums text-slate-600">
+              <span className="font-mono text-[10px] tabular-nums text-slate-600 dark:text-slate-400">
                 {formatTimestamp(entry.timestamp)}
               </span>
             </div>
             {entry.note && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
+              <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
                 {entry.note}
               </p>
             )}
@@ -180,12 +182,12 @@ function PendingReviewCard({
 
   return (
     <article className="civic-neu-card p-4 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/30 pb-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/30 pb-3 dark:border-slate-600/40">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <span className="font-mono text-xs font-bold tabular-nums text-civic-navy">
+          <span className="font-mono text-xs font-bold tabular-nums text-civic-navy dark:text-sky-300">
             {report.tracking_id}
           </span>
-          <span className="civic-neu-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-civic-navy">
+          <span className="civic-neu-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-civic-navy dark:text-slate-200">
             {report.category}
           </span>
           <span
@@ -194,7 +196,7 @@ function PendingReviewCard({
             {report.severity} Priority
           </span>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+        <span className="inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300">
           <Clock className="h-3 w-3" aria-hidden="true" />
           <span>Pending Human Review</span>
         </span>
@@ -203,8 +205,8 @@ function PendingReviewCard({
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Private Evidence + Comparison Map */}
         <div className="space-y-4 lg:col-span-6">
-          <div className="overflow-hidden rounded-[20px] border border-slate-300/70 bg-slate-200 shadow-inner">
-            <div className="h-52 w-full overflow-hidden bg-slate-200 sm:h-56">
+          <div className="overflow-hidden rounded-[20px] border border-slate-300/70 bg-slate-200 shadow-inner dark:border-slate-700 dark:bg-slate-800">
+            <div className="h-52 w-full overflow-hidden bg-slate-200 dark:bg-slate-800 sm:h-56">
               {report.image_data ? (
                 <img
                   src={report.image_data}
@@ -212,29 +214,29 @@ function PendingReviewCard({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full items-center justify-center px-4 text-center text-xs text-slate-600">
+                <div className="flex h-full items-center justify-center px-4 text-center text-xs text-slate-600 dark:text-slate-400">
                   No photographic evidence attached
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-between gap-2 border-t border-slate-300/70 bg-white/85 px-3 py-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
+            <div className="flex items-center justify-between gap-2 border-t border-slate-300/70 bg-white/85 px-3 py-2 dark:border-slate-700 dark:bg-slate-900/85">
+              <span className="inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300">
                 <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>EXIF Stripped on Device</span>
               </span>
-              <span className="font-mono text-[10px] font-medium text-slate-600">
+              <span className="font-mono text-[10px] font-medium text-slate-600 dark:text-slate-400">
                 Private queue preview
               </span>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-lg font-bold text-civic-ink">{report.title}</h3>
-            <p className="text-sm leading-relaxed text-slate-700">
+            <h3 className="text-lg font-bold text-civic-ink dark:text-slate-100">{report.title}</h3>
+            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               {report.description}
             </p>
-            <p className="flex items-center gap-1.5 pt-1 text-xs text-slate-600">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+            <p className="flex items-center gap-1.5 pt-1 text-xs text-slate-600 dark:text-slate-400">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>
                 {report.locality} ({report.city}, {report.state})
               </span>
@@ -242,7 +244,7 @@ function PendingReviewCard({
           </div>
 
           <div className="civic-neu-inset p-3.5">
-            <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-700">
+            <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
               Exact vs. Public Privacy Comparison
             </h4>
             <AdminComparisonMap
@@ -259,11 +261,11 @@ function PendingReviewCard({
         <div className="flex flex-col gap-4 lg:col-span-6">
           <div className="civic-neu-inset p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-civic-ink">
-                <Sparkles className="h-3.5 w-3.5 text-civic-navy" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-civic-ink dark:text-slate-100">
+                <Sparkles className="h-3.5 w-3.5 text-civic-navy dark:text-sky-400" aria-hidden="true" />
                 <span>Advisory AI Pre-Screening</span>
               </span>
-              <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">
+              <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {modeLabel}
               </span>
             </div>
@@ -275,17 +277,17 @@ function PendingReviewCard({
                 <VerdictIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{aiMeta.label}</span>
               </span>
-              <span className="rounded-full bg-white/75 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-civic-ink">
+              <span className="rounded-full bg-white/75 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-civic-ink dark:bg-slate-800 dark:text-slate-200">
                 Confidence: {confidenceText}
               </span>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-slate-700">
+            <p className="mt-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               {report.ai_screening.summary}
             </p>
 
             {report.ai_screening.flags.length > 0 ? (
-              <ul className="mt-3 space-y-1 rounded-2xl border border-slate-300/70 bg-white/60 p-3 text-xs text-civic-ink">
+              <ul className="mt-3 space-y-1 rounded-2xl border border-slate-300/70 bg-white/60 p-3 text-xs text-civic-ink dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
                 {report.ai_screening.flags.map((flag, i) => (
                   <li key={`${flag}-${i}`} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-civic-crimson" aria-hidden="true" />
@@ -294,14 +296,14 @@ function PendingReviewCard({
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 rounded-2xl border border-civic-teal-border/70 bg-civic-teal-bg/80 px-3 py-2 text-xs font-medium text-teal-800">
+              <p className="mt-3 rounded-2xl border border-civic-teal-border/70 bg-civic-teal-bg/80 px-3 py-2 text-xs font-medium text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300">
                 No automated warning flags raised.
               </p>
             )}
 
-            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-civic-amber-border bg-civic-amber-bg px-3 py-2 text-[11px] leading-relaxed text-civic-ink">
+            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-civic-amber-border bg-civic-amber-bg px-3 py-2 text-[11px] leading-relaxed text-civic-ink dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-100">
               <AlertTriangle
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-civic-amber"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-civic-amber dark:text-amber-300"
                 aria-hidden="true"
               />
               <span>
@@ -312,10 +314,10 @@ function PendingReviewCard({
           </div>
 
           {/* Approve & Publish box */}
-          <div className="civic-neu-inset p-4 ring-1 ring-emerald-600/25">
+          <div className="civic-neu-inset p-4 ring-1 ring-emerald-600/25 dark:ring-emerald-400/30">
             <label
               htmlFor={`note-${report.id}`}
-              className="block text-xs font-bold text-civic-ink"
+              className="block text-xs font-bold text-civic-ink dark:text-slate-100"
             >
               Moderator Approval Note (Optional)
             </label>
@@ -325,7 +327,7 @@ function PendingReviewCard({
               value={adminNote}
               onChange={(e) => setAdminNote(e.target.value)}
               placeholder="e.g. Visible road hazard confirmed; safe for public map"
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300/80 bg-white/85 px-3 text-xs text-civic-ink placeholder:text-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300/80 bg-white/85 px-3 text-xs text-civic-ink placeholder:text-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-slate-700 dark:bg-slate-900/85 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
             <CivicButton
               variant="emerald"
@@ -357,8 +359,8 @@ function PendingReviewCard({
             </CivicButton>
 
             {rejectOpen && (
-              <div className="mt-3 space-y-3 border-t border-slate-400/30 pt-3">
-                <p className="text-[11px] font-medium text-civic-ink">
+              <div className="mt-3 space-y-3 border-t border-slate-400/30 pt-3 dark:border-slate-600/40">
+                <p className="text-[11px] font-medium text-civic-ink dark:text-slate-200">
                   Select a quick-pick reason or write your own. Rejecting{' '}
                   <strong>permanently deletes the photo</strong> (
                   <code className="font-mono">image_data = null</code>).
@@ -378,7 +380,7 @@ function PendingReviewCard({
                         className={`rounded-full border px-2.5 py-1 text-left text-[11px] font-medium transition-colors ${
                           active
                             ? 'border-civic-crimson bg-civic-crimson text-white'
-                            : 'border-civic-crimson-border bg-white/80 text-civic-crimson hover:bg-red-50'
+                            : 'border-civic-crimson-border bg-white/80 text-civic-crimson hover:bg-red-50 dark:border-red-500/40 dark:bg-slate-900/70 dark:text-red-300 dark:hover:bg-red-950/50'
                         }`}
                       >
                         {chip}
@@ -403,7 +405,7 @@ function PendingReviewCard({
                       setRejectError(null);
                     }}
                     placeholder="Enter reason for rejection & evidence purge…"
-                    className="min-h-[44px] w-full rounded-xl border border-civic-crimson-border bg-white/85 px-3 text-xs text-civic-ink placeholder:text-slate-500 focus:border-civic-crimson focus:outline-none focus:ring-2 focus:ring-civic-crimson/20"
+                    className="min-h-[44px] w-full rounded-xl border border-civic-crimson-border bg-white/85 px-3 text-xs text-civic-ink placeholder:text-slate-500 focus:border-civic-crimson focus:outline-none focus:ring-2 focus:ring-civic-crimson/20 dark:border-red-500/40 dark:bg-slate-900/85 dark:text-slate-100 dark:placeholder:text-slate-400"
                   />
                 </div>
 
@@ -627,14 +629,14 @@ export function AdminConsole() {
     return (
       <div className="mx-auto max-w-md px-4 py-14 sm:py-20">
         <section className="civic-neu-card p-6 text-center sm:p-8">
-          <div className="civic-neu-inset mx-auto flex h-12 w-12 items-center justify-center rounded-full text-civic-navy">
+          <div className="civic-neu-inset mx-auto flex h-12 w-12 items-center justify-center rounded-full text-civic-navy dark:text-sky-300">
             <KeyRound className="h-6 w-6" aria-hidden="true" />
           </div>
 
-          <h1 className="mt-4 text-xl font-bold text-civic-ink">
+          <h1 className="mt-4 text-xl font-bold text-civic-ink dark:text-slate-100">
             Admin Verification Console
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
             Private moderation queue showing exact coordinates and unapproved
             photographic evidence.
           </p>
@@ -660,7 +662,7 @@ export function AdminConsole() {
                   setPinError(null);
                 }}
                 placeholder={IS_FOUR_DIGIT_PIN ? '••••' : 'Enter team passcode'}
-                className={`civic-neu-inset min-h-[52px] w-full border-0 px-4 text-center font-mono text-civic-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 ${
+                className={`civic-neu-inset min-h-[52px] w-full border-0 px-4 text-center font-mono text-civic-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400 ${
                   IS_FOUR_DIGIT_PIN ? 'text-2xl tracking-[0.5em]' : 'text-sm tracking-normal'
                 }`}
               />
@@ -699,14 +701,14 @@ export function AdminConsole() {
       {/* Header & Utility Bar */}
       <header className="civic-neu-card flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800">
+          <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800 dark:text-teal-300">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Human Verification Console · Unlocked</span>
           </span>
-          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-civic-ink">
+          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
             Moderation &amp; Privacy Review Queue
           </h1>
-          <p className="mt-0.5 text-xs text-slate-700">
+          <p className="mt-0.5 text-xs text-slate-700 dark:text-slate-300">
             Inspect evidence, compare exact vs. generalized coordinates, and
             approve or permanently purge submissions.
           </p>
@@ -794,37 +796,37 @@ export function AdminConsole() {
 
       {/* Live Summary Strip */}
       <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="civic-neu-card-sm p-4 ring-1 ring-amber-600/25">
-          <dt className="text-xs font-semibold text-amber-800">
+        <div className="civic-neu-card-sm p-4 ring-1 ring-amber-600/25 dark:ring-amber-400/30">
+          <dt className="text-xs font-semibold text-amber-800 dark:text-amber-300">
             Pending Review
           </dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink">
+          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink dark:text-slate-100">
             {loading ? '—' : pendingReports.length}
           </dd>
         </div>
-        <div className="civic-neu-card-sm p-4 ring-1 ring-teal-600/25">
-          <dt className="text-xs font-semibold text-teal-800">
+        <div className="civic-neu-card-sm p-4 ring-1 ring-teal-600/25 dark:ring-teal-400/30">
+          <dt className="text-xs font-semibold text-teal-800 dark:text-teal-300">
             Approved &amp; Live
           </dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink">
+          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink dark:text-slate-100">
             {loading ? '—' : approvedReports.length}
           </dd>
         </div>
-        <div className="civic-neu-card-sm p-4 ring-1 ring-red-600/25">
-          <dt className="text-xs font-semibold text-civic-crimson">
+        <div className="civic-neu-card-sm p-4 ring-1 ring-red-600/25 dark:ring-red-400/30">
+          <dt className="text-xs font-semibold text-civic-crimson dark:text-red-400">
             Rejected &amp; Purged
           </dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink">
+          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink dark:text-slate-100">
             {loading ? '—' : rejectedReports.length}
           </dd>
         </div>
         <div className="civic-neu-card-sm p-4">
-          <dt className="text-xs font-semibold text-civic-navy">AI-Flagged</dt>
+          <dt className="text-xs font-semibold text-civic-navy dark:text-sky-300">AI-Flagged</dt>
           <dd className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums text-civic-ink">
+            <span className="text-2xl font-bold tabular-nums text-civic-ink dark:text-slate-100">
               {loading ? '—' : aiFlaggedCount}
             </span>
-            <span className="text-[11px] text-slate-600">advisory flags</span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">advisory flags</span>
           </dd>
         </div>
       </dl>
@@ -864,8 +866,8 @@ export function AdminConsole() {
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl px-4 text-xs font-semibold transition-colors sm:w-auto sm:justify-start ${
                 active
-                  ? 'bg-civic-navy text-white shadow-sm'
-                  : 'text-slate-700 hover:text-civic-ink'
+                  ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                  : 'text-slate-700 hover:text-civic-ink dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               <span>{tab.label}</span>
@@ -873,7 +875,7 @@ export function AdminConsole() {
                 className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${
                   active
                     ? 'bg-white/20 text-white'
-                    : 'bg-white/75 text-civic-ink'
+                    : 'bg-white/75 text-civic-ink dark:bg-slate-800 dark:text-slate-200'
                 }`}
               >
                 {tab.count}
@@ -932,7 +934,7 @@ export function AdminConsole() {
                     )}
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <span className="font-mono text-xs font-bold text-civic-navy">
+                        <span className="font-mono text-xs font-bold text-civic-navy dark:text-sky-300">
                           {report.tracking_id}
                         </span>
                         <span
@@ -941,13 +943,13 @@ export function AdminConsole() {
                           {report.public_progress}
                         </span>
                       </div>
-                      <h3 className="text-base font-bold text-civic-ink">
+                      <h3 className="text-base font-bold text-civic-ink dark:text-slate-100">
                         {report.title}
                       </h3>
-                      <p className="text-xs text-slate-700">
+                      <p className="text-xs text-slate-700 dark:text-slate-300">
                         {report.category} · {report.locality}
                       </p>
-                      <p className="font-mono text-[11px] tabular-nums text-slate-600">
+                      <p className="font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
                         Confirmations: {report.upvotes} · Public Pin:{' '}
                         {report.public_lat.toFixed(4)}°,{' '}
                         {report.public_lng.toFixed(4)}°
@@ -1011,18 +1013,18 @@ export function AdminConsole() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="font-mono text-xs font-bold text-civic-navy">
+                    <span className="font-mono text-xs font-bold text-civic-navy dark:text-sky-300">
                       {report.tracking_id}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-civic-crimson-border bg-civic-crimson-bg px-2.5 py-0.5 text-[11px] font-semibold text-civic-crimson">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-civic-crimson-border bg-civic-crimson-bg px-2.5 py-0.5 text-[11px] font-semibold text-civic-crimson dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-300">
                       <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                       <span>Rejected</span>
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-civic-ink">
+                  <h3 className="text-base font-bold text-civic-ink dark:text-slate-100">
                     {report.title}
                   </h3>
-                  <p className="text-xs text-slate-700">
+                  <p className="text-xs text-slate-700 dark:text-slate-300">
                     {report.category} · {report.locality}
                   </p>
                 </div>
@@ -1030,8 +1032,8 @@ export function AdminConsole() {
                 <span
                   className={`inline-flex max-w-full items-center gap-1.5 break-words rounded-2xl border px-3 py-1.5 text-[11px] font-semibold sm:rounded-full sm:py-1 ${
                     report.image_data === null
-                      ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800'
-                      : 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson'
+                      ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300'
+                      : 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-300'
                   }`}
                 >
                   <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1043,8 +1045,8 @@ export function AdminConsole() {
                 </span>
               </div>
 
-              <div className="civic-neu-inset mt-3 px-4 py-3 text-xs text-slate-700">
-                <strong className="font-semibold text-civic-ink">
+              <div className="civic-neu-inset mt-3 px-4 py-3 text-xs text-slate-700 dark:text-slate-300">
+                <strong className="font-semibold text-civic-ink dark:text-slate-100">
                   Rejection Reason:
                 </strong>{' '}
                 {report.rejection_reason ?? 'No reason recorded'}

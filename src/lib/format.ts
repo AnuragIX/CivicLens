@@ -22,22 +22,22 @@ export function getSeverityColorHex(severity: ReportSeverity): string {
 
 export function getSeverityBadgeClasses(severity: ReportSeverity): string {
   if (severity === 'High') {
-    return 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson';
+    return 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-300';
   }
   if (severity === 'Medium') {
-    return 'border-civic-amber-border bg-civic-amber-bg text-civic-amber';
+    return 'border-civic-amber-border bg-civic-amber-bg text-civic-amber dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300';
   }
-  return 'border-civic-teal-border bg-civic-teal-bg text-civic-teal';
+  return 'border-civic-teal-border bg-civic-teal-bg text-civic-teal dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300';
 }
 
 export function getProgressBadgeClasses(progress: PublicProgress): string {
   if (progress === 'Marked Resolved') {
-    return 'border-civic-teal-border bg-civic-teal-bg text-civic-teal';
+    return 'border-civic-teal-border bg-civic-teal-bg text-civic-teal dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300';
   }
   if (progress === 'Community Highlighted') {
-    return 'border-civic-amber-border bg-civic-amber-bg text-civic-amber';
+    return 'border-civic-amber-border bg-civic-amber-bg text-civic-amber dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300';
   }
-  return 'border-civic-border bg-slate-50 text-civic-navy';
+  return 'border-civic-border bg-slate-50 text-civic-navy dark:border-slate-600/70 dark:bg-slate-800/80 dark:text-sky-300';
 }
 
 export function formatReportDate(iso: string): string {

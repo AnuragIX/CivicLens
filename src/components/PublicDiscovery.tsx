@@ -42,8 +42,8 @@ const CivicMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="civic-map-grid flex h-[440px] items-center justify-center rounded-[28px] border border-civic-border text-xs font-medium text-civic-subtle lg:h-[640px]">
-        Loading generalized civic map…
+      <div className="civic-map-grid flex h-[440px] items-center justify-center rounded-[28px] border border-civic-border text-xs font-medium text-civic-subtle dark:border-slate-700 dark:text-slate-400 lg:h-[640px]">
+        Loading generalized vector map…
       </div>
     ),
   }
@@ -217,18 +217,18 @@ export function PublicDiscovery() {
       <section className="civic-neu-card p-4 sm:p-7">
         <div className="flex flex-col gap-4 md:gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-2 md:space-y-2.5">
-            <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800 md:text-xs">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+            <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800 dark:text-teal-300 md:text-xs">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>Evidence + Location + Community Awareness</span>
             </span>
 
-            <h1 className="text-2xl font-bold leading-tight tracking-tight text-civic-ink sm:text-3xl lg:text-4xl">
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl lg:text-4xl">
               Making Communities Visible. Making Civic Problems Matter.
             </h1>
 
-            <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
               CivicLens combines{' '}
-              <strong className="font-semibold text-civic-ink">
+              <strong className="font-semibold text-civic-ink dark:text-slate-100">
                 Evidence + Location + Community Awareness
               </strong>{' '}
               into a privacy-first public map: photos are EXIF-stripped locally,
@@ -261,48 +261,48 @@ export function PublicDiscovery() {
         </div>
 
         {/* Live stat strip (compact 2x2 on mobile, 4-col on desktop) */}
-        <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-400/30 pt-5 md:mt-6 md:gap-4 lg:grid-cols-4">
+        <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-400/30 pt-5 dark:border-slate-600/40 md:mt-6 md:gap-4 lg:grid-cols-4">
           <div className="civic-neu-card-sm px-3.5 py-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 md:text-xs">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>Verified Issues</span>
             </dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink md:mt-1 md:text-xl">
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:mt-1 md:text-xl">
               {loading ? '—' : reports.length}
             </dd>
           </div>
 
           <div className="civic-neu-card-sm px-3.5 py-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 md:text-xs">
-              <Building2 className="h-3.5 w-3.5 shrink-0 text-civic-navy" aria-hidden="true" />
+            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-civic-navy dark:text-sky-400" aria-hidden="true" />
               <span>Cities Covered</span>
             </dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink md:mt-1 md:text-xl">
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:mt-1 md:text-xl">
               {loading ? '—' : citiesCount}
             </dd>
           </div>
 
           <div className="civic-neu-card-sm px-3.5 py-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 md:text-xs">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
               <span>Pending Review</span>
             </dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-1 md:mt-1 md:gap-1.5">
-              <span className="text-lg font-bold tabular-nums text-civic-ink md:text-xl">
+              <span className="text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:text-xl">
                 {pendingCount === null ? '—' : pendingCount}
               </span>
-              <span className="text-[10px] font-medium text-slate-600 md:text-[11px]">
+              <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400 md:text-[11px]">
                 held privately
               </span>
             </dd>
           </div>
 
-          <div className="civic-neu-card-sm px-3.5 py-3 ring-1 ring-teal-600/25">
-            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800 md:text-xs">
+          <div className="civic-neu-card-sm px-3.5 py-3 ring-1 ring-teal-600/25 dark:ring-teal-400/30">
+            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800 dark:text-teal-300 md:text-xs">
               <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Privacy Status</span>
             </dt>
-            <dd className="mt-0.5 text-xs font-bold leading-snug text-civic-ink md:mt-1 md:text-sm">
+            <dd className="mt-0.5 text-xs font-bold leading-snug text-civic-ink dark:text-slate-100 md:mt-1 md:text-sm">
               EXIF-Stripped Privacy
             </dd>
           </div>
@@ -317,7 +317,7 @@ export function PublicDiscovery() {
               Search verified issues
             </label>
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-slate-400"
               aria-hidden="true"
             />
             <input
@@ -326,7 +326,7 @@ export function PublicDiscovery() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search locality or issue…"
-              className="civic-neu-inset min-h-[44px] w-full border-0 pl-10 pr-3 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+              className="civic-neu-inset min-h-[44px] w-full border-0 pl-10 pr-3 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
           </div>
 
@@ -346,11 +346,11 @@ export function PublicDiscovery() {
         </div>
 
         {mobileFiltersOpen && (
-          <div className="space-y-3 border-t border-slate-400/30 pt-3">
+          <div className="space-y-3 border-t border-slate-400/30 pt-3 dark:border-slate-600/40">
             <div>
               <label
                 htmlFor="mobile-severity-filter"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-700"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300"
               >
                 Severity
               </label>
@@ -360,7 +360,7 @@ export function PublicDiscovery() {
                 onChange={(e) =>
                   setSelectedSeverity(e.target.value as ReportSeverity | 'All')
                 }
-                className="civic-neu-inset min-h-[44px] w-full border-0 px-3 text-xs font-semibold text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+                className="civic-neu-inset min-h-[44px] w-full border-0 px-3 text-xs font-semibold text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:bg-[#171c28] dark:text-slate-100"
               >
                 <option value="All">All Severities</option>
                 {REPORT_SEVERITIES.map((sev) => (
@@ -372,7 +372,7 @@ export function PublicDiscovery() {
             </div>
 
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-700">
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                 Category
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -386,8 +386,8 @@ export function PublicDiscovery() {
                       aria-pressed={active}
                       className={`min-h-[40px] rounded-full px-3 text-xs font-semibold transition-colors ${
                         active
-                          ? 'bg-civic-navy text-white shadow-sm'
-                          : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60'
+                          ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                          : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60 dark:text-slate-200 dark:hover:bg-slate-700/70'
                       }`}
                     >
                       {cat}
@@ -420,7 +420,7 @@ export function PublicDiscovery() {
               Search verified issues by keyword, title, or locality
             </label>
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-slate-400"
               aria-hidden="true"
             />
             <input
@@ -429,7 +429,7 @@ export function PublicDiscovery() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search title, locality, city, or Tracking ID…"
-              className="civic-neu-inset min-h-[44px] w-full border-0 pl-10 pr-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+              className="civic-neu-inset min-h-[44px] w-full border-0 pl-10 pr-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
           </div>
 
@@ -437,7 +437,7 @@ export function PublicDiscovery() {
             <div className="flex items-center gap-2">
               <label
                 htmlFor="severity-filter"
-                className="text-xs font-semibold text-slate-700"
+                className="text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 Severity
               </label>
@@ -447,7 +447,7 @@ export function PublicDiscovery() {
                 onChange={(e) =>
                   setSelectedSeverity(e.target.value as ReportSeverity | 'All')
                 }
-                className="civic-neu-inset min-h-[44px] border-0 px-3 text-xs font-semibold text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+                className="civic-neu-inset min-h-[44px] border-0 px-3 text-xs font-semibold text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:bg-[#171c28] dark:text-slate-100"
               >
                 <option value="All">All Severities</option>
                 {REPORT_SEVERITIES.map((sev) => (
@@ -480,8 +480,8 @@ export function PublicDiscovery() {
                     aria-pressed={active}
                     className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl px-3 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-civic-navy text-white shadow-sm'
-                        : 'text-slate-700 hover:text-civic-ink'
+                        ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                        : 'text-slate-700 hover:text-civic-ink dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -493,7 +493,7 @@ export function PublicDiscovery() {
           </div>
         </div>
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-400/30 pt-3.5">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-400/30 pt-3.5 dark:border-slate-600/40">
           <div
             className="flex flex-wrap gap-1.5"
             role="group"
@@ -509,8 +509,8 @@ export function PublicDiscovery() {
                   aria-pressed={active}
                   className={`min-h-[40px] rounded-full px-3 text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-civic-navy text-white shadow-sm'
-                      : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60'
+                      ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                      : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60 dark:text-slate-200 dark:hover:bg-slate-700/70'
                   }`}
                 >
                   {cat}
@@ -536,13 +536,13 @@ export function PublicDiscovery() {
       {/* Results header + Mobile/Tablet (< lg) Feed | Map 2-Tab Switcher */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-civic-ink">
+          <h2 className="text-lg font-bold tracking-tight text-civic-ink dark:text-slate-100">
             Verified Public Issues{' '}
-            <span className="ml-1 font-mono text-sm font-semibold tabular-nums text-civic-navy">
+            <span className="ml-1 font-mono text-sm font-semibold tabular-nums text-civic-navy dark:text-sky-400">
               ({loading ? '…' : filteredReports.length})
             </span>
           </h2>
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-slate-700 dark:text-slate-400">
             Approved reports only · exact pins remain private to moderators
           </p>
         </div>
@@ -559,8 +559,8 @@ export function PublicDiscovery() {
             onClick={() => setMobileTab('feed')}
             className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl text-xs font-semibold transition-colors ${
               mobileTab === 'feed'
-                ? 'bg-civic-navy text-white shadow-sm'
-                : 'text-slate-700 hover:text-civic-ink'
+                ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                : 'text-slate-700 hover:text-civic-ink dark:text-slate-300 dark:hover:text-white'
             }`}
           >
             <List className="h-4 w-4" aria-hidden="true" />
@@ -573,8 +573,8 @@ export function PublicDiscovery() {
             onClick={() => setMobileTab('map')}
             className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl text-xs font-semibold transition-colors ${
               mobileTab === 'map'
-                ? 'bg-civic-navy text-white shadow-sm'
-                : 'text-slate-700 hover:text-civic-ink'
+                ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                : 'text-slate-700 hover:text-civic-ink dark:text-slate-300 dark:hover:text-white'
             }`}
           >
             <MapIcon className="h-4 w-4" aria-hidden="true" />
@@ -606,10 +606,10 @@ export function PublicDiscovery() {
             </div>
           ) : filteredReports.length === 0 ? (
             <div className="civic-neu-card p-6 text-center sm:p-8">
-              <p className="text-sm font-semibold text-civic-ink">
+              <p className="text-sm font-semibold text-civic-ink dark:text-slate-100">
                 No verified issues match your current search or filters.
               </p>
-              <p className="mt-1 text-xs text-slate-700">
+              <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
                 Try clearing a filter or broadening your keyword search.
               </p>
               <div className="mt-4 flex justify-center">
@@ -662,10 +662,10 @@ export function PublicDiscovery() {
               </div>
             )}
             <div className="civic-neu-card p-10 text-center">
-              <p className="text-sm font-semibold text-civic-ink">
+              <p className="text-sm font-semibold text-civic-ink dark:text-slate-100">
                 No verified issues match your current search or filters.
               </p>
-              <p className="mt-1 text-xs text-slate-700">
+              <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
                 Try clearing a filter or broadening your keyword search.
               </p>
               <div className="mt-5 flex justify-center">
@@ -713,14 +713,14 @@ export function PublicDiscovery() {
 
             <div className="civic-neu-card flex h-[640px] flex-col overflow-hidden lg:col-span-5">
               {/* Pinned top mini-header */}
-              <div className="flex shrink-0 items-center justify-between border-b border-slate-400/30 px-6 py-4">
-                <h3 className="text-sm font-bold text-civic-ink">
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-400/30 px-6 py-4 dark:border-slate-600/40">
+                <h3 className="text-sm font-bold text-civic-ink dark:text-slate-100">
                   Verified Reports{' '}
-                  <span className="font-mono text-xs font-semibold tabular-nums text-civic-navy">
+                  <span className="font-mono text-xs font-semibold tabular-nums text-civic-navy dark:text-sky-400">
                     ({filteredReports.length})
                   </span>
                 </h3>
-                <span className="text-[11px] font-medium text-slate-600">
+                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                   Hover or locate to sync map
                 </span>
               </div>

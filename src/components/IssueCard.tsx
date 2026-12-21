@@ -63,7 +63,7 @@ export function IssueCard({
       <div>
         <Link
           href={issueHref}
-          className={`relative block w-full overflow-hidden rounded-[20px] bg-slate-200 shadow-inner ${
+          className={`relative block w-full overflow-hidden rounded-[20px] bg-slate-200 shadow-inner dark:bg-slate-800 ${
             compact ? 'h-44' : 'aspect-[16/10]'
           }`}
         >
@@ -75,13 +75,13 @@ export function IssueCard({
               className="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-[1.03]"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-xs font-medium text-slate-600">
+            <div className="flex h-full items-center justify-center text-xs font-medium text-slate-600 dark:text-slate-400">
               No public photograph attached
             </div>
           )}
 
           <div className="absolute left-2.5 right-2.5 top-2.5 flex flex-wrap items-center justify-between gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 shadow-sm dark:border-teal-500/40 dark:bg-teal-950/90 dark:text-teal-300">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" />
               <span>Human Verified</span>
             </span>
@@ -94,11 +94,11 @@ export function IssueCard({
         </Link>
 
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span className="civic-neu-pill rounded-full px-2.5 py-1 font-semibold text-civic-ink">
+          <span className="civic-neu-pill rounded-full px-2.5 py-1 font-semibold text-civic-ink dark:text-slate-100">
             {report.category}
           </span>
           <span
-            className="font-mono font-medium tabular-nums text-slate-700"
+            className="font-mono font-medium tabular-nums text-slate-700 dark:text-slate-300"
             title={formatReportDate(report.created_at)}
           >
             {formatRelativeDate(report.created_at)}
@@ -106,18 +106,18 @@ export function IssueCard({
         </div>
 
         <Link href={issueHref} className="mt-2.5 block">
-          <h3 className="line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover/card:text-civic-navy">
+          <h3 className="line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover/card:text-civic-navy dark:text-slate-100 dark:group-hover/card:text-teal-300">
             {report.title}
           </h3>
         </Link>
 
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-700">
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
           {report.description}
         </p>
 
-        <div className="mt-3 flex items-center justify-between gap-2 text-xs font-medium text-slate-700">
+        <div className="mt-3 flex items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
           <div className="flex min-w-0 items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
             <span className="truncate">{report.locality}</span>
           </div>
           {onLocateOnMap && (
@@ -126,7 +126,7 @@ export function IssueCard({
               onClick={() => onLocateOnMap(report.tracking_id)}
               title="Fly to this issue on the map"
               aria-label={`Locate ${report.title} on map`}
-              className="civic-neu-pill inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-civic-navy transition-colors hover:bg-teal-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+              className="civic-neu-pill inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-civic-navy transition-colors hover:bg-teal-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:text-teal-300 dark:hover:bg-teal-600 dark:hover:text-white"
             >
               <Crosshair className="h-3 w-3" aria-hidden="true" />
               <span>Locate</span>
@@ -144,7 +144,7 @@ export function IssueCard({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-400/30 pt-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+      <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-400/30 pt-3.5 dark:border-slate-600/40 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <CivicButton
           variant="teal"
           size="sm"
@@ -161,7 +161,7 @@ export function IssueCard({
             className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
               isConfirmed
                 ? 'bg-white/25 text-white'
-                : 'bg-slate-900/10 text-slate-900 group-hover:bg-white/25 group-hover:text-white'
+                : 'bg-slate-900/10 text-slate-900 group-hover:bg-white/25 group-hover:text-white dark:bg-white/15 dark:text-slate-100'
             }`}
           >
             {report.upvotes}

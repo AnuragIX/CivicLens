@@ -15,15 +15,12 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="flex min-h-screen items-center justify-center bg-[#e6e8ec] px-4 text-[#0f172a]">
-        <div
-          className="max-w-md rounded-[30px] bg-[#e0e0e0] p-8 text-center"
-          style={{ boxShadow: '15px 15px 30px #bebebe, -15px -15px 30px #ffffff' }}
-        >
-          <h1 className="text-lg font-bold text-[#0f172a]">
+      <body className="flex min-h-screen items-center justify-center bg-[#e6e8ec] px-4 text-[#0f172a] dark:bg-[#151922] dark:text-slate-100">
+        <div className="max-w-md rounded-[30px] bg-[#e0e0e0] p-8 text-center shadow-xl dark:bg-[#1d2331]">
+          <h1 className="text-lg font-bold text-[#0f172a] dark:text-slate-100">
             CivicLens recovered from a critical error
           </h1>
-          <p className="mt-2 text-sm text-[#334155]">
+          <p className="mt-2 text-sm text-[#334155] dark:text-slate-300">
             Your browser data remains safe. Reload this screen to continue.
           </p>
           <button

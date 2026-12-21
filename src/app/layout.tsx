@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
+import { ThemeProvider } from '@/components/ThemeProvider';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -24,6 +25,8 @@ export const metadata: Metadata = {
     'Citizen-centric civic awareness, issue reporting, and verification transparency MVP built for the CBSE Class 9 Science Exhibition 2026–27 (Viksit Bharat theme).',
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('civiclens-theme');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -32,12 +35,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-[#e6e8ec] font-sans text-civic-ink antialiased print:bg-white">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="flex min-h-screen flex-col font-sans antialiased transition-colors duration-200 print:bg-white">
+        <ThemeProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

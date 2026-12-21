@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { getPendingReviewCount } from '@/lib/store';
 
 interface NavTab {
@@ -119,30 +120,33 @@ export function Navbar() {
       <div className="flex items-center justify-between px-4 pb-1 pt-3 md:hidden print:hidden">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2"
+          className="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
         >
           <CivicLensLogo className="h-7 w-7 shrink-0" />
-          <span className="text-sm font-bold tracking-tight text-civic-ink">
+          <span className="text-sm font-bold tracking-tight text-civic-ink dark:text-slate-100">
             CivicLens
           </span>
         </Link>
 
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-          <span>CBSE 2026–27</span>
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span>CBSE 2026–27</span>
+          </span>
+          <ThemeToggle compact />
+        </div>
       </div>
 
       {/* Floating sticky dock (mobile: pill only; desktop: translucent symmetrical 3-col bar) */}
-      <header className="sticky top-2.5 z-40 px-3 pb-2 pt-1 md:top-0 md:bg-[#e6e8ec]/85 md:px-0 md:py-0 md:backdrop-blur-md print:hidden">
+      <header className="sticky top-2.5 z-40 px-3 pb-2 pt-1 md:top-0 md:bg-[#e6e8ec]/85 md:px-0 md:py-0 md:backdrop-blur-md md:dark:bg-[#151922]/85 print:hidden">
         <div className="mx-auto max-w-7xl md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 md:px-6 md:py-3 lg:px-8">
           {/* Desktop Left: Clean Logo & Wordmark */}
           <Link
             href="/"
-            className="hidden min-h-[40px] items-center gap-2.5 justify-self-start rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2 md:inline-flex"
+            className="hidden min-h-[40px] items-center gap-2.5 justify-self-start rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 md:inline-flex"
           >
             <CivicLensLogo className="h-8 w-8 shrink-0" />
-            <span className="text-base font-bold tracking-tight text-civic-ink">
+            <span className="text-base font-bold tracking-tight text-civic-ink dark:text-slate-100">
               CivicLens
             </span>
           </Link>
@@ -193,15 +197,16 @@ export function Navbar() {
             </div>
           </nav>
 
-          {/* Desktop Right: Balancing Subtle Status Pill */}
-          <div className="hidden justify-self-end md:flex">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur-sm">
+          {/* Desktop Right: Balancing Subtle Status Pill + Theme Toggle */}
+          <div className="hidden items-center gap-2 justify-self-end md:flex">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur-sm dark:border-slate-700/80 dark:bg-slate-800/85 dark:text-slate-200">
               <span className="relative flex h-2 w-2" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
               <span>Privacy-First Civic Map</span>
             </span>
+            <ThemeToggle />
           </div>
         </div>
       </header>

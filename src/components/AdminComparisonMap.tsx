@@ -1,11 +1,17 @@
 'use client';
 
-import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WifiOff } from 'lucide-react';
 import { MapStyleSwitcher, MapZoomHud } from '@/components/MapHud';
+import { useTheme } from '@/components/ThemeProvider';
 import { buildAnimatedPinHtml } from '@/lib/format';
-import { createLeafletTileLayer, type MapStyleId } from '@/lib/mapTiles';
+import {
+  createCirclePolygonGeoJson,
+  createOffsetLineGeoJson,
+  getMapStyleInput,
+  type MapStyleId,
+} from '@/lib/mapTiles';
 
 interface AdminComparisonMapProps {
   exactLat: number;
@@ -14,6 +20,12 @@ interface AdminComparisonMapProps {
   publicLng: number;
   trackingId: string;
 }
+
+const COMPARE_ZONE_SOURCE = 'civiclens-compare-zone';
+const COMPARE_ZONE_FILL = 'civiclens-compare-zone-fill';
+const COMPARE_ZONE_LINE = 'civiclens-compare-zone-line';
+const COMPARE_VECTOR_SOURCE = 'civiclens-compare-vector';
+const COMPARE_VECTOR_LINE = 'civiclens-compare-vector-line';
 
 function haversineMeters(
   lat1: number,
@@ -38,41 +50,104 @@ export function AdminComparisonMap({
   publicLng,
   trackingId,
 }: AdminComparisonMapProps) {
+  const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<import('leaflet').Map | null>(null);
-  const tileLayerRef = useRef<import('leaflet').TileLayer | null>(null);
-  const leafletRef = useRef<typeof import('leaflet') | null>(null);
+  const mapRef = useRef<import('maplibre-gl').Map | null>(null);
+  const exactMarkerRef = useRef<import('maplibre-gl').Marker | null>(null);
+  const publicDotRef = useRef<import('maplibre-gl').Marker | null>(null);
+  const initialThemeRef = useRef(theme);
+  const prevThemeRef = useRef(theme);
+  const isFirstStyleRef = useRef(true);
 
   const [mapReady, setMapReady] = useState(false);
-  const [mapStyle, setMapStyle] = useState<MapStyleId>('voyager');
+  const [mapStyle, setMapStyle] = useState<MapStyleId>(() =>
+    theme === 'dark' ? 'dark' : 'street'
+  );
   const [tilesOffline, setTilesOffline] = useState(false);
+  const mapStyleRef = useRef<MapStyleId>(mapStyle);
+
+  useEffect(() => {
+    mapStyleRef.current = mapStyle;
+  }, [mapStyle]);
 
   const offsetMeters = useMemo(
     () => Math.round(haversineMeters(exactLat, exactLng, publicLat, publicLng)),
     [exactLat, exactLng, publicLat, publicLng]
   );
 
-  const attachTileLayer = useCallback((styleId: MapStyleId) => {
+  const attachCompareLayers = useCallback((force = false) => {
     const map = mapRef.current;
-    const L = leafletRef.current;
-    if (!map || !L) return;
+    if (!map || (!force && !map.isStyleLoaded())) return;
 
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
+    const zoneData = {
+      type: 'FeatureCollection' as const,
+      features: [createCirclePolygonGeoJson(publicLng, publicLat, 200, 48)],
+    };
+    const vectorData = createOffsetLineGeoJson(
+      exactLng,
+      exactLat,
+      publicLng,
+      publicLat
+    );
+
+    const existingZone = map.getSource(COMPARE_ZONE_SOURCE) as
+      | import('maplibre-gl').GeoJSONSource
+      | undefined;
+    if (existingZone) {
+      existingZone.setData(
+        zoneData as unknown as Parameters<typeof existingZone.setData>[0]
+      );
+    } else {
+      map.addSource(COMPARE_ZONE_SOURCE, {
+        type: 'geojson',
+        data: zoneData as unknown as import('maplibre-gl').GeoJSONSourceSpecification['data'],
+      });
+      map.addLayer({
+        id: COMPARE_ZONE_FILL,
+        type: 'fill',
+        source: COMPARE_ZONE_SOURCE,
+        paint: {
+          'fill-color': '#0D9488',
+          'fill-opacity': 0.18,
+        },
+      });
+      map.addLayer({
+        id: COMPARE_ZONE_LINE,
+        type: 'line',
+        source: COMPARE_ZONE_SOURCE,
+        paint: {
+          'line-color': '#0D9488',
+          'line-width': 2,
+          'line-dasharray': [4, 3],
+        },
+      });
     }
 
-    const nextLayer = createLeafletTileLayer(L, styleId);
-    let errorCount = 0;
-    nextLayer.on('tileerror', () => {
-      errorCount += 1;
-      if (errorCount >= 2) setTilesOffline(true);
-    });
-    nextLayer.on('tileload', () => setTilesOffline(false));
-
-    nextLayer.addTo(map);
-    nextLayer.bringToBack();
-    tileLayerRef.current = nextLayer;
-  }, []);
+    const existingVector = map.getSource(COMPARE_VECTOR_SOURCE) as
+      | import('maplibre-gl').GeoJSONSource
+      | undefined;
+    if (existingVector) {
+      existingVector.setData(
+        vectorData as unknown as Parameters<typeof existingVector.setData>[0]
+      );
+    } else {
+      map.addSource(COMPARE_VECTOR_SOURCE, {
+        type: 'geojson',
+        data: vectorData as unknown as import('maplibre-gl').GeoJSONSourceSpecification['data'],
+      });
+      map.addLayer({
+        id: COMPARE_VECTOR_LINE,
+        type: 'line',
+        source: COMPARE_VECTOR_SOURCE,
+        paint: {
+          'line-color': mapStyleRef.current === 'dark' ? '#E2E8F0' : '#0F172A',
+          'line-width': 2,
+          'line-dasharray': [3, 3],
+          'line-opacity': 0.85,
+        },
+      });
+    }
+  }, [exactLat, exactLng, publicLat, publicLng]);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,87 +157,77 @@ export function AdminComparisonMap({
       const container = containerRef.current;
       if (!container) return;
 
-      const L = await import('leaflet');
-      if (cancelled || !containerRef.current) return;
+      const maplibregl = await import('maplibre-gl');
+      if (cancelled || !containerRef.current || mapRef.current) return;
 
-      const containerEl = containerRef.current as HTMLDivElement & {
-        _leaflet_id?: number;
-      };
-      if (containerEl._leaflet_id || mapRef.current) return;
+      const startStyle: MapStyleId =
+        initialThemeRef.current === 'dark' ? 'dark' : 'street';
 
-      leafletRef.current = L;
-      const map = L.map(containerEl, {
-        center: [publicLat, publicLng],
-        zoom: 15,
-        scrollWheelZoom: false,
-        zoomControl: false,
+      const map = new maplibregl.Map({
+        container: containerRef.current,
+        style: getMapStyleInput(startStyle),
+        // MapLibre strictly uses [lng, lat]
+        center: [publicLng, publicLat],
+        zoom: 14.5,
+        scrollZoom: false,
+        attributionControl: { compact: true },
       });
+
+      map.on('style.load', () => {
+        if (cancelled) return;
+        setTilesOffline(false);
+        attachCompareLayers(true);
+      });
+
+      map.on('error', () => {
+        if (!cancelled) setTilesOffline(true);
+      });
+
+      // Teal public zone center dot
+      const dotEl = document.createElement('div');
+      dotEl.style.width = '11px';
+      dotEl.style.height = '11px';
+      dotEl.style.borderRadius = '9999px';
+      dotEl.style.backgroundColor = '#0D9488';
+      dotEl.style.border = '2px solid #FFFFFF';
+      dotEl.style.boxShadow = '0 2px 6px rgba(15,23,42,0.35)';
+      dotEl.title = 'Public zone center point';
+
+      const publicDot = new maplibregl.Marker({
+        element: dotEl,
+        anchor: 'center',
+      })
+        .setLngLat([publicLng, publicLat])
+        .addTo(map);
+
+      // Crimson exact private pin
+      const exactEl = document.createElement('div');
+      exactEl.className = 'civiclens-pin-icon';
+      exactEl.innerHTML = buildAnimatedPinHtml('#DC2626', 28, { pulse: true });
+      exactEl.title = `${trackingId} exact private location`;
+
+      const exactMarker = new maplibregl.Marker({
+        element: exactEl,
+        anchor: 'bottom',
+      })
+        .setLngLat([exactLng, exactLat])
+        .addTo(map);
+
+      const bounds = new maplibregl.LngLatBounds();
+      const zonePoly = createCirclePolygonGeoJson(publicLng, publicLat, 200, 16);
+      for (const coord of zonePoly.geometry.coordinates[0] ?? []) {
+        bounds.extend(coord);
+      }
+      bounds.extend([exactLng, exactLat]);
+      map.fitBounds(bounds, { padding: 30, maxZoom: 15.5, duration: 0 });
 
       mapRef.current = map;
-      attachTileLayer('voyager');
-
-      const publicCircle = L.circle([publicLat, publicLng], {
-        radius: 200,
-        color: '#0D9488',
-        weight: 2,
-        dashArray: '5 5',
-        opacity: 0.85,
-        fillColor: '#0D9488',
-        fillOpacity: 0.16,
-      })
-        .bindTooltip('Public Generalized Zone (~200m)', {
-          direction: 'top',
-          sticky: true,
-        })
-        .addTo(map);
-
-      // Animated dashed privacy offset vector connector
-      L.polyline(
-        [
-          [exactLat, exactLng],
-          [publicLat, publicLng],
-        ],
-        {
-          color: '#0F172A',
-          weight: 2,
-          dashArray: '5 5',
-          opacity: 0.8,
-          className: 'civic-offset-line',
-        }
-      ).addTo(map);
-
-      L.circleMarker([publicLat, publicLng], {
-        radius: 5,
-        color: '#FFFFFF',
-        weight: 1.5,
-        fillColor: '#0D9488',
-        fillOpacity: 1,
-      })
-        .bindTooltip('Public zone center point', { direction: 'top' })
-        .addTo(map);
-
-      const exactIcon = L.divIcon({
-        className: 'civiclens-pin-icon',
-        html: buildAnimatedPinHtml('#DC2626', 28, { pulse: true }),
-        iconSize: [28, 36],
-        iconAnchor: [14, 34],
-      });
-
-      L.marker([exactLat, exactLng], {
-        icon: exactIcon,
-        title: `${trackingId} exact private location`,
-      })
-        .bindTooltip('Exact Location — Private to Moderators', {
-          direction: 'top',
-        })
-        .addTo(map);
-
-      const bounds = publicCircle.getBounds().extend([exactLat, exactLng]);
-      map.fitBounds(bounds, { padding: [26, 26], maxZoom: 16, animate: false });
-
+      exactMarkerRef.current = exactMarker;
+      publicDotRef.current = publicDot;
       setMapReady(true);
+
       resizeTimer = setTimeout(() => {
-        map.invalidateSize();
+        map.resize();
       }, 150);
     }
 
@@ -171,24 +236,38 @@ export function AdminComparisonMap({
     return () => {
       cancelled = true;
       if (resizeTimer !== undefined) clearTimeout(resizeTimer);
+      exactMarkerRef.current?.remove();
+      exactMarkerRef.current = null;
+      publicDotRef.current?.remove();
+      publicDotRef.current = null;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
       }
-      tileLayerRef.current = null;
-      leafletRef.current = null;
+      isFirstStyleRef.current = true;
       setMapReady(false);
     };
-  }, [exactLat, exactLng, publicLat, publicLng, trackingId, attachTileLayer]);
+  }, [exactLat, exactLng, publicLat, publicLng, trackingId, attachCompareLayers]);
 
   useEffect(() => {
-    if (!mapReady) return;
-    attachTileLayer(mapStyle);
-  }, [mapStyle, mapReady, attachTileLayer]);
+    if (prevThemeRef.current === theme) return;
+    prevThemeRef.current = theme;
+    setMapStyle(theme === 'dark' ? 'dark' : 'street');
+  }, [theme]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    if (isFirstStyleRef.current) {
+      isFirstStyleRef.current = false;
+      return;
+    }
+    map.setStyle(getMapStyleInput(mapStyle));
+  }, [mapStyle, mapReady]);
 
   return (
     <div className="space-y-2.5">
-      <div className="relative isolate z-0 overflow-hidden rounded-[16px] border border-slate-300/70 bg-white/60">
+      <div className="relative isolate z-0 overflow-hidden rounded-[16px] border border-slate-300/70 bg-white/60 dark:border-slate-700/70 dark:bg-slate-900">
         <div
           ref={containerRef}
           className="civic-map-grid h-56 w-full"
@@ -196,39 +275,37 @@ export function AdminComparisonMap({
           aria-label={`Moderator privacy comparison map for ${trackingId}`}
         />
 
-        <div className="pointer-events-none absolute left-2 top-2 z-[450]">
-          <MapZoomHud
-            dark={mapStyle === 'dark'}
-            compact
-            onZoomIn={() => mapRef.current?.zoomIn()}
-            onZoomOut={() => mapRef.current?.zoomOut()}
-          />
-        </div>
-
-        <div className="pointer-events-none absolute right-2 top-2 z-[450] flex flex-col items-end gap-1.5">
+        <div className="pointer-events-none absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">
           <MapStyleSwitcher value={mapStyle} onChange={setMapStyle} compact />
           {tilesOffline && (
-            <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-0.5 text-[10px] font-semibold text-civic-amber">
+            <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-0.5 text-[10px] font-semibold text-civic-amber dark:border-amber-500/40 dark:bg-amber-950/90 dark:text-amber-300">
               <WifiOff className="h-3 w-3" aria-hidden="true" />
               <span>Offline grid</span>
             </div>
           )}
         </div>
+
+        <div className="pointer-events-none absolute bottom-7 right-2 z-10">
+          <MapZoomHud
+            onZoomIn={() => mapRef.current?.zoomIn()}
+            onZoomOut={() => mapRef.current?.zoomOut()}
+          />
+        </div>
       </div>
 
       <div className="grid gap-2 text-[11px] sm:grid-cols-2">
-        <div className="rounded-lg border border-civic-crimson-border/70 bg-civic-crimson-bg/60 px-2.5 py-2">
-          <div className="flex items-center gap-1.5 font-semibold text-civic-crimson">
+        <div className="rounded-lg border border-civic-crimson-border/70 bg-civic-crimson-bg/60 px-2.5 py-2 dark:border-red-500/35 dark:bg-red-950/35">
+          <div className="flex items-center gap-1.5 font-semibold text-civic-crimson dark:text-red-400">
             <span className="h-2 w-2 rounded-full bg-civic-crimson" aria-hidden="true" />
             <span>Exact (Private Only)</span>
           </div>
-          <div className="mt-0.5 font-mono tabular-nums text-civic-ink">
+          <div className="mt-0.5 font-mono tabular-nums text-civic-ink dark:text-slate-100">
             {exactLat.toFixed(5)}°, {exactLng.toFixed(5)}°
           </div>
         </div>
 
-        <div className="rounded-lg border border-civic-teal-border bg-civic-teal-bg/70 px-2.5 py-2">
-          <div className="flex items-center justify-between gap-1 font-semibold text-civic-teal">
+        <div className="rounded-lg border border-civic-teal-border bg-civic-teal-bg/70 px-2.5 py-2 dark:border-teal-500/35 dark:bg-teal-950/35">
+          <div className="flex items-center justify-between gap-1 font-semibold text-teal-800 dark:text-teal-300">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-civic-teal" aria-hidden="true" />
               <span>Public (~200m Zone)</span>
@@ -237,7 +314,7 @@ export function AdminComparisonMap({
               Δ {offsetMeters}m
             </span>
           </div>
-          <div className="mt-0.5 font-mono tabular-nums text-civic-ink">
+          <div className="mt-0.5 font-mono tabular-nums text-civic-ink dark:text-slate-100">
             {publicLat.toFixed(5)}°, {publicLng.toFixed(5)}°
           </div>
         </div>

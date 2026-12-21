@@ -11,10 +11,12 @@
 ## 1. Tech Stack & Vercel Safety
 
 - **Framework:** Next.js 15+ (App Router), TypeScript (`"strict": true`), Tailwind CSS, Lucide React (`lucide-react`).
-- **Maps:** Leaflet (`leaflet`) with OpenStreetMap tiles (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`) and proper OSM attribution.
-  - Load Leaflet **client-side only**: use `next/dynamic(..., { ssr: false })` or dynamic `import('leaflet')` inside `useEffect`.
-  - Import `leaflet/dist/leaflet.css` only in client map components (or global stylesheet cleanly guarded).
-  - Render markers with inline SVG `L.divIcon` matching the CivicLens status palette (avoid default PNG icon asset paths that break in Next.js bundling).
+- **Maps:** MapLibre GL JS (`maplibre-gl`) with free, zero-API-key **OpenFreeMap** vector styles (`liberty` & `dark`) and **Esri World Imagery** + Carto transparent labels for Satellite view.
+  - Load MapLibre **client-side only**: use `next/dynamic(..., { ssr: false })` or dynamic `import('maplibre-gl')` inside `useEffect`.
+  - Import `maplibre-gl/dist/maplibre-gl.css` only in client map components.
+  - Remember MapLibre strictly uses **`[lng, lat]`** coordinate order everywhere (markers, `flyTo`, `fitBounds`, GeoJSON circles, click handlers).
+  - Render markers with inline SVG DOM elements matching the CivicLens status palette (avoid default raster icon asset paths).
+  - Re-attach custom GeoJSON privacy layers inside `map.on('style.load', ...)` whenever styles change.
   - Clean up maps in the `useEffect` teardown (`map.remove()`) and guard against React Strict Mode double-initialization on the container element.
   - Use zero paid/billing-gated map APIs (no Google Maps, no Mapbox billing keys).
 - **SSR & Hydration Safety (Zero Broken Builds):**

@@ -70,14 +70,14 @@ export function TrackClient() {
   return (
     <div className="mx-auto max-w-3xl px-3.5 py-5 sm:px-6 sm:py-12">
       <div className="space-y-2">
-        <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800">
+        <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300">
           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Anonymous Tracking · Zero Sign-In</span>
         </span>
-        <h1 className="text-2xl font-bold tracking-tight text-civic-ink sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
           Track Report Status
         </h1>
-        <p className="text-sm leading-relaxed text-slate-700">
+        <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           Enter your Tracking ID to check verification progress. To protect
           privacy, uploaded photos and coordinates are never shown for pending or
           rejected submissions.
@@ -97,7 +97,7 @@ export function TrackClient() {
           value={query}
           onChange={(e) => setQuery(e.target.value.toUpperCase())}
           placeholder="e.g. CL-2026-RN01"
-          className="civic-neu-inset min-h-[44px] flex-1 border-0 px-4 font-mono text-sm uppercase tracking-wider text-civic-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+          className="civic-neu-inset min-h-[44px] flex-1 border-0 px-4 font-mono text-sm uppercase tracking-wider text-civic-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
         />
         <CivicButton
           type="submit"
@@ -111,7 +111,7 @@ export function TrackClient() {
         </CivicButton>
       </form>
 
-      <div className="mt-4 space-y-1.5 text-xs text-slate-700">
+      <div className="mt-4 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
         <span className="block font-semibold">Try Exhibition Sample IDs:</span>
         <div className="civic-thin-scroll flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
           {SAMPLE_IDS.map((sample) => (
@@ -119,10 +119,10 @@ export function TrackClient() {
               key={sample.id}
               type="button"
               onClick={() => void runLookup(sample.id)}
-              className="civic-neu-pill inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 font-medium text-civic-navy transition-colors hover:bg-slate-300/60"
+              className="civic-neu-pill inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 font-medium text-civic-navy transition-colors hover:bg-slate-300/60 dark:text-sky-300 dark:hover:bg-slate-700/70"
             >
               <span className="font-mono font-semibold">{sample.id}</span>
-              <span className="text-[11px] text-slate-600">({sample.label})</span>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400">({sample.label})</span>
             </button>
           ))}
         </div>
@@ -130,10 +130,10 @@ export function TrackClient() {
 
       {searchedId && !loading && !result && (
         <div className="civic-neu-card mt-6 space-y-3 p-4 text-center sm:mt-8 sm:p-6">
-          <p className="text-sm font-semibold text-civic-ink">
+          <p className="text-sm font-semibold text-civic-ink dark:text-slate-100">
             No submission matched <span className="font-mono">{searchedId}</span>.
           </p>
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-slate-700 dark:text-slate-300">
             Check the Tracking ID format (CL-2026-XXXX) or tap one of the
             exhibition sample IDs above.
           </p>
@@ -149,20 +149,20 @@ export function TrackClient() {
         <div className="mt-8 space-y-6">
           {/* 3-Step Visual Status Stepper Card */}
           <section className="civic-neu-card p-4 sm:p-6">
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700">
+            <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
               Verification Progress
             </h2>
             <ol className="grid gap-3 sm:grid-cols-3">
               {/* Step 1 */}
               <li className="civic-neu-inset flex items-start gap-2.5 p-3 sm:flex-col sm:gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-bold text-civic-ink">
+                  <p className="text-xs font-bold text-civic-ink dark:text-slate-100">
                     1. Submitted &amp; EXIF Stripped
                   </p>
-                  <p className="text-[11px] text-slate-700">
+                  <p className="text-[11px] text-slate-700 dark:text-slate-400">
                     Metadata removed before storage
                   </p>
                 </div>
@@ -170,14 +170,14 @@ export function TrackClient() {
 
               {/* Step 2 */}
               <li className="civic-neu-inset flex items-start gap-2.5 p-3 sm:flex-col sm:gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300">
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-bold text-civic-ink">
+                  <p className="text-xs font-bold text-civic-ink dark:text-slate-100">
                     2. AI Pre-Screening Complete
                   </p>
-                  <p className="text-[11px] text-slate-700">
+                  <p className="text-[11px] text-slate-700 dark:text-slate-400">
                     Advisory check assists moderators
                   </p>
                 </div>
@@ -188,10 +188,10 @@ export function TrackClient() {
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
                     result.status === 'APPROVED'
-                      ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800'
+                      ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300'
                       : result.status === 'REJECTED'
-                        ? 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson'
-                        : 'border-civic-amber-border bg-civic-amber-bg text-civic-amber'
+                        ? 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson dark:border-red-500/40 dark:bg-red-950/70 dark:text-red-300'
+                        : 'border-civic-amber-border bg-civic-amber-bg text-civic-amber dark:border-amber-500/40 dark:bg-amber-950/70 dark:text-amber-300'
                   }`}
                 >
                   {result.status === 'APPROVED' ? (
@@ -203,10 +203,10 @@ export function TrackClient() {
                   )}
                 </span>
                 <div>
-                  <p className="text-xs font-bold text-civic-ink">
+                  <p className="text-xs font-bold text-civic-ink dark:text-slate-100">
                     3. {step3Title}
                   </p>
-                  <p className="text-[11px] text-slate-700">
+                  <p className="text-[11px] text-slate-700 dark:text-slate-400">
                     {result.status === 'APPROVED'
                       ? 'Visible on public awareness map'
                       : result.status === 'REJECTED'
@@ -222,15 +222,15 @@ export function TrackClient() {
           <section className="civic-neu-card space-y-5 p-4 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <span className="font-mono text-xs font-semibold tabular-nums text-slate-600">
+                <span className="font-mono text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-400">
                   {result.tracking_id}
                 </span>
-                <h2 className="mt-1 text-lg font-bold text-civic-ink sm:text-xl">
+                <h2 className="mt-1 text-lg font-bold text-civic-ink dark:text-slate-100 sm:text-xl">
                   {result.status === 'APPROVED'
                     ? result.title
                     : `${result.category} report`}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-700">
+                <p className="mt-0.5 text-xs text-slate-700 dark:text-slate-300">
                   {result.category} · {result.locality}
                 </p>
               </div>
@@ -238,10 +238,10 @@ export function TrackClient() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                   result.status === 'APPROVED'
-                    ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800'
+                    ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300'
                     : result.status === 'REJECTED'
-                      ? 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson'
-                      : 'border-civic-amber-border bg-civic-amber-bg text-amber-800'
+                      ? 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson dark:border-red-500/40 dark:bg-red-950/70 dark:text-red-300'
+                      : 'border-civic-amber-border bg-civic-amber-bg text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/70 dark:text-amber-300'
                 }`}
               >
                 {result.status === 'APPROVED' ? (
@@ -256,7 +256,7 @@ export function TrackClient() {
             </div>
 
             {result.status === 'REJECTED' && (
-              <div className="flex items-start gap-3 rounded-2xl border border-civic-crimson-border bg-civic-crimson-bg p-4 text-xs text-civic-crimson">
+              <div className="flex items-start gap-3 rounded-2xl border border-civic-crimson-border bg-civic-crimson-bg p-4 text-xs text-civic-crimson dark:border-red-500/40 dark:bg-red-950/50 dark:text-red-300">
                 <Trash2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div className="space-y-1">
                   <p className="font-bold">
@@ -264,7 +264,7 @@ export function TrackClient() {
                     CivicLens Privacy Policy.
                   </p>
                   {result.rejection_reason && (
-                    <p className="text-civic-crimson/90">
+                    <p className="opacity-90">
                       <strong className="font-semibold">Reason:</strong>{' '}
                       {result.rejection_reason}
                     </p>
@@ -274,7 +274,7 @@ export function TrackClient() {
             )}
 
             {result.status === 'PENDING_VERIFICATION' && (
-              <div className="rounded-2xl border border-civic-amber-border bg-civic-amber-bg p-4 text-xs leading-relaxed text-amber-900">
+              <div className="rounded-2xl border border-civic-amber-border bg-civic-amber-bg p-4 text-xs leading-relaxed text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200">
                 <strong className="font-semibold">Private Review Active:</strong>{' '}
                 This report has not been published yet. Its photo and exact
                 coordinates are withheld until a human moderator approves it.
@@ -289,7 +289,7 @@ export function TrackClient() {
                   >
                     {result.public_progress}
                   </span>
-                  <p className="text-xs font-medium text-teal-800">
+                  <p className="text-xs font-medium text-teal-800 dark:text-teal-300">
                     Approved and visible publicly with generalized ~200m coordinates.
                   </p>
                 </div>
@@ -306,8 +306,8 @@ export function TrackClient() {
               </div>
             )}
 
-            <div className="border-t border-slate-400/30 pt-4">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700">
+            <div className="border-t border-slate-400/30 pt-4 dark:border-slate-600/40">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                 Status History
               </h3>
               <ol className="mt-3 space-y-2">
@@ -316,13 +316,13 @@ export function TrackClient() {
                     key={`${entry.timestamp}-${idx}`}
                     className="civic-neu-inset flex flex-col gap-0.5 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <span className="font-semibold text-civic-ink">
+                    <span className="font-semibold text-civic-ink dark:text-slate-100">
                       {entry.action}{' '}
-                      <span className="font-normal text-slate-600">
+                      <span className="font-normal text-slate-600 dark:text-slate-400">
                         ({entry.actor})
                       </span>
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-slate-600">
+                    <span className="font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
                       {formatTimestamp(entry.timestamp)}
                     </span>
                   </li>
@@ -330,7 +330,7 @@ export function TrackClient() {
               </ol>
             </div>
 
-            <div className="flex flex-col border-t border-slate-400/30 pt-4 sm:flex-row sm:justify-end">
+            <div className="flex flex-col border-t border-slate-400/30 pt-4 dark:border-slate-600/40 sm:flex-row sm:justify-end">
               <CivicButton
                 href="/report"
                 variant="emerald"

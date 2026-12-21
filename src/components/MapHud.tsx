@@ -1,64 +1,92 @@
 'use client';
 
-import { Compass, Maximize2, Minus, Plus } from 'lucide-react';
-import { MAP_TILE_PRESETS, type MapStyleId } from '@/lib/mapTiles';
+import {
+  Compass,
+  Layers,
+  Map as MapIcon,
+  Maximize2,
+  Minus,
+  Moon,
+  Plus,
+} from 'lucide-react';
+import { MAP_STYLE_OPTIONS, type MapStyleId } from '@/lib/mapTiles';
+
+const STYLE_ICONS: Record<MapStyleId, typeof MapIcon> = {
+  street: MapIcon,
+  satellite: Layers,
+  dark: Moon,
+};
 
 interface MapStyleSwitcherProps {
   value: MapStyleId;
   onChange: (style: MapStyleId) => void;
   compact?: boolean;
+  show3DToggle?: boolean;
+  is3D?: boolean;
+  onToggle3D?: () => void;
 }
 
 export function MapStyleSwitcher({
   value,
   onChange,
   compact = false,
+  show3DToggle = false,
+  is3D = false,
+  onToggle3D,
 }: MapStyleSwitcherProps) {
-  const isDark = value === 'dark';
-
   return (
-    <div
-      role="group"
-      aria-label="Map style switcher"
-      className={`pointer-events-auto inline-flex items-center gap-0.5 rounded-full border p-1 shadow-lg backdrop-blur-md transition-colors ${
-        isDark
-          ? 'border-slate-700/80 bg-slate-900/80 text-slate-200'
-          : 'border-white/80 bg-white/85 text-slate-700'
-      }`}
-    >
-      {MAP_TILE_PRESETS.map((preset) => {
-        const active = value === preset.id;
-        return (
-          <button
-            key={preset.id}
-            type="button"
-            onClick={() => onChange(preset.id)}
-            aria-pressed={active}
-            className={`rounded-full font-semibold transition-all ${
-              compact
-                ? 'min-h-[28px] px-2.5 text-[10px]'
-                : 'min-h-[30px] px-3 text-[11px]'
-            } ${
-              active
-                ? isDark
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'bg-civic-navy text-white shadow-sm'
-                : isDark
-                  ? 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                  : 'text-slate-700 hover:bg-slate-200/70 hover:text-civic-ink'
-            }`}
-          >
-            {preset.label}
-          </button>
-        );
-      })}
+    <div className="pointer-events-auto inline-flex items-center gap-1.5">
+      <div
+        role="group"
+        aria-label="Map style switcher"
+        className="inline-flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-white/90 p-1 shadow-md backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/90"
+      >
+        {MAP_STYLE_OPTIONS.map((option) => {
+          const Icon = STYLE_ICONS[option.id];
+          const active = value === option.id;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => onChange(option.id)}
+              aria-pressed={active}
+              className={`inline-flex items-center gap-1 rounded-full font-semibold transition-all ${
+                compact
+                  ? 'h-6 px-2 text-[10px]'
+                  : 'h-7 px-2.5 text-[11px]'
+              } ${
+                active
+                  ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-500 dark:text-slate-950'
+                  : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+              }`}
+            >
+              <Icon className={compact ? 'h-2.5 w-2.5' : 'h-3 w-3'} aria-hidden="true" />
+              <span>{option.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {show3DToggle && onToggle3D && (
+        <button
+          type="button"
+          onClick={onToggle3D}
+          aria-pressed={is3D}
+          title={is3D ? 'Switch to flat 2D view' : 'Switch to 3D tilted view'}
+          className={`inline-flex h-8 items-center justify-center rounded-full border px-2.5 text-xs font-bold shadow-md backdrop-blur-md transition-all ${
+            is3D
+              ? 'border-teal-500 bg-teal-600 text-white'
+              : 'border-slate-200/80 bg-white/90 text-slate-800 hover:bg-white dark:border-slate-700/80 dark:bg-slate-900/90 dark:text-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          {is3D ? '2D' : '3D'}
+        </button>
+      )}
     </div>
   );
 }
 
 interface MapZoomHudProps {
-  dark?: boolean;
-  compact?: boolean;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFitAll?: () => void;
@@ -66,80 +94,54 @@ interface MapZoomHudProps {
 }
 
 export function MapZoomHud({
-  dark = false,
-  compact = false,
   onZoomIn,
   onZoomOut,
   onFitAll,
   onFlyLocal,
 }: MapZoomHudProps) {
-  const surfaceClasses = dark
-    ? 'border-slate-700/80 bg-slate-900/80 text-slate-100 hover:bg-slate-800'
-    : 'border-white/80 bg-white/85 text-civic-ink hover:bg-white';
-
-  const btnSize = compact ? 'h-8 w-8' : 'h-9 w-9';
+  const btnClasses =
+    'flex h-9 w-9 items-center justify-center text-slate-800 transition-colors hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800';
 
   return (
-    <div className="pointer-events-auto flex flex-col gap-1.5">
-      <div
-        className={`flex flex-col overflow-hidden rounded-full border shadow-lg backdrop-blur-md ${
-          dark ? 'border-slate-700/80 bg-slate-900/80' : 'border-white/80 bg-white/85'
-        }`}
+    <div className="pointer-events-auto flex flex-col divide-y divide-slate-200/70 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-md backdrop-blur-md dark:divide-slate-700/70 dark:border-slate-700/80 dark:bg-slate-900/90">
+      <button
+        type="button"
+        onClick={onZoomIn}
+        aria-label="Zoom in"
+        title="Zoom in"
+        className={btnClasses}
       >
-        <button
-          type="button"
-          onClick={onZoomIn}
-          aria-label="Zoom in"
-          title="Zoom in"
-          className={`flex items-center justify-center transition-colors ${btnSize} ${
-            dark
-              ? 'text-slate-100 hover:bg-slate-800'
-              : 'text-civic-ink hover:bg-slate-100'
-          }`}
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <div
-          className={`mx-2 h-px ${dark ? 'bg-slate-700/80' : 'bg-slate-200'}`}
-          aria-hidden="true"
-        />
-        <button
-          type="button"
-          onClick={onZoomOut}
-          aria-label="Zoom out"
-          title="Zoom out"
-          className={`flex items-center justify-center transition-colors ${btnSize} ${
-            dark
-              ? 'text-slate-100 hover:bg-slate-800'
-              : 'text-civic-ink hover:bg-slate-100'
-          }`}
-        >
-          <Minus className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
-
+        <Plus className="h-4 w-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={onZoomOut}
+        aria-label="Zoom out"
+        title="Zoom out"
+        className={btnClasses}
+      >
+        <Minus className="h-4 w-4" aria-hidden="true" />
+      </button>
       {onFitAll && (
         <button
           type="button"
           onClick={onFitAll}
           aria-label="Fit all verified issues"
           title="Fit all verified issues"
-          className={`flex items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition-colors ${btnSize} ${surfaceClasses}`}
+          className={btnClasses}
         >
           <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       )}
-
       {onFlyLocal && (
         <button
           type="button"
           onClick={onFlyLocal}
-          aria-label="Focus Assam local area"
-          title="Focus Rangia / Guwahati, Assam"
-          className={`inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[10px] font-bold shadow-lg backdrop-blur-md transition-colors ${surfaceClasses}`}
+          aria-label="Focus Assam / Rangia"
+          title="Focus Assam / Rangia"
+          className={btnClasses}
         >
-          <Compass className="h-3.5 w-3.5 shrink-0 text-teal-600" aria-hidden="true" />
-          <span>Assam</span>
+          <Compass className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
         </button>
       )}
     </div>

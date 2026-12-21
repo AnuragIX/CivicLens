@@ -80,10 +80,10 @@ export function QrSheetClient() {
         </div>
 
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-civic-ink">
+          <h1 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
             Printable Exhibition Diorama QR Sheet
           </h1>
-          <p className="text-xs leading-relaxed text-slate-700">
+          <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
             Pure SVG QR codes generated locally (zero external network needed)
             for every currently <strong>APPROVED</strong> public issue. Cut
             along dashed borders to attach onto the 3D neighbourhood diorama.
@@ -93,9 +93,9 @@ export function QrSheetClient() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label
             htmlFor="qr-base-url"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-civic-ink"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-civic-ink dark:text-slate-100"
           >
-            <Globe className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            <Globe className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
             <span>Base URL</span>
           </label>
           <input
@@ -104,10 +104,10 @@ export function QrSheetClient() {
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
             placeholder="https://your-civiclens-app.vercel.app"
-            className="civic-neu-inset min-h-[44px] flex-1 border-0 px-4 font-mono text-xs text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+            className="civic-neu-inset min-h-[44px] flex-1 border-0 px-4 font-mono text-xs text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100"
           />
         </div>
-        <p className="text-[11px] text-slate-600">
+        <p className="text-[11px] text-slate-600 dark:text-slate-400">
           Tip: Paste your deployed Vercel URL above before printing from
           localhost so judges&apos; phones open the live web app directly.
         </p>

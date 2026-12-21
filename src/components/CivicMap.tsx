@@ -1,16 +1,19 @@
 'use client';
 
-import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WifiOff } from 'lucide-react';
 import { MapStyleSwitcher, MapZoomHud } from '@/components/MapHud';
+import { useTheme } from '@/components/ThemeProvider';
 import {
   buildAnimatedPinHtml,
   escapeHtml,
   getSeverityColorHex,
 } from '@/lib/format';
 import {
-  createLeafletTileLayer,
+  CARTO_DARK_FALLBACK_STYLE,
+  createCirclePolygonGeoJson,
+  getMapStyleInput,
   sanitizeImageSrcForPopup,
   type MapStyleId,
 } from '@/lib/mapTiles';
@@ -29,10 +32,12 @@ interface CivicMapProps {
   outerClassName?: string;
 }
 
-const DEFAULT_INDIA_CENTER: [number, number] = [23.6, 82.8];
-const ASSAM_LOCAL_CENTER: [number, number] = [26.32, 91.68];
-const PRIVACY_ZONE_TOOLTIP =
-  'Generalized public zone (~200m) to protect reporter privacy.';
+// MapLibre strictly uses [lng, lat] order
+const DEFAULT_INDIA_CENTER: [number, number] = [82.8, 23.6];
+const ASSAM_LOCAL_CENTER: [number, number] = [91.68, 26.32];
+const PRIVACY_SOURCE_ID = 'civiclens-privacy-zones';
+const PRIVACY_FILL_LAYER_ID = 'civiclens-privacy-zones-fill';
+const PRIVACY_LINE_LAYER_ID = 'civiclens-privacy-zones-line';
 
 export function CivicMap({
   reports,
@@ -41,20 +46,35 @@ export function CivicMap({
   className = 'h-[440px]',
   outerClassName = '',
 }: CivicMapProps) {
+  const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<import('leaflet').Map | null>(null);
-  const tileLayerRef = useRef<import('leaflet').TileLayer | null>(null);
-  const layerGroupRef = useRef<import('leaflet').LayerGroup | null>(null);
-  const leafletRef = useRef<typeof import('leaflet') | null>(null);
-  const markersByIdRef = useRef<Map<string, import('leaflet').Marker>>(new Map());
-  const circlesByIdRef = useRef<Map<string, import('leaflet').Circle>>(new Map());
-  const reportsByIdRef = useRef<Map<string, PublicCivicReport>>(new Map());
+  const mapRef = useRef<import('maplibre-gl').Map | null>(null);
+  const mlRef = useRef<typeof import('maplibre-gl') | null>(null);
+  const markersRef = useRef<
+    Map<
+      string,
+      {
+        marker: import('maplibre-gl').Marker;
+        popup: import('maplibre-gl').Popup;
+        el: HTMLDivElement;
+        report: PublicCivicReport;
+      }
+    >
+  >(new Map());
+  const hoveredIdRef = useRef<string | null>(hoveredTrackingId);
+  const approvedRef = useRef<PublicCivicReport[]>([]);
+  const initialThemeRef = useRef(theme);
+  const prevThemeRef = useRef(theme);
+  const hasFittedRef = useRef(false);
+  const triedDarkFallbackRef = useRef(false);
+  const isFirstStyleRef = useRef(true);
 
   const [mapReady, setMapReady] = useState(false);
-  const [mapStyle, setMapStyle] = useState<MapStyleId>('voyager');
+  const [mapStyle, setMapStyle] = useState<MapStyleId>(() =>
+    theme === 'dark' ? 'dark' : 'street'
+  );
+  const [is3D, setIs3D] = useState(false);
   const [tilesOffline, setTilesOffline] = useState(false);
-
-  const isDark = mapStyle === 'dark';
 
   // Strictly safeguard: render only APPROVED reports using generalized public coordinates
   const approvedReports = useMemo(
@@ -68,153 +88,197 @@ export function CivicMap({
     [reports]
   );
 
-  const attachTileLayer = useCallback(
-    (styleId: MapStyleId) => {
-      const map = mapRef.current;
-      const L = leafletRef.current;
-      if (!map || !L) return;
+  useEffect(() => {
+    hoveredIdRef.current = hoveredTrackingId;
+  }, [hoveredTrackingId]);
 
-      if (tileLayerRef.current) {
-        map.removeLayer(tileLayerRef.current);
-      }
+  useEffect(() => {
+    approvedRef.current = approvedReports;
+  }, [approvedReports]);
 
-      const nextLayer = createLeafletTileLayer(L, styleId);
-      let errorCount = 0;
-      nextLayer.on('tileerror', () => {
-        errorCount += 1;
-        if (errorCount >= 2) {
-          setTilesOffline(true);
-        }
-      });
-      nextLayer.on('tileload', () => {
-        setTilesOffline(false);
-      });
-
-      nextLayer.addTo(map);
-      nextLayer.bringToBack();
-      tileLayerRef.current = nextLayer;
-    },
+  const buildPrivacyGeoJson = useCallback(
+    (list: PublicCivicReport[], activeId: string | null) => ({
+      type: 'FeatureCollection' as const,
+      features: list.map((report) => {
+        const isActive = report.tracking_id === activeId;
+        const colorHex = getSeverityColorHex(report.severity);
+        return createCirclePolygonGeoJson(
+          report.public_lng,
+          report.public_lat,
+          200,
+          48,
+          {
+            tracking_id: report.tracking_id,
+            fill_color: isActive ? colorHex : '#0D9488',
+            fill_opacity: isActive ? 0.3 : 0.16,
+            line_color: isActive ? colorHex : '#0D9488',
+            line_width: isActive ? 2.5 : 1.75,
+          }
+        );
+      }),
+    }),
     []
   );
 
-  // Initialize Leaflet dynamically on client mount only
+  const syncPrivacyLayers = useCallback((force = false) => {
+    const map = mapRef.current;
+    if (!map || (!force && !map.isStyleLoaded())) return;
+
+    const data = buildPrivacyGeoJson(approvedRef.current, hoveredIdRef.current);
+    const existing = map.getSource(PRIVACY_SOURCE_ID) as
+      | import('maplibre-gl').GeoJSONSource
+      | undefined;
+
+    if (existing) {
+      existing.setData(data as unknown as Parameters<typeof existing.setData>[0]);
+      return;
+    }
+
+    map.addSource(PRIVACY_SOURCE_ID, {
+      type: 'geojson',
+      data: data as unknown as import('maplibre-gl').GeoJSONSourceSpecification['data'],
+    });
+
+    map.addLayer({
+      id: PRIVACY_FILL_LAYER_ID,
+      type: 'fill',
+      source: PRIVACY_SOURCE_ID,
+      paint: {
+        'fill-color': ['get', 'fill_color'],
+        'fill-opacity': ['get', 'fill_opacity'],
+      },
+    });
+
+    map.addLayer({
+      id: PRIVACY_LINE_LAYER_ID,
+      type: 'line',
+      source: PRIVACY_SOURCE_ID,
+      paint: {
+        'line-color': ['get', 'line_color'],
+        'line-width': ['get', 'line_width'],
+        'line-dasharray': [4, 3],
+        'line-opacity': 0.9,
+      },
+    });
+  }, [buildPrivacyGeoJson]);
+
+  // Initialize MapLibre dynamically on client mount only
   useEffect(() => {
     let cancelled = false;
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
-    const markersMap = markersByIdRef.current;
-    const circlesMap = circlesByIdRef.current;
-    const reportsMap = reportsByIdRef.current;
+    const markersMap = markersRef.current;
 
     async function initMap() {
       const container = containerRef.current;
       if (!container) return;
 
-      const L = await import('leaflet');
+      const maplibregl = await import('maplibre-gl');
       if (cancelled || !containerRef.current) return;
+      if (mapRef.current) return;
 
-      const containerEl = containerRef.current as HTMLDivElement & {
-        _leaflet_id?: number;
-      };
-      if (containerEl._leaflet_id || mapRef.current) return;
+      mlRef.current = maplibregl;
+      const startStyle: MapStyleId =
+        initialThemeRef.current === 'dark' ? 'dark' : 'street';
 
-      leafletRef.current = L;
-      const map = L.map(containerEl, {
+      const map = new maplibregl.Map({
+        container: containerRef.current,
+        style: getMapStyleInput(startStyle),
         center: DEFAULT_INDIA_CENTER,
-        zoom: 5,
-        scrollWheelZoom: false,
-        zoomControl: false,
+        zoom: 4.3,
+        scrollZoom: false,
+        attributionControl: { compact: true },
       });
 
-      const layerGroup = L.layerGroup().addTo(map);
-      mapRef.current = map;
-      layerGroupRef.current = layerGroup;
+      map.on('style.load', () => {
+        if (cancelled) return;
+        setTilesOffline(false);
+        syncPrivacyLayers(true);
+      });
 
-      attachTileLayer('voyager');
+      map.on('error', () => {
+        if (cancelled) return;
+        // One-time fallback to Carto Dark Matter GL style if OpenFreeMap dark hiccups
+        if (!triedDarkFallbackRef.current && prevThemeRef.current === 'dark') {
+          triedDarkFallbackRef.current = true;
+          try {
+            map.setStyle(CARTO_DARK_FALLBACK_STYLE);
+            return;
+          } catch {
+            // Fall through to offline indicator
+          }
+        }
+        setTilesOffline(true);
+      });
+
+      mapRef.current = map;
       setMapReady(true);
 
       resizeTimer = setTimeout(() => {
-        map.invalidateSize();
-      }, 150);
+        map.resize();
+      }, 160);
     }
 
     void initMap();
 
     return () => {
       cancelled = true;
-      if (resizeTimer !== undefined) {
-        clearTimeout(resizeTimer);
-      }
+      if (resizeTimer !== undefined) clearTimeout(resizeTimer);
+      markersMap.forEach((item) => item.marker.remove());
+      markersMap.clear();
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
       }
-      tileLayerRef.current = null;
-      layerGroupRef.current = null;
-      leafletRef.current = null;
-      markersMap.clear();
-      circlesMap.clear();
-      reportsMap.clear();
+      mlRef.current = null;
+      hasFittedRef.current = false;
+      isFirstStyleRef.current = true;
       setMapReady(false);
     };
-  }, [attachTileLayer]);
+  }, [syncPrivacyLayers]);
 
-  // Swap basemap tiles cleanly without resetting zoom/pan
+  // Auto-sync map style ONLY when the user toggles the site Light / Dark theme
   useEffect(() => {
-    if (!mapReady) return;
-    attachTileLayer(mapStyle);
-  }, [mapStyle, mapReady, attachTileLayer]);
+    if (prevThemeRef.current === theme) return;
+    prevThemeRef.current = theme;
+    setMapStyle(theme === 'dark' ? 'dark' : 'street');
+  }, [theme]);
 
-  // Render pins, dashed ~200m privacy circles, and rich thumbnail popups
+  // Swap vector/satellite styles cleanly (privacy layers re-attach inside 'style.load')
   useEffect(() => {
     const map = mapRef.current;
-    const layerGroup = layerGroupRef.current;
-    const L = leafletRef.current;
-    if (!mapReady || !map || !layerGroup || !L) return;
+    if (!mapReady || !map) return;
 
-    layerGroup.clearLayers();
-    markersByIdRef.current.clear();
-    circlesByIdRef.current.clear();
-    reportsByIdRef.current.clear();
-
-    if (approvedReports.length === 0) {
-      map.setView(DEFAULT_INDIA_CENTER, 5, { animate: false });
+    if (isFirstStyleRef.current) {
+      isFirstStyleRef.current = false;
       return;
     }
 
-    const bounds: [number, number][] = [];
+    triedDarkFallbackRef.current = false;
+    map.setStyle(getMapStyleInput(mapStyle));
+  }, [mapStyle, mapReady]);
+
+  // Render animated DOM markers, rich popups, and GeoJSON ~200m privacy rings
+  useEffect(() => {
+    const map = mapRef.current;
+    const maplibregl = mlRef.current;
+    if (!mapReady || !map || !maplibregl) return;
+
+    markersRef.current.forEach((entry) => entry.marker.remove());
+    markersRef.current.clear();
+
+    if (approvedReports.length === 0) {
+      syncPrivacyLayers();
+      map.flyTo({ center: DEFAULT_INDIA_CENTER, zoom: 4.3, duration: 500 });
+      return;
+    }
+
+    const bounds = new maplibregl.LngLatBounds();
 
     for (const report of approvedReports) {
-      const lat = report.public_lat;
       const lng = report.public_lng;
+      const lat = report.public_lat;
       const colorHex = getSeverityColorHex(report.severity);
-      bounds.push([lat, lng]);
-      reportsByIdRef.current.set(report.tracking_id, report);
-
-      const privacyCircle = L.circle([lat, lng], {
-        radius: 200,
-        color: '#0D9488',
-        weight: 1.75,
-        dashArray: '5 5',
-        opacity: 0.72,
-        fillColor: '#0D9488',
-        fillOpacity: 0.14,
-      });
-      privacyCircle.bindTooltip(PRIVACY_ZONE_TOOLTIP, {
-        direction: 'top',
-        sticky: true,
-      });
-      privacyCircle.addTo(layerGroup);
-      circlesByIdRef.current.set(report.tracking_id, privacyCircle);
-
-      const icon = L.divIcon({
-        className: 'civiclens-pin-icon',
-        html: buildAnimatedPinHtml(colorHex, 30, {
-          pulse: report.severity === 'High',
-        }),
-        iconSize: [30, 38],
-        iconAnchor: [15, 36],
-        popupAnchor: [0, -34],
-      });
+      bounds.extend([lng, lat]);
 
       const safeTitle = escapeHtml(report.title);
       const safeCategory = escapeHtml(report.category);
@@ -225,144 +289,203 @@ export function CivicMap({
       const safeImg = sanitizeImageSrcForPopup(report.image_data);
 
       const thumbHtml = safeImg
-        ? `<div style="margin-bottom:8px; overflow:hidden; border-radius:12px; background:#E2E8F0;">
+        ? `<div style="margin-bottom:8px; overflow:hidden; border-radius:12px; background:#334155;">
             <img src="${escapeHtml(safeImg)}" alt="${safeTitle}" style="display:block; width:100%; height:108px; object-fit:cover;" />
           </div>`
         : '';
 
       const popupHtml = `
-        <div style="padding:10px; font-family:inherit; color:#0F172A;">
+        <div class="civic-popup-body">
           ${thumbHtml}
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:6px;">
             <span style="display:inline-flex; align-items:center; gap:3px; border:1px solid #99F6E4; background:#F0FDFA; color:#0F766E; border-radius:999px; padding:2px 7px; font-size:10px; font-weight:700;">
               &#10003; Human Verified
             </span>
-            <span style="border-radius:999px; background:${colorHex}18; color:${colorHex}; padding:2px 7px; font-size:10px; font-weight:700;">
+            <span style="border-radius:999px; background:${colorHex}20; color:${colorHex}; padding:2px 7px; font-size:10px; font-weight:700;">
               ${safeSeverity}
             </span>
           </div>
           <div style="font-size:13px; font-weight:700; line-height:1.35; margin-bottom:3px;">${safeTitle}</div>
-          <div style="font-size:11px; font-weight:600; color:#1E3A5F; margin-bottom:2px;">${safeCategory}</div>
-          <div style="font-size:11px; color:#475569; margin-bottom:4px;">${safeLocality}</div>
-          <div style="font-size:10px; color:#0F766E; margin-bottom:8px;">~200m generalized zone &middot; exact pin private</div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid #E2E8F0; padding-top:8px;">
-            <span style="font-family:monospace; font-size:10px; color:#64748B;">${safeTrackingId}</span>
-            <a href="${safeHref}" style="display:inline-flex; align-items:center; border-radius:999px; background:#1E3A5F; color:#FFFFFF; font-size:11px; font-weight:600; padding:5px 11px; text-decoration:none;">
+          <div style="font-size:11px; font-weight:600; color:#0D9488; margin-bottom:2px;">${safeCategory}</div>
+          <div class="civic-popup-meta" style="font-size:11px; margin-bottom:4px;">${safeLocality}</div>
+          <div style="font-size:10px; color:#0D9488; margin-bottom:8px;">~200m generalized zone &middot; exact pin private</div>
+          <div class="civic-popup-divider" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px;">
+            <span class="civic-popup-meta" style="font-family:monospace; font-size:10px;">${safeTrackingId}</span>
+            <a href="${safeHref}" style="display:inline-flex; align-items:center; border-radius:999px; background:#0F766E; color:#FFFFFF; font-size:11px; font-weight:600; padding:5px 11px; text-decoration:none;">
               Inspect Report &rarr;
             </a>
           </div>
         </div>
       `;
 
-      const marker = L.marker([lat, lng], { icon, title: report.title });
-      marker.bindPopup(popupHtml, { maxWidth: 276, closeButton: true });
-      marker.addTo(layerGroup);
-      markersByIdRef.current.set(report.tracking_id, marker);
+      const popup = new maplibregl.Popup({
+        offset: 36,
+        maxWidth: '280px',
+        closeButton: true,
+      }).setHTML(popupHtml);
+
+      const el = document.createElement('div');
+      el.className = 'civiclens-pin-icon';
+      el.setAttribute('aria-label', report.title);
+      el.innerHTML = buildAnimatedPinHtml(colorHex, 30, {
+        pulse:
+          report.severity === 'High' ||
+          report.tracking_id === hoveredIdRef.current,
+        active: report.tracking_id === hoveredIdRef.current,
+      });
+
+      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+        .setLngLat([lng, lat])
+        .setPopup(popup)
+        .addTo(map);
+
+      markersRef.current.set(report.tracking_id, {
+        marker,
+        popup,
+        el,
+        report,
+      });
     }
 
-    if (bounds.length === 1 && bounds[0]) {
-      map.setView(bounds[0], 15, { animate: false });
-    } else if (bounds.length > 1) {
-      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 14, animate: false });
-    }
+    syncPrivacyLayers();
 
-    const timer = setTimeout(() => map.invalidateSize(), 100);
-    return () => clearTimeout(timer);
-  }, [approvedReports, mapReady]);
-
-  // Highlight hovered/focused card pin & brighten its ~200m privacy ring without resetting layers
-  useEffect(() => {
-    const L = leafletRef.current;
-    if (!mapReady || !L) return;
-
-    const activeId = hoveredTrackingId ?? null;
-
-    reportsByIdRef.current.forEach((report, trackingId) => {
-      const marker = markersByIdRef.current.get(trackingId);
-      const circle = circlesByIdRef.current.get(trackingId);
-      const colorHex = getSeverityColorHex(report.severity);
-      const isActive = trackingId === activeId;
-
-      if (marker) {
-        marker.setIcon(
-          L.divIcon({
-            className: 'civiclens-pin-icon',
-            html: buildAnimatedPinHtml(colorHex, isActive ? 34 : 30, {
-              pulse: report.severity === 'High' || isActive,
-              active: isActive,
-            }),
-            iconSize: isActive ? [34, 43] : [30, 38],
-            iconAnchor: isActive ? [17, 41] : [15, 36],
-            popupAnchor: [0, -34],
-          })
-        );
-        marker.setZIndexOffset(isActive ? 1000 : 0);
-      }
-
-      if (circle) {
-        circle.setStyle({
-          color: isActive ? colorHex : '#0D9488',
-          weight: isActive ? 2.5 : 1.75,
-          opacity: isActive ? 0.95 : 0.72,
-          fillColor: isActive ? colorHex : '#0D9488',
-          fillOpacity: isActive ? 0.28 : 0.14,
+    if (!hasFittedRef.current || approvedReports.length === 1) {
+      hasFittedRef.current = true;
+      if (approvedReports.length === 1 && approvedReports[0]) {
+        map.jumpTo({
+          center: [approvedReports[0].public_lng, approvedReports[0].public_lat],
+          zoom: 14.5,
         });
+      } else {
+        map.fitBounds(bounds, { padding: 52, maxZoom: 13.5, duration: 0 });
       }
-    });
-  }, [hoveredTrackingId, mapReady]);
+    }
+  }, [approvedReports, mapReady, syncPrivacyLayers]);
 
-  // Smooth flyTo + open popup when user clicks "Locate on Map" on a card
+  // Highlight hovered/focused card pin & brighten its ~200m privacy ring without recreating markers
+  useEffect(() => {
+    if (!mapReady) return;
+    markersRef.current.forEach(({ el, report }, trackingId) => {
+      const colorHex = getSeverityColorHex(report.severity);
+      const isActive = trackingId === hoveredTrackingId;
+      el.innerHTML = buildAnimatedPinHtml(colorHex, isActive ? 34 : 30, {
+        pulse: report.severity === 'High' || isActive,
+        active: isActive,
+      });
+      el.style.zIndex = isActive ? '10' : '1';
+    });
+    syncPrivacyLayers();
+  }, [hoveredTrackingId, mapReady, syncPrivacyLayers]);
+
+  // Smooth flyTo + open popup when user clicks "Locate" on an IssueCard
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map || !focusRequest) return;
 
-    const target = reportsByIdRef.current.get(focusRequest.trackingId);
-    const marker = markersByIdRef.current.get(focusRequest.trackingId);
-    if (!target || !marker) return;
+    const entry = markersRef.current.get(focusRequest.trackingId);
+    if (!entry) return;
 
-    map.flyTo([target.public_lat, target.public_lng], 15, {
-      duration: 0.75,
+    markersRef.current.forEach((other) => {
+      if (other !== entry && other.popup.isOpen()) {
+        other.popup.remove();
+      }
     });
+
+    map.flyTo({
+      center: [entry.report.public_lng, entry.report.public_lat],
+      zoom: 15,
+      pitch: is3D ? 50 : 0,
+      duration: 750,
+    });
+
     const timer = setTimeout(() => {
-      marker.openPopup();
-    }, 320);
+      if (!entry.popup.isOpen()) {
+        entry.marker.togglePopup();
+      }
+    }, 340);
+
     return () => clearTimeout(timer);
-  }, [focusRequest, mapReady]);
+  }, [focusRequest, mapReady, is3D]);
+
+  const handleToggle3D = () => {
+    const map = mapRef.current;
+    const next = !is3D;
+    setIs3D(next);
+    map?.easeTo({
+      pitch: next ? 50 : 0,
+      bearing: next ? -15 : 0,
+      duration: 600,
+    });
+  };
 
   const handleFitAll = () => {
     const map = mapRef.current;
-    if (!map) return;
-    const pts = approvedReports.map(
-      (r): [number, number] => [r.public_lat, r.public_lng]
-    );
-    if (pts.length === 0) {
-      map.flyTo(DEFAULT_INDIA_CENTER, 5, { duration: 0.75 });
-    } else if (pts.length === 1 && pts[0]) {
-      map.flyTo(pts[0], 15, { duration: 0.75 });
-    } else {
-      map.flyToBounds(pts, { padding: [48, 48], maxZoom: 14, duration: 0.75 });
+    const maplibregl = mlRef.current;
+    if (!map || !maplibregl) return;
+
+    if (approvedReports.length === 0) {
+      map.flyTo({ center: DEFAULT_INDIA_CENTER, zoom: 4.3, pitch: 0, bearing: 0, duration: 750 });
+      setIs3D(false);
+      return;
     }
+
+    if (approvedReports.length === 1 && approvedReports[0]) {
+      map.flyTo({
+        center: [approvedReports[0].public_lng, approvedReports[0].public_lat],
+        zoom: 14.5,
+        pitch: is3D ? 50 : 0,
+        duration: 750,
+      });
+      return;
+    }
+
+    const bounds = new maplibregl.LngLatBounds();
+    for (const r of approvedReports) {
+      bounds.extend([r.public_lng, r.public_lat]);
+    }
+    map.fitBounds(bounds, { padding: 52, maxZoom: 13.5, duration: 750 });
   };
 
   const handleFlyLocal = () => {
-    mapRef.current?.flyTo(ASSAM_LOCAL_CENTER, 10, { duration: 0.85 });
+    mapRef.current?.flyTo({
+      center: ASSAM_LOCAL_CENTER,
+      zoom: 10,
+      pitch: is3D ? 50 : 0,
+      duration: 850,
+    });
   };
 
   return (
     <div
-      className={`relative isolate z-0 flex flex-col overflow-hidden rounded-[24px] border border-slate-300/70 bg-civic-surface shadow-sm ${outerClassName}`}
+      className={`relative isolate z-0 flex flex-col overflow-hidden rounded-[24px] border border-slate-300/70 bg-civic-surface shadow-sm dark:border-slate-700/70 dark:bg-slate-900 ${outerClassName}`}
     >
       <div
         ref={containerRef}
         className={`civic-map-grid w-full ${className}`}
         role="region"
-        aria-label="Generalized public map of human-verified civic issues"
+        aria-label="Generalized vector map of human-verified civic issues"
       />
 
-      {/* Top-Left Custom Floating Zoom / Fit / Assam Controls */}
-      <div className="pointer-events-none absolute left-3 top-3 z-[450]">
+      {/* Top-Right Compact Map Style Switcher + 3D Tilt Toggle */}
+      <div className="pointer-events-none absolute right-3 top-3 z-10 flex flex-col items-end gap-2">
+        <MapStyleSwitcher
+          value={mapStyle}
+          onChange={setMapStyle}
+          show3DToggle
+          is3D={is3D}
+          onToggle3D={handleToggle3D}
+        />
+        {tilesOffline && (
+          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-1 text-[11px] font-semibold text-civic-amber shadow-sm dark:border-amber-500/40 dark:bg-amber-950/90 dark:text-amber-300">
+            <WifiOff className="h-3 w-3" aria-hidden="true" />
+            <span>Offline grid active</span>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom-Right Unified Vertical Control Dock */}
+      <div className="pointer-events-none absolute bottom-9 right-3 z-10">
         <MapZoomHud
-          dark={isDark}
           onZoomIn={() => mapRef.current?.zoomIn()}
           onZoomOut={() => mapRef.current?.zoomOut()}
           onFitAll={handleFitAll}
@@ -370,48 +493,27 @@ export function CivicMap({
         />
       </div>
 
-      {/* Top-Right Map Style Switcher Pill */}
-      <div className="pointer-events-none absolute right-3 top-3 z-[450] flex flex-col items-end gap-2">
-        <MapStyleSwitcher value={mapStyle} onChange={setMapStyle} />
-        {tilesOffline && (
-          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-1 text-[11px] font-semibold text-civic-amber shadow-sm">
-            <WifiOff className="h-3 w-3" aria-hidden="true" />
-            <span>Offline grid active</span>
-          </div>
-        )}
-      </div>
-
-      {/* Bottom-Left Frosted Glass Severity & Privacy Legend Pill */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[450] max-w-[calc(100%-6rem)]">
-        <div
-          className={`pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border px-3 py-1.5 text-[10px] font-semibold shadow-lg backdrop-blur-md sm:text-[11px] ${
-            isDark
-              ? 'border-slate-700/80 bg-slate-900/80 text-slate-200'
-              : 'border-white/80 bg-white/85 text-slate-700'
-          }`}
-        >
-          <span className="inline-flex items-center gap-1">
+      {/* Bottom-Left Minimal Single-Row Legend Pill */}
+      <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden sm:inline-flex">
+        <div className="inline-flex items-center gap-3 rounded-full border border-slate-200/80 bg-white/90 px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-md backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/90 dark:text-slate-200">
+          <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-civic-crimson" aria-hidden="true" />
             High
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-civic-amber" aria-hidden="true" />
-            Medium
+            Med
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-civic-teal" aria-hidden="true" />
             Low
           </span>
-          <span
-            className={`hidden items-center gap-1 border-l pl-2.5 sm:inline-flex ${
-              isDark ? 'border-slate-700 text-teal-300' : 'border-slate-300 text-teal-800'
-            }`}
-          >
+          <span className="inline-flex items-center gap-1.5 border-l border-slate-300/80 pl-2.5 text-teal-800 dark:border-slate-700 dark:text-teal-300">
             <span
               className="h-2.5 w-2.5 rounded-full border border-dashed border-teal-600 bg-teal-500/20"
               aria-hidden="true"
             />
-            ~200m Privacy Zone
+            ~200m Zone
           </span>
         </div>
       </div>

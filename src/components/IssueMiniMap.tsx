@@ -1,11 +1,16 @@
 'use client';
 
-import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ShieldCheck, WifiOff } from 'lucide-react';
 import { MapStyleSwitcher, MapZoomHud } from '@/components/MapHud';
+import { useTheme } from '@/components/ThemeProvider';
 import { buildAnimatedPinHtml, getSeverityColorHex } from '@/lib/format';
-import { createLeafletTileLayer, type MapStyleId } from '@/lib/mapTiles';
+import {
+  createCirclePolygonGeoJson,
+  getMapStyleInput,
+  type MapStyleId,
+} from '@/lib/mapTiles';
 import type { ReportSeverity } from '@/lib/types';
 
 interface IssueMiniMapProps {
@@ -15,8 +20,9 @@ interface IssueMiniMapProps {
   severity: ReportSeverity;
 }
 
-const PRIVACY_ZONE_TOOLTIP =
-  'Generalized public zone (~200m) to protect reporter privacy.';
+const MINI_ZONE_SOURCE = 'civiclens-mini-zone';
+const MINI_ZONE_FILL = 'civiclens-mini-zone-fill';
+const MINI_ZONE_LINE = 'civiclens-mini-zone-line';
 
 export function IssueMiniMap({
   publicLat,
@@ -24,36 +30,64 @@ export function IssueMiniMap({
   locality,
   severity,
 }: IssueMiniMapProps) {
+  const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<import('leaflet').Map | null>(null);
-  const tileLayerRef = useRef<import('leaflet').TileLayer | null>(null);
-  const leafletRef = useRef<typeof import('leaflet') | null>(null);
+  const mapRef = useRef<import('maplibre-gl').Map | null>(null);
+  const markerRef = useRef<import('maplibre-gl').Marker | null>(null);
+  const initialThemeRef = useRef(theme);
+  const prevThemeRef = useRef(theme);
+  const isFirstStyleRef = useRef(true);
 
   const [mapReady, setMapReady] = useState(false);
-  const [mapStyle, setMapStyle] = useState<MapStyleId>('voyager');
+  const [mapStyle, setMapStyle] = useState<MapStyleId>(() =>
+    theme === 'dark' ? 'dark' : 'street'
+  );
   const [tilesOffline, setTilesOffline] = useState(false);
 
-  const attachTileLayer = useCallback((styleId: MapStyleId) => {
+  const attachZoneLayer = useCallback((force = false) => {
     const map = mapRef.current;
-    const L = leafletRef.current;
-    if (!map || !L) return;
+    if (!map || (!force && !map.isStyleLoaded())) return;
 
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
+    const geojson = {
+      type: 'FeatureCollection' as const,
+      features: [createCirclePolygonGeoJson(publicLng, publicLat, 200, 48)],
+    };
+
+    const existing = map.getSource(MINI_ZONE_SOURCE) as
+      | import('maplibre-gl').GeoJSONSource
+      | undefined;
+
+    if (existing) {
+      existing.setData(geojson as unknown as Parameters<typeof existing.setData>[0]);
+      return;
     }
 
-    const nextLayer = createLeafletTileLayer(L, styleId);
-    let errorCount = 0;
-    nextLayer.on('tileerror', () => {
-      errorCount += 1;
-      if (errorCount >= 2) setTilesOffline(true);
+    map.addSource(MINI_ZONE_SOURCE, {
+      type: 'geojson',
+      data: geojson as unknown as import('maplibre-gl').GeoJSONSourceSpecification['data'],
     });
-    nextLayer.on('tileload', () => setTilesOffline(false));
 
-    nextLayer.addTo(map);
-    nextLayer.bringToBack();
-    tileLayerRef.current = nextLayer;
-  }, []);
+    map.addLayer({
+      id: MINI_ZONE_FILL,
+      type: 'fill',
+      source: MINI_ZONE_SOURCE,
+      paint: {
+        'fill-color': '#0D9488',
+        'fill-opacity': 0.18,
+      },
+    });
+
+    map.addLayer({
+      id: MINI_ZONE_LINE,
+      type: 'line',
+      source: MINI_ZONE_SOURCE,
+      paint: {
+        'line-color': '#0D9488',
+        'line-width': 2,
+        'line-dasharray': [4, 3],
+      },
+    });
+  }, [publicLat, publicLng]);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,58 +97,52 @@ export function IssueMiniMap({
       const container = containerRef.current;
       if (!container) return;
 
-      const L = await import('leaflet');
-      if (cancelled || !containerRef.current) return;
+      const maplibregl = await import('maplibre-gl');
+      if (cancelled || !containerRef.current || mapRef.current) return;
 
-      const containerEl = containerRef.current as HTMLDivElement & {
-        _leaflet_id?: number;
-      };
-      if (containerEl._leaflet_id || mapRef.current) return;
+      const startStyle: MapStyleId =
+        initialThemeRef.current === 'dark' ? 'dark' : 'street';
 
-      leafletRef.current = L;
-      const colorHex = getSeverityColorHex(severity);
-      const map = L.map(containerEl, {
-        center: [publicLat, publicLng],
-        zoom: 15,
-        scrollWheelZoom: false,
-        zoomControl: false,
+      const map = new maplibregl.Map({
+        container: containerRef.current,
+        style: getMapStyleInput(startStyle),
+        center: [publicLng, publicLat],
+        zoom: 14.5,
+        scrollZoom: false,
+        attributionControl: { compact: true },
       });
+
+      map.on('style.load', () => {
+        if (cancelled) return;
+        setTilesOffline(false);
+        attachZoneLayer(true);
+      });
+
+      map.on('error', () => {
+        if (!cancelled) setTilesOffline(true);
+      });
+
+      const el = document.createElement('div');
+      el.className = 'civiclens-pin-icon';
+      el.innerHTML = buildAnimatedPinHtml(getSeverityColorHex(severity), 30, {
+        pulse: severity === 'High',
+      });
+
+      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+        .setLngLat([publicLng, publicLat])
+        .setPopup(
+          new maplibregl.Popup({ offset: 34, closeButton: false }).setHTML(
+            `<div class="civic-popup-body" style="min-width:190px; font-size:11px; font-weight:600;">Generalized public zone (~200m)</div>`
+          )
+        )
+        .addTo(map);
 
       mapRef.current = map;
-      attachTileLayer('voyager');
-
-      L.circle([publicLat, publicLng], {
-        radius: 200,
-        color: '#0D9488',
-        weight: 2,
-        dashArray: '5 5',
-        opacity: 0.85,
-        fillColor: '#0D9488',
-        fillOpacity: 0.16,
-      })
-        .bindTooltip(PRIVACY_ZONE_TOOLTIP, { direction: 'top', sticky: true })
-        .addTo(map);
-
-      const icon = L.divIcon({
-        className: 'civiclens-pin-icon',
-        html: buildAnimatedPinHtml(colorHex, 30, {
-          pulse: severity === 'High',
-        }),
-        iconSize: [30, 38],
-        iconAnchor: [15, 36],
-      });
-
-      L.marker([publicLat, publicLng], {
-        icon,
-        title: `${locality} (generalized public zone)`,
-      })
-        .bindTooltip(PRIVACY_ZONE_TOOLTIP, { direction: 'top' })
-        .addTo(map);
-
+      markerRef.current = marker;
       setMapReady(true);
 
       resizeTimer = setTimeout(() => {
-        map.invalidateSize();
+        map.resize();
       }, 150);
     }
 
@@ -123,55 +151,67 @@ export function IssueMiniMap({
     return () => {
       cancelled = true;
       if (resizeTimer !== undefined) clearTimeout(resizeTimer);
+      markerRef.current?.remove();
+      markerRef.current = null;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
       }
-      tileLayerRef.current = null;
-      leafletRef.current = null;
+      isFirstStyleRef.current = true;
       setMapReady(false);
     };
-  }, [publicLat, publicLng, locality, severity, attachTileLayer]);
+  }, [publicLat, publicLng, severity, attachZoneLayer]);
 
   useEffect(() => {
-    if (!mapReady) return;
-    attachTileLayer(mapStyle);
-  }, [mapStyle, mapReady, attachTileLayer]);
+    if (prevThemeRef.current === theme) return;
+    prevThemeRef.current = theme;
+    setMapStyle(theme === 'dark' ? 'dark' : 'street');
+  }, [theme]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    if (isFirstStyleRef.current) {
+      isFirstStyleRef.current = false;
+      return;
+    }
+    map.setStyle(getMapStyleInput(mapStyle));
+  }, [mapStyle, mapReady]);
 
   return (
-    <div className="relative isolate z-0 overflow-hidden rounded-[16px] border border-slate-300/70 bg-white/60">
-      <div
-        ref={containerRef}
-        className="civic-map-grid h-64 w-full sm:h-72"
-        role="region"
-        aria-label={`Generalized public map near ${locality}`}
-      />
-
-      <div className="pointer-events-none absolute left-2.5 top-2.5 z-[450]">
-        <MapZoomHud
-          dark={mapStyle === 'dark'}
-          compact
-          onZoomIn={() => mapRef.current?.zoomIn()}
-          onZoomOut={() => mapRef.current?.zoomOut()}
+    <div className="relative isolate z-0 overflow-hidden rounded-[16px] border border-slate-300/70 bg-white/60 dark:border-slate-700/70 dark:bg-slate-900">
+      <div className="relative">
+        <div
+          ref={containerRef}
+          className="civic-map-grid h-64 w-full sm:h-72"
+          role="region"
+          aria-label={`Generalized public map near ${locality}`}
         />
+
+        <div className="pointer-events-none absolute right-2.5 top-2.5 z-10 flex flex-col items-end gap-1.5">
+          <MapStyleSwitcher value={mapStyle} onChange={setMapStyle} compact />
+          {tilesOffline && (
+            <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-0.5 text-[10px] font-semibold text-civic-amber dark:border-amber-500/40 dark:bg-amber-950/90 dark:text-amber-300">
+              <WifiOff className="h-3 w-3" aria-hidden="true" />
+              <span>Offline grid</span>
+            </div>
+          )}
+        </div>
+
+        <div className="pointer-events-none absolute bottom-8 right-2.5 z-10">
+          <MapZoomHud
+            onZoomIn={() => mapRef.current?.zoomIn()}
+            onZoomOut={() => mapRef.current?.zoomOut()}
+          />
+        </div>
       </div>
 
-      <div className="pointer-events-none absolute right-2.5 top-2.5 z-[450] flex flex-col items-end gap-1.5">
-        <MapStyleSwitcher value={mapStyle} onChange={setMapStyle} compact />
-        {tilesOffline && (
-          <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-0.5 text-[10px] font-semibold text-civic-amber">
-            <WifiOff className="h-3 w-3" aria-hidden="true" />
-            <span>Offline grid</span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-300/70 bg-white/75 px-3.5 py-2.5 text-xs text-slate-700">
-        <span className="inline-flex items-center gap-1.5 font-medium text-teal-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-300/70 bg-white/75 px-3.5 py-2.5 text-xs text-slate-700 dark:border-slate-700/70 dark:bg-slate-900/90 dark:text-slate-300">
+        <span className="inline-flex items-center gap-1.5 font-medium text-teal-800 dark:text-teal-300">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Generalized ~200m zone — exact pin kept private</span>
         </span>
-        <span className="font-mono text-[11px] tabular-nums text-slate-600">
+        <span className="font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
           {publicLat.toFixed(4)}° N, {publicLng.toFixed(4)}° E
         </span>
       </div>

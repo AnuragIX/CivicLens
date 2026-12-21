@@ -36,7 +36,7 @@ const IssueMiniMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="civic-map-grid flex h-64 items-center justify-center rounded-xl border border-civic-border text-xs font-medium text-civic-subtle sm:h-72">
+      <div className="civic-map-grid flex h-64 items-center justify-center rounded-xl border border-civic-border text-xs font-medium text-civic-subtle dark:border-slate-700 dark:text-slate-400 sm:h-72">
         Loading generalized neighborhood zone…
       </div>
     ),
@@ -187,7 +187,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
             )}
           </div>
 
-          <h1 className="mt-4 text-xl font-bold text-civic-ink sm:text-2xl">
+          <h1 className="mt-4 text-xl font-bold text-civic-ink dark:text-slate-100 sm:text-2xl">
             {isPending
               ? 'This report is awaiting human verification'
               : isRejected
@@ -195,13 +195,13 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
                 : 'No verified public report found'}
           </h1>
 
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-700">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Only human-verified civic reports are published on public detail
             pages. To protect reporter privacy, no unapproved photographs,
             descriptions, or location coordinates are displayed here.
           </p>
 
-          <p className="civic-neu-pill mx-auto mt-4 inline-flex rounded-full px-3.5 py-1 font-mono text-xs font-semibold text-civic-navy">
+          <p className="civic-neu-pill mx-auto mt-4 inline-flex rounded-full px-3.5 py-1 font-mono text-xs font-semibold text-civic-navy dark:text-sky-300">
             Reference ID: {normalizedId}
           </p>
 
@@ -287,7 +287,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
       <article className="civic-neu-card mt-6 overflow-hidden">
         {/* Full approved photograph */}
         <div className="p-3 sm:p-4">
-          <div className="relative w-full overflow-hidden rounded-[22px] bg-slate-200 shadow-inner">
+          <div className="relative w-full overflow-hidden rounded-[22px] bg-slate-200 shadow-inner dark:bg-slate-800">
             {report.image_data ? (
               <img
                 src={report.image_data}
@@ -295,12 +295,12 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
                 className="max-h-[460px] w-full object-cover"
               />
             ) : (
-              <div className="flex h-64 items-center justify-center text-sm text-slate-600">
+              <div className="flex h-64 items-center justify-center text-sm text-slate-600 dark:text-slate-400">
                 No public photograph attached
               </div>
             )}
 
-            <div className="absolute bottom-3 left-3 right-3 inline-flex max-w-fit items-center gap-1.5 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-3 py-1 text-[11px] font-semibold text-teal-800 shadow-sm sm:text-xs">
+            <div className="absolute bottom-3 left-3 right-3 inline-flex max-w-fit items-center gap-1.5 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-3 py-1 text-[11px] font-semibold text-teal-800 shadow-sm dark:border-teal-500/40 dark:bg-teal-950/90 dark:text-teal-300 sm:text-xs">
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>EXIF Metadata Stripped &amp; Human Verified</span>
             </div>
@@ -309,7 +309,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
 
         <div className="px-4 pb-5 pt-2 sm:px-8 sm:pb-8">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="civic-neu-pill rounded-full px-3 py-1 text-xs font-semibold text-civic-navy">
+            <span className="civic-neu-pill rounded-full px-3 py-1 text-xs font-semibold text-civic-navy dark:text-sky-300">
               {report.category}
             </span>
             <span
@@ -323,36 +323,36 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{report.public_progress}</span>
             </span>
-            <span className="w-full font-mono text-xs font-semibold tabular-nums text-slate-700 sm:ml-auto sm:w-auto">
+            <span className="w-full font-mono text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300 sm:ml-auto sm:w-auto">
               {report.tracking_id}
             </span>
           </div>
 
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-civic-ink sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
             {report.title}
           </h1>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700 dark:text-slate-300">
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <MapPin className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+              <MapPin className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>{report.locality}</span>
             </span>
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-slate-600 dark:text-slate-400">
               Reported {formatReportDate(report.created_at)}
             </span>
           </div>
 
-          <p className="mt-5 text-sm leading-relaxed text-civic-ink sm:text-base">
+          <p className="mt-5 text-sm leading-relaxed text-civic-ink dark:text-slate-200 sm:text-base">
             {report.description}
           </p>
 
           {/* Community confirmation recessed card */}
           <div className="civic-neu-inset mt-6 flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
             <div className="space-y-0.5">
-              <p className="text-sm font-bold text-civic-ink">
+              <p className="text-sm font-bold text-civic-ink dark:text-slate-100">
                 Are you also affected by this issue?
               </p>
-              <p className="text-xs text-slate-700">
+              <p className="text-xs text-slate-700 dark:text-slate-300">
                 Anonymous session confirmation helps highlight shared neighborhood
                 impact without spam or sign-ups.
               </p>
@@ -376,7 +376,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
                 className={`rounded-full px-2 py-0.5 font-mono text-xs tabular-nums ${
                   isConfirmed
                     ? 'bg-white/25 text-white'
-                    : 'bg-slate-900/10 text-slate-900 group-hover:bg-white/25 group-hover:text-white'
+                    : 'bg-slate-900/10 text-slate-900 group-hover:bg-white/25 group-hover:text-white dark:bg-white/15 dark:text-slate-100'
                 }`}
               >
                 {report.upvotes}
@@ -387,7 +387,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
           {/* Mini generalized map + public verification timeline (recessed wells) */}
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className="civic-neu-inset p-4">
-              <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700">
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                 Generalized Public Zone
               </h2>
               <IssueMiniMap
@@ -400,23 +400,23 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
 
             <div className="civic-neu-inset flex flex-col justify-between p-4">
               <div>
-                <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700">
+                <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                   Public Verification Timeline
                 </h2>
                 <ol className="space-y-3">
                   {publicSteps.map((step, index) => (
                     <li key={step.label} className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg font-mono text-[11px] font-bold text-teal-800">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg font-mono text-[11px] font-bold text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300">
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-civic-ink">
+                        <p className="text-sm font-semibold text-civic-ink dark:text-slate-100">
                           {step.label}
                         </p>
-                        <p className="text-xs leading-relaxed text-slate-700">
+                        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                           {step.detail}
                         </p>
-                        <p className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-600">
+                        <p className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
                           {formatTimestamp(step.time)}
                         </p>
                       </div>
@@ -425,8 +425,8 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
                 </ol>
               </div>
 
-              <div className="mt-4 flex items-start gap-2 rounded-2xl border border-slate-300/70 bg-white/55 p-3 text-xs text-slate-700">
-                <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+              <div className="mt-4 flex items-start gap-2 rounded-2xl border border-slate-300/70 bg-white/55 p-3 text-xs text-slate-700 dark:border-slate-700/70 dark:bg-slate-800/70 dark:text-slate-300">
+                <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                 <span>
                   Internal moderator notes, exact street-level coordinates, and
                   raw camera metadata are never stored or displayed publicly.

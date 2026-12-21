@@ -366,23 +366,23 @@ export function ReportWizard() {
     return (
       <div className="mx-auto max-w-2xl px-3.5 py-5 sm:px-6 sm:py-12">
         <section className="civic-neu-card p-4 text-center sm:p-10">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
 
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-civic-ink">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
             Report Submitted Privately
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-700">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Queued for Human Verification. Your report and photo remain private
             until reviewed by a moderator.
           </p>
 
           <div className="civic-neu-inset mx-auto mt-6 max-w-sm p-5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Your Anonymous Tracking ID
             </span>
-            <div className="mt-2 font-mono text-3xl font-bold tracking-wider tabular-nums text-civic-navy">
+            <div className="mt-2 font-mono text-3xl font-bold tracking-wider tabular-nums text-civic-navy dark:text-sky-300">
               {receipt.tracking_id}
             </div>
             <div className="mt-4 flex justify-center">
@@ -398,7 +398,7 @@ export function ReportWizard() {
             </div>
           </div>
 
-          <div className="civic-neu-inset mx-auto mt-5 flex max-w-md items-start gap-2.5 p-3.5 text-left text-xs text-teal-800">
+          <div className="civic-neu-inset mx-auto mt-5 flex max-w-md items-start gap-2.5 p-3.5 text-left text-xs text-teal-800 dark:text-teal-300">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               Zero account details were collected, EXIF metadata was stripped
@@ -438,17 +438,17 @@ export function ReportWizard() {
         <CivicButton href="/" variant="slate" size="sm" icon={ArrowLeft}>
           Back to Explore
         </CivicButton>
-        <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800">
+        <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Zero Sign-In · Anonymous</span>
         </span>
       </div>
 
       <header className="mt-3 space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-civic-ink sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
           Report a Civic Issue
         </h1>
-        <p className="text-sm text-civic-muted">
+        <p className="text-sm text-civic-muted dark:text-slate-300">
           Follow 4 quick steps to submit evidence privately. Nothing appears
           publicly until a human moderator approves it.
         </p>
@@ -457,16 +457,16 @@ export function ReportWizard() {
       {/* 4-Step Progress Stepper: compact pill on mobile, full grid on md+ */}
       <div className="mt-5 space-y-2 md:hidden" aria-live="polite">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-civic-navy/15 bg-slate-100 px-3 py-1 text-xs font-bold text-civic-navy">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-civic-navy/15 bg-slate-100 px-3 py-1 text-xs font-bold text-civic-navy dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300">
             Step {step} of {STEPS.length} — {STEPS[step - 1]?.label}
           </span>
-          <span className="font-mono text-[11px] font-semibold tabular-nums text-civic-subtle">
+          <span className="font-mono text-[11px] font-semibold tabular-nums text-civic-subtle dark:text-slate-400">
             {Math.round((step / STEPS.length) * 100)}%
           </span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-civic-navy transition-all duration-300"
+            className="h-full rounded-full bg-civic-navy transition-all duration-300 dark:bg-teal-500"
             style={{ width: `${(step / STEPS.length) * 100}%` }}
           />
         </div>
@@ -482,10 +482,10 @@ export function ReportWizard() {
                 key={item.num}
                 className={`px-3 py-2.5 text-center transition-colors ${
                   isCurrent
-                    ? 'civic-neu-card-sm bg-civic-navy text-white ring-2 ring-civic-navy'
+                    ? 'civic-neu-card-sm bg-civic-navy text-white ring-2 ring-civic-navy dark:bg-teal-600 dark:ring-teal-400'
                     : isDone
-                      ? 'civic-neu-inset text-teal-800'
-                      : 'civic-neu-card-sm text-slate-600'
+                      ? 'civic-neu-inset text-teal-800 dark:text-teal-300'
+                      : 'civic-neu-card-sm text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <div className="flex items-center justify-center gap-1.5 text-xs font-bold">
@@ -517,16 +517,16 @@ export function ReportWizard() {
         {step === 1 && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-bold text-civic-ink">
+              <h2 className="text-lg font-bold text-civic-ink dark:text-slate-100">
                 1. Identify the Civic Problem
               </h2>
-              <p className="mt-1 text-xs text-civic-subtle">
+              <p className="mt-1 text-xs text-civic-subtle dark:text-slate-400">
                 Choose the best category and summarize what needs attention.
               </p>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-lg border border-civic-amber-border bg-civic-amber-bg p-3.5 text-xs leading-relaxed text-civic-ink">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-civic-amber" aria-hidden="true" />
+            <div className="flex items-start gap-2.5 rounded-lg border border-civic-amber-border bg-civic-amber-bg p-3.5 text-xs leading-relaxed text-civic-ink dark:border-amber-500/40 dark:bg-amber-950/45 dark:text-amber-100">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-civic-amber dark:text-amber-300" aria-hidden="true" />
               <span>
                 Document public infrastructure conditions only — avoid capturing
                 faces, personal details, or vehicle number plates.
@@ -534,7 +534,7 @@ export function ReportWizard() {
             </div>
 
             <fieldset>
-              <legend className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-civic-subtle">
+              <legend className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-civic-subtle dark:text-slate-300">
                 Category
               </legend>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
@@ -549,12 +549,12 @@ export function ReportWizard() {
                       aria-pressed={active}
                       className={`flex min-h-[82px] flex-col items-start justify-between p-3 text-left transition-all sm:p-3.5 ${
                         active
-                          ? 'civic-neu-inset text-teal-900 ring-2 ring-teal-600'
-                          : 'civic-neu-card-sm text-slate-700 hover:text-civic-ink'
+                          ? 'civic-neu-inset text-teal-900 ring-2 ring-teal-600 dark:text-teal-200 dark:ring-teal-400'
+                          : 'civic-neu-card-sm text-slate-700 hover:text-civic-ink dark:text-slate-300 dark:hover:text-white'
                       }`}
                     >
                       <Icon
-                        className={`h-5 w-5 ${active ? 'text-teal-700' : 'text-slate-600'}`}
+                        className={`h-5 w-5 ${active ? 'text-teal-700 dark:text-teal-400' : 'text-slate-600 dark:text-slate-400'}`}
                         aria-hidden="true"
                       />
                       <span className="mt-2 text-xs font-semibold leading-snug">
@@ -570,11 +570,11 @@ export function ReportWizard() {
               <div className="mb-1.5 flex items-center justify-between">
                 <label
                   htmlFor="issue-title"
-                  className="text-xs font-semibold uppercase tracking-wide text-civic-subtle"
+                  className="text-xs font-semibold uppercase tracking-wide text-civic-subtle dark:text-slate-300"
                 >
                   Issue Title *
                 </label>
-                <span className="font-mono text-[11px] tabular-nums text-civic-subtle">
+                <span className="font-mono text-[11px] tabular-nums text-civic-subtle dark:text-slate-400">
                   {title.length}/100
                 </span>
               </div>
@@ -585,7 +585,7 @@ export function ReportWizard() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Deep potholes near school crossing gate"
-                className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+                className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
 
@@ -593,11 +593,11 @@ export function ReportWizard() {
               <div className="mb-1.5 flex items-center justify-between">
                 <label
                   htmlFor="issue-description"
-                  className="text-xs font-semibold uppercase tracking-wide text-slate-700"
+                  className="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300"
                 >
                   Detailed Description *
                 </label>
-                <span className="font-mono text-[11px] tabular-nums text-slate-600">
+                <span className="font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
                   {description.length}/600
                 </span>
               </div>
@@ -608,12 +608,12 @@ export function ReportWizard() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe the condition, approximate scale, and a nearby public landmark (no personal names or phone numbers)."
-                className="civic-neu-inset w-full border-0 px-4 py-3 text-sm leading-relaxed text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+                className="civic-neu-inset w-full border-0 px-4 py-3 text-sm leading-relaxed text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
 
             <fieldset>
-              <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-700">
+              <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                 Severity Level
               </legend>
               <div className="grid gap-3 sm:grid-cols-3">
@@ -627,7 +627,7 @@ export function ReportWizard() {
                       aria-pressed={active}
                       className={`p-3.5 text-left transition-all ${
                         active
-                          ? 'civic-neu-inset ring-2 ring-civic-navy'
+                          ? 'civic-neu-inset ring-2 ring-civic-navy dark:ring-teal-400'
                           : 'civic-neu-card-sm'
                       }`}
                     >
@@ -636,7 +636,7 @@ export function ReportWizard() {
                       >
                         {sev}
                       </span>
-                      <p className="mt-2 text-[11px] leading-snug text-slate-700">
+                      <p className="mt-2 text-[11px] leading-snug text-slate-700 dark:text-slate-300">
                         {SEVERITY_DESCRIPTIONS[sev]}
                       </p>
                     </button>
@@ -651,10 +651,10 @@ export function ReportWizard() {
         {step === 2 && (
           <div className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-civic-ink">
+              <h2 className="text-lg font-bold text-civic-ink dark:text-slate-100">
                 2. Upload Photographic Evidence
               </h2>
-              <p className="mt-1 text-xs text-civic-subtle">
+              <p className="mt-1 text-xs text-civic-subtle dark:text-slate-400">
                 Every photo is re-encoded inside your browser using HTML5 Canvas
                 before leaving your device.
               </p>
@@ -683,7 +683,7 @@ export function ReportWizard() {
                     : 'border-slate-400/70'
                 }`}
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-civic-navy">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-civic-navy dark:border-slate-600 dark:bg-slate-800 dark:text-teal-300">
                   {processingImage ? (
                     <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
                   ) : (
@@ -691,12 +691,12 @@ export function ReportWizard() {
                   )}
                 </div>
 
-                <p className="mt-3 text-sm font-semibold text-civic-ink">
+                <p className="mt-3 text-sm font-semibold text-civic-ink dark:text-slate-100">
                   {processingImage
                     ? 'Stripping EXIF metadata on your device…'
                     : 'Drag & drop a photo, or tap to capture/upload'}
                 </p>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Supports JPG, PNG, or WebP (max 10 MB). Resized to max 1200px.
                 </p>
 
@@ -729,11 +729,11 @@ export function ReportWizard() {
                       <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-sm font-bold text-civic-ink">
+                      <p className="text-sm font-bold text-civic-ink dark:text-slate-100">
                         EXIF Metadata Stripped on Your Device — GPS, Camera
                         Model &amp; Timestamps Removed Before Upload
                       </p>
-                      <p className="font-mono text-xs tabular-nums text-teal-800">
+                      <p className="font-mono text-xs tabular-nums text-teal-800 dark:text-teal-300">
                         Original Size → Cleaned Size:{' '}
                         <strong>{formatKB(imageResult.originalSizeKB)}</strong>{' '}
                         →{' '}
@@ -772,10 +772,10 @@ export function ReportWizard() {
         {step === 3 && (
           <div className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-civic-ink">
+              <h2 className="text-lg font-bold text-civic-ink dark:text-slate-100">
                 3. Pin Location &amp; Locality
               </h2>
-              <p className="mt-1 text-xs text-civic-subtle">
+              <p className="mt-1 text-xs text-civic-subtle dark:text-slate-400">
                 Compare your private exact pin against the generalized ~200m
                 public zone in real time.
               </p>
@@ -792,7 +792,7 @@ export function ReportWizard() {
               <div className="sm:col-span-2">
                 <label
                   htmlFor="issue-locality"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-civic-subtle"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-civic-subtle dark:text-slate-300"
                 >
                   Locality / Nearest Landmark *
                 </label>
@@ -802,14 +802,14 @@ export function ReportWizard() {
                   value={locality}
                   onChange={(e) => setLocality(e.target.value)}
                   placeholder="e.g. Near Station Road Crossing"
-                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="issue-city"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300"
                 >
                   City / Town *
                 </label>
@@ -819,14 +819,14 @@ export function ReportWizard() {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Rangia"
-                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="issue-state"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300"
                 >
                   State *
                 </label>
@@ -836,7 +836,7 @@ export function ReportWizard() {
                   value={stateName}
                   onChange={(e) => setStateName(e.target.value)}
                   placeholder="Assam"
-                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
+                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -847,10 +847,10 @@ export function ReportWizard() {
         {step === 4 && (
           <div className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-civic-ink">
+              <h2 className="text-lg font-bold text-civic-ink dark:text-slate-100">
                 4. Review, AI Pre-Screen &amp; Submit
               </h2>
-              <p className="mt-1 text-xs text-civic-subtle">
+              <p className="mt-1 text-xs text-civic-subtle dark:text-slate-400">
                 Double-check your submission before it enters the private human
                 verification queue.
               </p>
@@ -867,7 +867,7 @@ export function ReportWizard() {
                 )}
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="civic-neu-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-civic-navy">
+                    <span className="civic-neu-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-civic-navy dark:text-sky-300">
                       {category}
                     </span>
                     <span
@@ -876,12 +876,12 @@ export function ReportWizard() {
                       {severity} Priority
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-civic-ink">{title}</h3>
-                  <p className="text-xs leading-relaxed text-slate-700">
+                  <h3 className="text-base font-bold text-civic-ink dark:text-slate-100">{title}</h3>
+                  <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                     {description}
                   </p>
-                  <p className="flex items-center gap-1.5 text-xs text-slate-600">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                  <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                     <span>
                       {locality}, {city}, {stateName}
                     </span>
@@ -923,7 +923,7 @@ export function ReportWizard() {
               </div>
             </div>
 
-            <div className="civic-neu-inset flex items-start gap-2.5 p-3.5 text-xs text-teal-800">
+            <div className="civic-neu-inset flex items-start gap-2.5 p-3.5 text-xs text-teal-800 dark:text-teal-300">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 No account required; exact coordinates hidden from public. Your
