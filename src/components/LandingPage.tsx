@@ -16,9 +16,11 @@ import {
   MapPin,
   Plus,
   QrCode,
+  RotateCw,
   ShieldCheck,
 } from 'lucide-react';
 import { CivicButton } from '@/components/CivicButton';
+import { ExifXray3D } from '@/components/ExifXray3D';
 import { MobileLandingPage } from '@/components/MobileLandingPage';
 import { PrivacyStack3D } from '@/components/PrivacyStack3D';
 import {
@@ -36,8 +38,8 @@ const HeroMapStage3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="civic-neu-card p-2.5 sm:p-3">
-        <div className="civic-map-grid flex h-[400px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[440px] lg:h-[480px]">
+      <div className="civic-neu-card civic-3d-plinth p-2.5 sm:p-3">
+        <div className="civic-map-grid flex h-[410px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[450px] lg:h-[480px]">
           Loading interactive 3D preview map…
         </div>
       </div>
@@ -74,6 +76,13 @@ const CIVIC_LOOP = [
     description:
       'Verified issues go live on the public map with scannable QR codes linking straight to the report.',
   },
+] as const;
+
+const RECEIPT_CHECKS = [
+  '1. Photo EXIF Stripped',
+  '2. Public Zone ~200m',
+  '3. Human Moderator Approved',
+  '4. Zero Accounts Stored',
 ] as const;
 
 function StylizedQrMotif() {
@@ -119,6 +128,7 @@ function StylizedQrMotif() {
 }
 
 function TrackingPass3D({ sampleId }: { sampleId: string }) {
+  const [flipped, setFlipped] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [canTilt, setCanTilt] = useState(false);
 
@@ -142,61 +152,128 @@ function TrackingPass3D({ sampleId }: { sampleId: string }) {
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      rx: Number((-ny * 10).toFixed(2)),
-      ry: Number((nx * 12).toFixed(2)),
+      rx: Number((-ny * 8).toFixed(2)),
+      ry: Number((nx * 9).toFixed(2)),
     });
   };
 
   return (
     <div
-      className="civic-3d-scene"
+      className="civic-3d-scene pb-3"
       onPointerMove={onMove}
       onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
     >
       <div
-        className="civic-3d-stage civic-neu-card mx-auto max-w-sm p-6 sm:p-7"
+        className="civic-3d-stage mx-auto max-w-sm"
         style={
           canTilt
             ? { transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }
             : undefined
         }
       >
-        <div className="civic-3d-float-sm flex items-center justify-between gap-2 border-b border-slate-400/30 pb-3.5 dark:border-slate-600/40">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            Anonymous Tracking Pass
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold text-white">
-            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-            <span>Verified &amp; Live</span>
-          </span>
-        </div>
-
-        <div className="civic-3d-float-md mt-5 flex items-center justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-              Tracking ID
-            </p>
-            <p className="font-mono text-xl font-bold tracking-wider tabular-nums text-[#1E3A5F] dark:text-sky-300">
-              {sampleId}
-            </p>
-            <p className="text-[11px] text-slate-700 dark:text-slate-300">
-              Zero login · Public ~200m zone
-            </p>
-          </div>
-          <StylizedQrMotif />
-        </div>
-
-        <div className="civic-3d-float-sm mt-6 border-t border-slate-400/30 pt-4 dark:border-slate-600/40">
-          <CivicButton
-            href={`/track?id=${encodeURIComponent(sampleId)}`}
-            variant="navy"
-            size="md"
-            icon={ArrowRight}
-            filled
-            className="w-full"
+        <div className="civic-flip-scene">
+          <div
+            onClick={() => setFlipped((prev) => !prev)}
+            className={`civic-flip-card min-h-[268px] cursor-pointer ${
+              flipped ? 'is-flipped' : ''
+            }`}
           >
-            Track Any ID
-          </CivicButton>
+            {/* Front Face */}
+            <div className="civic-flip-face civic-flip-front civic-neu-card civic-3d-plinth absolute inset-0 flex flex-col justify-between p-6">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-400/30 pb-3 dark:border-slate-600/40">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                  Anonymous Tracking Pass
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  <span>Verified &amp; Live</span>
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 py-3">
+                <div className="min-w-0 space-y-1">
+                  <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                    Tracking ID
+                  </p>
+                  <p className="font-mono text-xl font-bold tracking-wider tabular-nums text-[#1E3A5F] dark:text-sky-300">
+                    {sampleId}
+                  </p>
+                  <p className="text-[11px] text-slate-700 dark:text-slate-300">
+                    Zero login · Public ~200m zone
+                  </p>
+                </div>
+                <StylizedQrMotif />
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-slate-400/30 pt-3.5 dark:border-slate-600/40">
+                <button
+                  type="button"
+                  aria-pressed={flipped}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setFlipped((prev) => !prev);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-teal-600/15 px-3 py-1.5 text-[11px] font-semibold text-teal-800 transition-colors hover:bg-teal-600 hover:text-white dark:bg-teal-400/15 dark:text-teal-300 dark:hover:bg-teal-600 dark:hover:text-white"
+                >
+                  <span>Click to Flip</span>
+                  <RotateCw className="h-3 w-3" aria-hidden="true" />
+                </button>
+                <Link
+                  href={`/track?id=${encodeURIComponent(sampleId)}`}
+                  onClick={(event) => event.stopPropagation()}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A5F] hover:text-teal-700 dark:text-sky-300 dark:hover:text-teal-300"
+                >
+                  <span>Track Any ID</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Back Face — Live Verification Receipt */}
+            <div className="civic-flip-face civic-flip-back civic-neu-card civic-3d-plinth absolute inset-0 flex flex-col justify-between p-6">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-400/30 pb-3 dark:border-slate-600/40">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+                  Verification Receipt
+                </span>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setFlipped(false);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <span>Flip Back</span>
+                  <RotateCw className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
+
+              <ul className="space-y-2 py-2">
+                {RECEIPT_CHECKS.map((line) => (
+                  <li
+                    key={line}
+                    className="civic-neu-inset flex items-center gap-2 px-3 py-2 text-xs font-semibold text-civic-ink dark:text-slate-100"
+                  >
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                      aria-hidden="true"
+                    />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href={`/issue/${encodeURIComponent(sampleId)}`}
+                onClick={(event) => event.stopPropagation()}
+                tabIndex={flipped ? 0 : -1}
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full bg-[#1E3A5F] px-4 text-xs font-semibold text-white transition-colors hover:bg-slate-900 dark:bg-blue-600 dark:hover:bg-blue-700"
+              >
+                <span>Inspect Live Report</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -234,7 +311,7 @@ export function LandingPage() {
   const previewReports = useMemo(() => reports.slice(0, 3), [reports]);
   const sampleTrackingId = previewReports[0]?.tracking_id ?? 'CL-2026-RN01';
 
-  // Mount dedicated mobile 3D Landing Page exclusively below 768px (single MapLibre instance)
+  // Mount dedicated native-app mobile 3D Landing Page exclusively below 768px
   if (isMobile === true) {
     return (
       <MobileLandingPage
@@ -255,13 +332,15 @@ export function LandingPage() {
 
   return (
     <div className="pb-14 sm:pb-20">
-      {/* SECTION 1 — Balanced Desktop Asymmetric 3D Hero */}
+      {/* SECTION 1 — Balanced Desktop Asymmetric 3D Hero (Strict 2-line headline) */}
       <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8 lg:pt-12">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-5 lg:col-span-6">
-            <h1 className="text-[1.85rem] font-bold leading-[1.1] tracking-tight text-civic-ink dark:text-slate-100 sm:text-4xl lg:text-[2.15rem] xl:text-[2.65rem]">
-              <span className="block">Making Communities Visible.</span>
-              <span className="block text-teal-700 dark:text-teal-400">
+            <h1 className="text-[2rem] font-bold leading-[1.1] tracking-tight text-civic-ink dark:text-slate-100 xl:text-[2.5rem]">
+              <span className="block lg:whitespace-nowrap">
+                Making Communities Visible.
+              </span>
+              <span className="block text-teal-700 dark:text-teal-400 lg:whitespace-nowrap">
                 Making Civic Problems Matter.
               </span>
             </h1>
@@ -314,8 +393,8 @@ export function LandingPage() {
             {isMobile === false ? (
               <HeroMapStage3D reports={reports} variant="desktop" />
             ) : (
-              <div className="civic-neu-card p-2.5 sm:p-3">
-                <div className="civic-map-grid flex h-[400px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[440px] lg:h-[480px]">
+              <div className="civic-neu-card civic-3d-plinth p-2.5 sm:p-3">
+                <div className="civic-map-grid flex h-[410px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[450px] lg:h-[480px]">
                   Loading interactive 3D preview map…
                 </div>
               </div>
@@ -324,10 +403,13 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* SECTION 2 — Readable Stepped 3D Exploded Privacy Stack */}
+      {/* SECTION 2 — True 3D Isometric Hardware Cutaway Privacy Stack */}
       <PrivacyStack3D />
 
-      {/* SECTION 3 — Live Verified Reports Preview (Dynamic 1 / 2 / 3 Grid Balance) */}
+      {/* SECTION 3 — Interactive 3D "EXIF X-Ray" Evidence Card */}
+      <ExifXray3D sampleReport={previewReports[0] ?? null} />
+
+      {/* SECTION 4 — Live Verified Reports Preview (Dynamic 1 / 2 / 3 Grid Balance) */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -362,7 +444,7 @@ export function LandingPage() {
                     <Link
                       key={report.id}
                       href={href}
-                      className="civic-neu-card group grid gap-6 p-5 transition-transform duration-200 hover:-translate-y-1 md:grid-cols-2 md:items-center sm:p-6"
+                      className="civic-neu-card group grid gap-6 p-5 transition-transform duration-200 hover:-translate-y-1 sm:p-6 md:grid-cols-2 md:items-center"
                     >
                       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-slate-200 dark:bg-slate-800">
                         {report.image_data ? (
@@ -510,7 +592,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* SECTION 4 — How It Works + 3D Anonymous Tracking Pass */}
+      {/* SECTION 5 — How It Works + 3D Tilting & Click-to-Flip Anonymous Tracking Pass */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -552,9 +634,9 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* SECTION 5 — Solid Civic Navy Launchpad Banner */}
+      {/* SECTION 6 — Solid Civic Navy Launchpad Banner */}
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="rounded-[30px] bg-[#1E3A5F] p-8 text-white shadow-xl dark:bg-[#1d2536] dark:ring-1 dark:ring-slate-700/80 sm:p-10">
+        <div className="civic-3d-plinth rounded-[30px] bg-[#1E3A5F] p-8 text-white dark:bg-[#1d2536] dark:ring-1 dark:ring-slate-700/80 sm:p-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl space-y-2">
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
