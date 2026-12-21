@@ -6,7 +6,6 @@ import { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
-  Compass,
   EyeOff,
   MapPin,
   Plus,
@@ -19,6 +18,21 @@ import {
   getSeverityBadgeClasses,
 } from '@/lib/format';
 import type { PublicCivicReport } from '@/lib/types';
+
+const CivicDioramaThree = dynamic(
+  () =>
+    import('@/components/CivicDioramaThree').then(
+      (mod) => mod.CivicDioramaThree
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center bg-[#132238] text-xs font-medium text-slate-300 dark:bg-[#0d1422]">
+        Loading interactive 3D diorama…
+      </div>
+    ),
+  }
+);
 
 const HeroMapStage3D = dynamic(
   () =>
@@ -118,6 +132,7 @@ export function MobileLandingPage({
   citiesCount,
   sampleTrackingId,
 }: MobileLandingPageProps) {
+  const [shieldActive, setShieldActive] = useState(true);
   const [stripped, setStripped] = useState(false);
   const [passFlipped, setPassFlipped] = useState(false);
 
@@ -125,61 +140,122 @@ export function MobileLandingPage({
 
   return (
     <div className="min-h-screen space-y-8 bg-[#eef1f5] px-4 pb-10 pt-2 dark:bg-[#111620]">
-      {/* SECTION 1 — Clean Hero + Seamless Single-Frame 3D Map Card */}
-      <section className="space-y-4">
-        <div className="space-y-2.5 pt-1">
-          <h1 className="text-[1.6rem] font-bold leading-[1.12] tracking-tight text-slate-900 dark:text-white">
-            <span className="block">Making Communities Visible.</span>
-            <span className="block text-teal-700 dark:text-teal-400">
-              Making Civic Issues Matter.
-            </span>
-          </h1>
+      {/* SECTION 1 — Full-Stage Interactive Three.js 3D Hero Card */}
+      <section>
+        <div className="overflow-hidden rounded-[28px] border border-slate-800/80 bg-[#132238] text-white shadow-xl dark:bg-[#0d1422]">
+          {/* Live Interactive WebGL 3D Neighborhood Diorama */}
+          <div className="relative h-[290px] w-full overflow-hidden">
+            <CivicDioramaThree
+              mode="hero-mobile"
+              shieldActive={shieldActive}
+            />
 
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Anonymous civic reporting with ~200m privacy zones.
-          </p>
+            {/* Top-left frosted hint pill */}
+            <div className="pointer-events-none absolute left-3 top-3 z-10">
+              <span className="inline-flex items-center rounded-full border border-white/10 bg-slate-950/60 px-2.5 py-1 text-[11px] font-medium text-slate-200 backdrop-blur-sm">
+                3D Diorama · Drag to Spin
+              </span>
+            </div>
 
-          <div className="grid grid-cols-12 gap-2.5 pt-1">
-            <Link
-              href="/explore"
-              className="col-span-7 flex h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 text-sm font-semibold text-white shadow-sm transition-transform active:scale-[0.98]"
+            {/* Top-right 2-way thumb toggle */}
+            <div
+              role="tablist"
+              aria-label="Toggle exact pin vs ~200m privacy shield"
+              className="absolute right-3 top-3 z-10 inline-flex items-center rounded-full border border-white/10 bg-slate-950/70 p-0.5 text-[11px] font-semibold backdrop-blur-sm"
             >
-              <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Explore Map</span>
-            </Link>
-            <Link
-              href="/report"
-              className="col-span-5 flex h-11 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-900 shadow-sm transition-transform active:scale-[0.98] dark:border-slate-700 dark:bg-[#1b2232] dark:text-white"
-            >
-              <Plus className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              <span>Report</span>
-            </Link>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!shieldActive}
+                onClick={() => setShieldActive(false)}
+                className={`min-h-[30px] rounded-full px-2.5 transition-colors ${
+                  !shieldActive
+                    ? 'bg-red-600 text-white'
+                    : 'text-slate-300'
+                }`}
+              >
+                Exact
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={shieldActive}
+                onClick={() => setShieldActive(true)}
+                className={`min-h-[30px] rounded-full px-2.5 transition-colors ${
+                  shieldActive
+                    ? 'bg-teal-600 text-white'
+                    : 'text-slate-300'
+                }`}
+              >
+                ~200m Shield
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <HeroMapStage3D reports={reports} variant="mobile" />
-          <p className="pt-2 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span className="font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-200">
-              {loading ? '—' : reports.length}
-            </span>{' '}
-            verified {reports.length === 1 ? 'issue' : 'issues'} ·{' '}
-            <span className="font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-200">
-              {loading ? '—' : citiesCount}
-            </span>{' '}
-            {citiesCount === 1 ? 'locality' : 'localities'} · 0 accounts
-          </p>
+          {/* Integrated Hero Content Dock */}
+          <div className="space-y-3.5 border-t border-white/10 bg-[#132238] px-5 pb-5 pt-4 dark:bg-[#0d1422]">
+            <h1 className="text-[1.6rem] font-bold leading-[1.1] tracking-tight text-white">
+              <span className="block">Making Communities Visible.</span>
+              <span className="block text-teal-400">
+                Making Civic Issues Matter.
+              </span>
+            </h1>
+
+            <p className="text-xs text-slate-300">
+              <span className="font-mono font-semibold tabular-nums text-white">
+                {loading ? '—' : reports.length}
+              </span>{' '}
+              verified {reports.length === 1 ? 'issue' : 'issues'} ·{' '}
+              <span className="font-mono font-semibold tabular-nums text-white">
+                {loading ? '—' : citiesCount}
+              </span>{' '}
+              {citiesCount === 1 ? 'locality' : 'localities'} · EXIF-stripped · 0 accounts
+            </p>
+
+            <div className="grid grid-cols-12 gap-2.5 pt-0.5">
+              <Link
+                href="/explore"
+                className="col-span-7 flex h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-500 text-sm font-bold text-slate-950 transition-transform active:scale-[0.98]"
+              >
+                <span>Explore Live Map</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/report"
+                className="col-span-5 flex h-11 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 text-sm font-semibold text-white transition-transform active:scale-[0.98]"
+              >
+                <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Report</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* SECTION 2 — Real-Photo Interactive EXIF X-Ray Privacy Card */}
+      {/* SECTION 2 — Live Neighborhood Map Snapshot */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            Live Neighborhood Map
+          </h2>
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-400"
+          >
+            <span>Open Full Map</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+        <HeroMapStage3D reports={reports} variant="mobile" />
+      </section>
+
+      {/* SECTION 3 — Real-Photo Interactive EXIF X-Ray Privacy Card */}
       <section className="space-y-3">
         <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
           Built-In Citizen Privacy
         </h2>
 
         <div className="overflow-hidden rounded-[24px] border border-slate-200/90 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-slate-800 dark:bg-[#1b2232] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
-          {/* Top segmented switch bar */}
           <div className="border-b border-slate-200/80 bg-slate-100/90 p-2.5 dark:border-slate-800 dark:bg-[#141a26]">
             <div
               className="grid grid-cols-2 gap-1 rounded-full bg-slate-200/80 p-1 dark:bg-slate-900"
@@ -215,7 +291,6 @@ export function MobileLandingPage({
             </div>
           </div>
 
-          {/* Real photo viewport */}
           <div className="relative h-[195px] w-full overflow-hidden bg-slate-900">
             {samplePhotoReport?.image_data ? (
               <img
@@ -229,7 +304,6 @@ export function MobileLandingPage({
               </div>
             )}
 
-            {/* Scrim for legibility in Original mode */}
             <div
               className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
                 stripped ? 'bg-slate-950/15' : 'bg-slate-950/35'
@@ -237,11 +311,12 @@ export function MobileLandingPage({
               aria-hidden="true"
             />
 
-            {/* 3 floating crimson danger pills (Original mode) */}
             <div
               aria-hidden={stripped}
               className={`pointer-events-none absolute inset-0 flex flex-col items-start justify-between p-3.5 transition-all duration-300 ${
-                stripped ? '-translate-y-3 scale-95 opacity-0' : 'translate-y-0 scale-100 opacity-100'
+                stripped
+                  ? '-translate-y-3 scale-95 opacity-0'
+                  : 'translate-y-0 scale-100 opacity-100'
               }`}
             >
               <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[11px] font-semibold text-white shadow-md">
@@ -256,7 +331,6 @@ export function MobileLandingPage({
               </span>
             </div>
 
-            {/* Clean emerald + teal pills (After CivicLens mode) */}
             <div
               aria-hidden={!stripped}
               className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 transition-all duration-300 ${
@@ -273,7 +347,6 @@ export function MobileLandingPage({
             </div>
           </div>
 
-          {/* Clean 3-row privacy breakdown (no accordions, no nested boxes, zero truncation) */}
           <ul className="divide-y divide-slate-200/80 px-4 dark:divide-slate-800">
             {PRIVACY_ROWS.map((row) => {
               const Icon = row.icon;
@@ -299,7 +372,7 @@ export function MobileLandingPage({
         </div>
       </section>
 
-      {/* SECTION 3 — Crisp Photo-First Carousel ("Live Near You") */}
+      {/* SECTION 4 — Horizontal Snap Carousel ("Live Near You") */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
@@ -378,7 +451,7 @@ export function MobileLandingPage({
         </div>
       </section>
 
-      {/* SECTION 4 — High-Contrast Solid Civic Navy Showcase: 3D Flipping Pass + Launchpad */}
+      {/* SECTION 5 — Solid Civic Navy 3D Tap-to-Flip Tracking Pass & Final Explore CTA */}
       <section className="space-y-5 rounded-[28px] bg-[#1E3A5F] p-5 text-white shadow-md dark:bg-[#161e2e] dark:ring-1 dark:ring-slate-800">
         <div className="space-y-1">
           <h2 className="text-lg font-bold tracking-tight text-white">
@@ -389,7 +462,6 @@ export function MobileLandingPage({
           </p>
         </div>
 
-        {/* Interactive 180° Tap-to-Flip 3D Pass */}
         <div className="civic-flip-scene">
           <div
             onClick={() => setPassFlipped((prev) => !prev)}
@@ -397,7 +469,6 @@ export function MobileLandingPage({
               passFlipped ? 'is-flipped' : ''
             }`}
           >
-            {/* Front: crisp white card on dark navy */}
             <div className="civic-flip-face civic-flip-front absolute inset-0 flex flex-col justify-between rounded-[20px] bg-white p-4 text-slate-900 shadow-lg">
               <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
@@ -440,7 +511,6 @@ export function MobileLandingPage({
               </div>
             </div>
 
-            {/* Back: crisp slate-900 card with 4-step loop */}
             <div className="civic-flip-face civic-flip-back absolute inset-0 flex flex-col justify-between rounded-[20px] border border-slate-700 bg-slate-900 p-4 text-white shadow-lg">
               <div className="flex items-center justify-between border-b border-slate-700 pb-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-teal-400">
@@ -483,11 +553,10 @@ export function MobileLandingPage({
           </div>
         </div>
 
-        {/* Bottom launchpad action */}
         <div className="space-y-2.5 pt-1">
           <Link
             href="/explore"
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-500 text-sm font-bold text-white shadow-sm transition-transform active:scale-[0.98]"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-500 text-sm font-bold text-slate-950 shadow-sm transition-transform active:scale-[0.98]"
           >
             <span>Launch Explore Map</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
