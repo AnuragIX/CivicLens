@@ -203,22 +203,29 @@ function PendingReviewCard({
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Private Evidence + Comparison Map */}
         <div className="space-y-4 lg:col-span-6">
-          <div className="relative overflow-hidden rounded-[22px] bg-slate-200 shadow-inner">
-            {report.image_data ? (
-              <img
-                src={report.image_data}
-                alt={`Private moderation preview for ${report.tracking_id}`}
-                className="max-h-72 w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-48 items-center justify-center text-xs text-slate-600">
-                No photographic evidence attached
-              </div>
-            )}
-            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
-              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-              <span>EXIF Stripped on Device</span>
-            </span>
+          <div className="overflow-hidden rounded-[20px] border border-slate-300/70 bg-slate-200 shadow-inner">
+            <div className="h-52 w-full overflow-hidden bg-slate-200 sm:h-56">
+              {report.image_data ? (
+                <img
+                  src={report.image_data}
+                  alt={`Private moderation preview for ${report.tracking_id}`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center px-4 text-center text-xs text-slate-600">
+                  No photographic evidence attached
+                </div>
+              )}
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t border-slate-300/70 bg-white/85 px-3 py-2">
+              <span className="inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
+                <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>EXIF Stripped on Device</span>
+              </span>
+              <span className="font-mono text-[10px] font-medium text-slate-600">
+                Private queue preview
+              </span>
+            </div>
           </div>
 
           <div className="space-y-1.5">

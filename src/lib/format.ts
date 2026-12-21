@@ -93,3 +93,20 @@ export function buildPinSvgMarkup(colorHex: string, size = 30): string {
     <circle cx="15" cy="14.5" r="5" fill="#FFFFFF"/>
   </svg>`;
 }
+
+export function buildAnimatedPinHtml(
+  colorHex: string,
+  size = 30,
+  options?: { pulse?: boolean; active?: boolean }
+): string {
+  const pulse = options?.pulse ?? false;
+  const active = options?.active ?? false;
+  const height = Math.round((size * 38) / 30);
+  const pulseMarkup = pulse
+    ? `<span class="civic-pin-pulse" style="border-color:${colorHex}; background-color:${colorHex}26;"></span>`
+    : '';
+  return `<div class="civic-pin-wrap ${active ? 'civic-pin-active' : ''}" style="width:${size}px; height:${height}px;">
+    ${pulseMarkup}
+    <div class="civic-pin-svg">${buildPinSvgMarkup(colorHex, size)}</div>
+  </div>`;
+}

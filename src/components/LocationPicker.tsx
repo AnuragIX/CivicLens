@@ -1,10 +1,12 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Crosshair, ShieldCheck, WifiOff } from 'lucide-react';
 import { CivicButton } from '@/components/CivicButton';
-import { buildPinSvgMarkup, DEFAULT_RANGIA_COORDS } from '@/lib/format';
+import { MapStyleSwitcher, MapZoomHud } from '@/components/MapHud';
+import { buildAnimatedPinHtml, DEFAULT_RANGIA_COORDS } from '@/lib/format';
+import { createLeafletTileLayer, type MapStyleId } from '@/lib/mapTiles';
 import { generalizeCoordinates } from '@/lib/privacy';
 
 interface LocationPickerProps {
@@ -22,11 +24,15 @@ export function LocationPicker({
 }: LocationPickerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
+  const tileLayerRef = useRef<import('leaflet').TileLayer | null>(null);
+  const leafletRef = useRef<typeof import('leaflet') | null>(null);
   const exactMarkerRef = useRef<import('leaflet').Marker | null>(null);
   const publicCircleRef = useRef<import('leaflet').Circle | null>(null);
   const publicCenterDotRef = useRef<import('leaflet').CircleMarker | null>(null);
   const onChangeRef = useRef(onChange);
+
   const [mapReady, setMapReady] = useState(false);
+  const [mapStyle, setMapStyle] = useState<MapStyleId>('voyager');
   const [tilesOffline, setTilesOffline] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoNotice, setGeoNotice] = useState<string | null>(null);
@@ -39,6 +45,28 @@ export function LocationPicker({
     () => generalizeCoordinates(lat, lng, previewSeed),
     [lat, lng, previewSeed]
   );
+
+  const attachTileLayer = useCallback((styleId: MapStyleId) => {
+    const map = mapRef.current;
+    const L = leafletRef.current;
+    if (!map || !L) return;
+
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+    }
+
+    const nextLayer = createLeafletTileLayer(L, styleId);
+    let errorCount = 0;
+    nextLayer.on('tileerror', () => {
+      errorCount += 1;
+      if (errorCount >= 2) setTilesOffline(true);
+    });
+    nextLayer.on('tileload', () => setTilesOffline(false));
+
+    nextLayer.addTo(map);
+    nextLayer.bringToBack();
+    tileLayerRef.current = nextLayer;
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,47 +84,27 @@ export function LocationPicker({
       };
       if (containerEl._leaflet_id || mapRef.current) return;
 
+      leafletRef.current = L;
       const initialPublic = generalizeCoordinates(lat, lng, previewSeed);
 
       const map = L.map(containerEl, {
         center: [lat || DEFAULT_RANGIA_COORDS.lat, lng || DEFAULT_RANGIA_COORDS.lng],
         zoom: 14,
         scrollWheelZoom: false,
-        zoomControl: true,
+        zoomControl: false,
       });
 
-      const tileLayer = L.tileLayer(
-        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
-          maxZoom: 19,
-        }
-      );
+      mapRef.current = map;
+      attachTileLayer('voyager');
 
-      let errorCount = 0;
-      tileLayer.on('tileerror', () => {
-        errorCount += 1;
-        if (!cancelled && errorCount >= 2) {
-          setTilesOffline(true);
-        }
-      });
-      tileLayer.on('tileload', () => {
-        if (!cancelled) {
-          setTilesOffline(false);
-        }
-      });
-
-      tileLayer.addTo(map);
-
-      // Translucent teal ~200m public privacy zone
       const publicCircle = L.circle(
         [initialPublic.public_lat, initialPublic.public_lng],
         {
           radius: 200,
           color: '#0D9488',
           weight: 2,
-          opacity: 0.75,
+          dashArray: '5 5',
+          opacity: 0.85,
           fillColor: '#0D9488',
           fillOpacity: 0.16,
         }
@@ -120,10 +128,9 @@ export function LocationPicker({
         .bindTooltip('Offset public center point', { direction: 'top' })
         .addTo(map);
 
-      // Draggable crimson exact pin (moderators only)
       const exactIcon = L.divIcon({
         className: 'civiclens-pin-icon',
-        html: buildPinSvgMarkup('#DC2626', 32),
+        html: buildAnimatedPinHtml('#DC2626', 32, { pulse: true }),
         iconSize: [32, 40],
         iconAnchor: [16, 38],
       });
@@ -151,7 +158,6 @@ export function LocationPicker({
         });
       });
 
-      mapRef.current = map;
       exactMarkerRef.current = exactMarker;
       publicCircleRef.current = publicCircle;
       publicCenterDotRef.current = publicCenterDot;
@@ -166,23 +172,27 @@ export function LocationPicker({
 
     return () => {
       cancelled = true;
-      if (resizeTimer !== undefined) {
-        clearTimeout(resizeTimer);
-      }
+      if (resizeTimer !== undefined) clearTimeout(resizeTimer);
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
       }
+      tileLayerRef.current = null;
+      leafletRef.current = null;
       exactMarkerRef.current = null;
       publicCircleRef.current = null;
       publicCenterDotRef.current = null;
       setMapReady(false);
     };
-    // Intentionally initialize map once on mount; position updates run in the effect below
+    // Intentionally initialize map once on mount; position updates run below
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Synchronize exact marker and generalized public ~200m zone smoothly
+  useEffect(() => {
+    if (!mapReady) return;
+    attachTileLayer(mapStyle);
+  }, [mapStyle, mapReady, attachTileLayer]);
+
   useEffect(() => {
     if (!mapReady) return;
     exactMarkerRef.current?.setLatLng([lat, lng]);
@@ -211,7 +221,7 @@ export function LocationPicker({
         const nextLat = Number(position.coords.latitude.toFixed(6));
         const nextLng = Number(position.coords.longitude.toFixed(6));
         onChangeRef.current({ lat: nextLat, lng: nextLng });
-        mapRef.current?.setView([nextLat, nextLng], 15, { animate: true });
+        mapRef.current?.flyTo([nextLat, nextLng], 15, { duration: 0.75 });
         setLocating(false);
         setGeoNotice('Pin updated to your current GPS position.');
       },
@@ -257,20 +267,34 @@ export function LocationPicker({
         </div>
       )}
 
-      <div className="civic-neu-inset relative isolate z-0 overflow-hidden p-2">
-        <div
-          ref={containerRef}
-          className="civic-map-grid h-[340px] w-full rounded-[16px] sm:h-[380px]"
-          role="application"
-          aria-label="Interactive location picker with private exact pin and public ~200m privacy zone"
-        />
+      <div className="civic-neu-inset p-2">
+        <div className="relative isolate z-0 overflow-hidden rounded-[16px]">
+          <div
+            ref={containerRef}
+            className="civic-map-grid h-[340px] w-full sm:h-[380px]"
+            role="application"
+            aria-label="Interactive location picker with private exact pin and public ~200m privacy zone"
+          />
 
-        {tilesOffline && (
-          <div className="pointer-events-none absolute right-5 top-5 z-[500] inline-flex items-center gap-1.5 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-1 text-[11px] font-semibold text-civic-amber">
-            <WifiOff className="h-3 w-3" aria-hidden="true" />
-            <span>Offline grid active</span>
+          <div className="pointer-events-none absolute left-2.5 top-2.5 z-[450]">
+            <MapZoomHud
+              dark={mapStyle === 'dark'}
+              compact
+              onZoomIn={() => mapRef.current?.zoomIn()}
+              onZoomOut={() => mapRef.current?.zoomOut()}
+            />
           </div>
-        )}
+
+          <div className="pointer-events-none absolute right-2.5 top-2.5 z-[450] flex flex-col items-end gap-1.5">
+            <MapStyleSwitcher value={mapStyle} onChange={setMapStyle} compact />
+            {tilesOffline && (
+              <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-1 text-[10px] font-semibold text-civic-amber">
+                <WifiOff className="h-3 w-3" aria-hidden="true" />
+                <span>Offline grid active</span>
+              </div>
+            )}
+          </div>
+        </div>
 
         <div className="space-y-2 px-2 pb-1 pt-3 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -279,7 +303,7 @@ export function LocationPicker({
               <span>Private — Moderators Only</span>
             </span>
             <span className="inline-flex items-center gap-1.5 font-semibold text-teal-800">
-              <span className="h-2.5 w-2.5 rounded-full border border-teal-700 bg-teal-600/30" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-full border border-dashed border-teal-700 bg-teal-600/30" aria-hidden="true" />
               <span>Public View — Generalized ~200m Zone</span>
             </span>
           </div>

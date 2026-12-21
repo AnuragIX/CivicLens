@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { CivicButton } from '@/components/CivicButton';
+import type { MapFocusRequest } from '@/components/CivicMap';
 import { IssueCard } from '@/components/IssueCard';
 import {
   confirmIssue,
@@ -69,6 +70,16 @@ export function PublicDiscovery() {
 
   const [confirmedIds, setConfirmedIds] = useState<Set<string>>(new Set());
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [hoveredTrackingId, setHoveredTrackingId] = useState<string | null>(null);
+  const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(null);
+
+  const handleLocateOnMap = (trackingId: string) => {
+    setHoveredTrackingId(trackingId);
+    setFocusRequest((prev) => ({
+      trackingId,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+  };
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -692,6 +703,8 @@ export function PublicDiscovery() {
               <div className="civic-neu-card h-[640px] p-3">
                 <CivicMap
                   reports={filteredReports}
+                  hoveredTrackingId={hoveredTrackingId}
+                  focusRequest={focusRequest}
                   outerClassName="h-full border-0 shadow-none rounded-[22px]"
                   className="min-h-0 flex-1"
                 />
@@ -708,7 +721,7 @@ export function PublicDiscovery() {
                   </span>
                 </h3>
                 <span className="text-[11px] font-medium text-slate-600">
-                  Scroll to browse
+                  Hover or locate to sync map
                 </span>
               </div>
 
@@ -721,6 +734,12 @@ export function PublicDiscovery() {
                     isConfirmed={confirmedIds.has(report.id)}
                     isConfirming={confirmingId === report.id}
                     onConfirm={(id) => void handleConfirm(id)}
+                    onHoverChange={setHoveredTrackingId}
+                    onLocateOnMap={handleLocateOnMap}
+                    isMapFocused={
+                      hoveredTrackingId === report.tracking_id ||
+                      focusRequest?.trackingId === report.tracking_id
+                    }
                     compact
                   />
                 ))}

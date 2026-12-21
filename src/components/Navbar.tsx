@@ -47,7 +47,7 @@ const NAV_TABS: readonly NavTab[] = [
   },
 ];
 
-function CivicLensLogo() {
+function CivicLensLogo({ className = 'h-8 w-8 shrink-0' }: { className?: string }) {
   return (
     <svg
       width="32"
@@ -56,7 +56,7 @@ function CivicLensLogo() {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="h-7 w-7 shrink-0 md:h-8 md:w-8"
+      className={className}
     >
       <rect width="32" height="32" rx="8" fill="#1E3A5F" />
       <circle cx="16" cy="14" r="7.5" stroke="#FFFFFF" strokeWidth="2" />
@@ -114,74 +114,97 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-civic-border bg-civic-surface/95 backdrop-blur-sm print:hidden">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 md:h-16 md:flex-row md:items-center md:justify-between md:gap-4 md:px-6 md:py-0 lg:px-8">
-        {/* Row 1 (Mobile) / Left (Desktop): CivicLens Brand */}
-        <div className="flex items-center justify-between">
+    <>
+      {/* Mobile slim non-sticky brand strip (scrolls away cleanly) */}
+      <div className="flex items-center justify-between px-4 pb-1 pt-3 md:hidden print:hidden">
+        <Link
+          href="/"
+          className="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2"
+        >
+          <CivicLensLogo className="h-7 w-7 shrink-0" />
+          <span className="text-sm font-bold tracking-tight text-civic-ink">
+            CivicLens
+          </span>
+        </Link>
+
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+          <span>CBSE 2026–27</span>
+        </span>
+      </div>
+
+      {/* Floating sticky dock (mobile: pill only; desktop: translucent symmetrical 3-col bar) */}
+      <header className="sticky top-2.5 z-40 px-3 pb-2 pt-1 md:top-0 md:bg-[#e6e8ec]/85 md:px-0 md:py-0 md:backdrop-blur-md print:hidden">
+        <div className="mx-auto max-w-7xl md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 md:px-6 md:py-3 lg:px-8">
+          {/* Desktop Left: Clean Logo & Wordmark */}
           <Link
             href="/"
-            className="flex min-h-[36px] items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2 md:min-h-[44px] md:gap-2.5"
+            className="hidden min-h-[40px] items-center gap-2.5 justify-self-start rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2 md:inline-flex"
           >
-            <CivicLensLogo />
-            <div className="flex flex-col leading-tight">
-              <span className="text-sm font-bold tracking-tight text-civic-ink md:text-base">
-                CivicLens
-              </span>
-              <span className="hidden text-[11px] font-medium text-civic-subtle md:block">
-                Verified Civic Awareness
-              </span>
-            </div>
+            <CivicLensLogo className="h-8 w-8 shrink-0" />
+            <span className="text-base font-bold tracking-tight text-civic-ink">
+              CivicLens
+            </span>
           </Link>
 
-          <span className="inline-flex items-center rounded-full border border-civic-teal-border bg-civic-teal-bg px-2.5 py-0.5 text-[10px] font-semibold text-teal-800 md:hidden">
-            Verified Civic Awareness
-          </span>
-        </div>
+          {/* Center (Desktop) / Full-width Floating Pill (Mobile): Glider Tabs */}
+          <nav
+            aria-label="Primary navigation"
+            className="w-full md:w-auto md:justify-self-center"
+          >
+            <div className="civic-glider-tabs">
+              {NAV_TABS.map((tab, idx) => {
+                const checked = activeIndex === idx;
+                return (
+                  <Fragment key={tab.id}>
+                    <input
+                      id={tab.id}
+                      type="radio"
+                      name="civic-nav-tabs"
+                      checked={checked}
+                      onChange={() => handleSelect(tab.href)}
+                      className="civic-glider-input"
+                    />
+                    <label
+                      htmlFor={tab.id}
+                      className="civic-glider-tab"
+                      onClick={() => {
+                        if (checked && pathname !== tab.href) {
+                          router.push(tab.href);
+                        }
+                      }}
+                    >
+                      <span>{tab.label}</span>
+                      {tab.showBadge &&
+                        pendingCount !== null &&
+                        pendingCount > 0 && (
+                          <span
+                            className="civic-glider-badge"
+                            aria-label={`${pendingCount} pending human review`}
+                          >
+                            {pendingCount}
+                          </span>
+                        )}
+                    </label>
+                  </Fragment>
+                );
+              })}
+              <span className="civic-glider" aria-hidden="true" />
+            </div>
+          </nav>
 
-        {/* Row 2 (Mobile) / Right (Desktop): Uiverse Sliding Radio Glider Tabs */}
-        <nav aria-label="Primary navigation" className="w-full md:w-auto">
-          <div className="civic-glider-tabs">
-            {NAV_TABS.map((tab, idx) => {
-              const checked = activeIndex === idx;
-              return (
-                <Fragment key={tab.id}>
-                  <input
-                    id={tab.id}
-                    type="radio"
-                    name="civic-nav-tabs"
-                    checked={checked}
-                    onChange={() => handleSelect(tab.href)}
-                    className="civic-glider-input"
-                  />
-                  <label
-                    htmlFor={tab.id}
-                    className="civic-glider-tab"
-                    onClick={() => {
-                      // Handle clicking the active section tab from nested routes (e.g. /issue/* -> / or /admin/qr-sheet -> /admin)
-                      if (checked && pathname !== tab.href) {
-                        router.push(tab.href);
-                      }
-                    }}
-                  >
-                    <span>{tab.label}</span>
-                    {tab.showBadge &&
-                      pendingCount !== null &&
-                      pendingCount > 0 && (
-                        <span
-                          className="civic-glider-badge"
-                          aria-label={`${pendingCount} pending human review`}
-                        >
-                          {pendingCount}
-                        </span>
-                      )}
-                  </label>
-                </Fragment>
-              );
-            })}
-            <span className="civic-glider" aria-hidden="true" />
+          {/* Desktop Right: Balancing Subtle Status Pill */}
+          <div className="hidden justify-self-end md:flex">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur-sm">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              <span>Privacy-First Civic Map</span>
+            </span>
           </div>
-        </nav>
-      </div>
-    </header>
+        </div>
+      </header>
+    </>
   );
 }

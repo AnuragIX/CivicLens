@@ -1,6 +1,15 @@
 import { generalizeCoordinates } from '@/lib/privacy';
 import type { CivicReport } from '@/lib/types';
 
+function escapeXml(raw: string): string {
+  return raw
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 function makeIllustration(options: {
   bgTop: string;
   bgBottom: string;
@@ -9,7 +18,9 @@ function makeIllustration(options: {
   sublabel: string;
   scene: 'road' | 'light' | 'drain' | 'waste' | 'water' | 'footpath' | 'suspicious';
 }): string {
-  const { bgTop, bgBottom, accent, label, sublabel, scene } = options;
+  const { bgTop, bgBottom, accent, scene } = options;
+  const safeLabel = escapeXml(options.label);
+  const safeSublabel = escapeXml(options.sublabel);
 
   let artwork = '';
   if (scene === 'road') {
@@ -123,11 +134,11 @@ function makeIllustration(options: {
     <circle cx="38" cy="35" r="5" fill="${accent}"/>
     <text x="51" y="40" font-family="sans-serif" font-size="12" font-weight="600" fill="#0F172A">DEMO ILLUSTRATION</text>
     <rect x="0" y="346" width="640" height="54" fill="#0F172A" fill-opacity="0.82"/>
-    <text x="24" y="370" font-family="sans-serif" font-size="15" font-weight="600" fill="#FFFFFF">${label}</text>
-    <text x="24" y="388" font-family="sans-serif" font-size="12" fill="#CBD5E1">${sublabel}</text>
+    <text x="24" y="370" font-family="sans-serif" font-size="15" font-weight="600" fill="#FFFFFF">${safeLabel}</text>
+    <text x="24" y="388" font-family="sans-serif" font-size="12" fill="#CBD5E1">${safeSublabel}</text>
   </svg>`;
 
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 function buildSeedReport(

@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Check,
   CheckCircle2,
+  Crosshair,
   MapPin,
   ShieldCheck,
   ThumbsUp,
@@ -24,6 +25,9 @@ interface IssueCardProps {
   isConfirming: boolean;
   onConfirm: (id: string) => void;
   compact?: boolean;
+  onHoverChange?: (trackingId: string | null) => void;
+  onLocateOnMap?: (trackingId: string) => void;
+  isMapFocused?: boolean;
 }
 
 export function IssueCard({
@@ -32,6 +36,9 @@ export function IssueCard({
   isConfirming,
   onConfirm,
   compact = false,
+  onHoverChange,
+  onLocateOnMap,
+  isMapFocused = false,
 }: IssueCardProps) {
   if (report.status !== 'APPROVED') {
     return null;
@@ -40,7 +47,19 @@ export function IssueCard({
   const issueHref = `/issue/${encodeURIComponent(report.tracking_id)}`;
 
   return (
-    <article className="civic-neu-card-interactive group/card flex flex-col justify-between p-4 sm:p-5">
+    <article
+      onMouseEnter={() => onHoverChange?.(report.tracking_id)}
+      onMouseLeave={() => onHoverChange?.(null)}
+      onFocus={() => onHoverChange?.(report.tracking_id)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          onHoverChange?.(null);
+        }
+      }}
+      className={`civic-neu-card-interactive group/card flex flex-col justify-between p-4 sm:p-5 ${
+        isMapFocused ? 'ring-2 ring-teal-500/60' : ''
+      }`}
+    >
       <div>
         <Link
           href={issueHref}
@@ -96,9 +115,23 @@ export function IssueCard({
           {report.description}
         </p>
 
-        <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-slate-700">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
-          <span className="truncate">{report.locality}</span>
+        <div className="mt-3 flex items-center justify-between gap-2 text-xs font-medium text-slate-700">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+            <span className="truncate">{report.locality}</span>
+          </div>
+          {onLocateOnMap && (
+            <button
+              type="button"
+              onClick={() => onLocateOnMap(report.tracking_id)}
+              title="Fly to this issue on the map"
+              aria-label={`Locate ${report.title} on map`}
+              className="civic-neu-pill inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-civic-navy transition-colors hover:bg-teal-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            >
+              <Crosshair className="h-3 w-3" aria-hidden="true" />
+              <span>Locate</span>
+            </button>
+          )}
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
