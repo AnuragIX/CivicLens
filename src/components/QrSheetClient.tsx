@@ -25,6 +25,34 @@ function MiniCivicLensMark() {
   );
 }
 
+function validateQrBaseUrl(raw: string): { validUrl: string | null; error: string | null } {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return { validUrl: null, error: 'Base URL is required.' };
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') {
+      return { validUrl: `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, ''), error: null };
+    }
+    if (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    ) {
+      return { validUrl: `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, ''), error: null };
+    }
+    return {
+      validUrl: null,
+      error: 'Base URL must use https:// (or http://localhost / http://127.0.0.1 for local testing).',
+    };
+  } catch {
+    return {
+      validUrl: null,
+      error: 'Please enter a valid URL starting with https:// or http://localhost.',
+    };
+  }
+}
+
 export function QrSheetClient() {
   const [reports, setReports] = useState<PublicCivicReport[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +79,9 @@ export function QrSheetClient() {
     };
   }, []);
 
-  const cleanBaseUrl = baseUrl.trim().replace(/\/+$/, '');
+  const { validUrl: validatedBaseUrl, error: baseUrlError } =
+    validateQrBaseUrl(baseUrl);
+  const cleanBaseUrl = validatedBaseUrl ?? '';
 
   return (
     <div className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-8 print:max-w-none print:p-0">
@@ -72,6 +102,7 @@ export function QrSheetClient() {
             variant="navy"
             size="md"
             icon={Printer}
+            disabled={!validatedBaseUrl}
             onClick={() => window.print()}
             className="w-full sm:w-auto"
           >
@@ -107,10 +138,19 @@ export function QrSheetClient() {
             className="civic-neu-inset min-h-[44px] flex-1 border-0 px-4 font-mono text-xs text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100"
           />
         </div>
-        <p className="text-[11px] text-slate-600 dark:text-slate-400">
-          Tip: Paste your deployed Vercel URL above before printing from
-          localhost so judges&apos; phones open the live web app directly.
-        </p>
+        {baseUrlError ? (
+          <p
+            role="alert"
+            className="rounded-xl border border-civic-crimson-border bg-civic-crimson-bg px-3 py-2 text-xs font-medium text-civic-crimson dark:border-red-500/40 dark:bg-red-950/50 dark:text-red-300"
+          >
+            {baseUrlError}
+          </p>
+        ) : (
+          <p className="text-[11px] text-slate-600 dark:text-slate-400">
+            Tip: Paste your deployed Vercel URL above before printing from
+            localhost so judges&apos; phones open the live web app directly.
+          </p>
+        )}
       </div>
 
       {/* Print-only subtle sheet header */}
@@ -121,7 +161,11 @@ export function QrSheetClient() {
         <span className="break-all font-mono">{cleanBaseUrl}</span>
       </div>
 
-      {loading ? (
+      {!validatedBaseUrl ? (
+        <div className="civic-neu-card p-8 text-center text-sm text-slate-700 dark:text-slate-300">
+          QR codes are paused until a safe Base URL (https:// or http://localhost) is entered.
+        </div>
+      ) : loading ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((n) => (
             <div key={n} className="civic-neu-card h-72 animate-pulse" />

@@ -312,7 +312,10 @@ export function CivicMap({
       const safeCategory = escapeHtml(report.category);
       const safeLocality = escapeHtml(report.locality);
       const safeTrackingId = escapeHtml(report.tracking_id);
-      const safeHref = `/issue/${encodeURIComponent(report.tracking_id)}`;
+      const validTrackingRoute = /^CL-[A-Z0-9-]+$/.test(report.tracking_id)
+        ? `/issue/${encodeURIComponent(report.tracking_id)}`
+        : '/';
+      const safeHref = escapeHtml(validTrackingRoute);
       const safeSeverity = escapeHtml(report.severity);
       const safeImg = sanitizeImageSrcForPopup(report.image_data);
 

@@ -235,15 +235,6 @@ function dataUrlToBlob(dataUrl: string): Blob | null {
   }
 }
 
-function extractStoragePathFromUrl(imageUrl: string | null): string | null {
-  if (!imageUrl || imageUrl.startsWith('data:')) return null;
-  const marker = `/object/public/${EVIDENCE_BUCKET}/`;
-  const idx = imageUrl.indexOf(marker);
-  if (idx === -1) return null;
-  const path = imageUrl.slice(idx + marker.length).split('?')[0];
-  return path ? decodeURIComponent(path) : null;
-}
-
 function normalizeRowToPublic(row: Record<string, unknown>): PublicCivicReport {
   return {
     id: String(row.id ?? ''),
@@ -333,21 +324,26 @@ export async function getPendingReviewCount(): Promise<number> {
 
 /**
  * Returns full report records including private coordinates and AI screening details.
- * Intended strictly for the Admin Verification Console.
+ * Routes through the server-authenticated /api/admin/reports endpoint (requiring signed
+ * httpOnly cookie) in Cloud Mode, falling back seamlessly to Local Safe Mode.
  */
 export async function getAllReportsForAdmin(): Promise<CivicReport[]> {
-  const client = getSupabaseClient();
-  if (client) {
+  if (isBrowser()) {
     try {
-      const { data, error } = await withTimeout(
-        client
-          .from('civic_reports')
-          .select('*')
-          .order('created_at', { ascending: false })
+      const response = await withTimeout(
+        fetch('/api/admin/reports', { method: 'GET', cache: 'no-store' })
       );
-      if (error) throw error;
-      if (Array.isArray(data)) {
-        return data as CivicReport[];
+      if (response.status === 401) {
+        return [];
+      }
+      if (response.ok) {
+        const data = (await response.json()) as {
+          cloudConfigured?: boolean;
+          reports?: CivicReport[];
+        };
+        if (data.cloudConfigured && Array.isArray(data.reports)) {
+          return data.reports;
+        }
       }
     } catch (err) {
       activateFallback(
@@ -567,43 +563,27 @@ export async function approveReport(
 ): Promise<CivicReport | null> {
   const now = new Date().toISOString();
   const note = adminNote.trim() || 'Verified by human moderator for public awareness.';
-  const client = getSupabaseClient();
 
-  if (client) {
+  if (isBrowser()) {
     try {
-      const { data: existing, error: fetchError } = await withTimeout(
-        client.from('civic_reports').select('*').eq('id', id).maybeSingle()
+      const response = await withTimeout(
+        fetch(`/api/admin/reports/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'approve', note }),
+        })
       );
-      if (fetchError) throw fetchError;
-      if (!existing) return null;
-
-      const currentReport = existing as CivicReport;
-      const nextLog = [
-        ...currentReport.audit_log,
-        {
-          timestamp: now,
-          action: 'Approved for public awareness map',
-          actor: 'Admin Moderator' as const,
-          note,
-        },
-      ];
-
-      const { data: updated, error: updateError } = await withTimeout(
-        client
-          .from('civic_reports')
-          .update({
-            status: 'APPROVED',
-            rejection_reason: null,
-            audit_log: nextLog,
-            updated_at: now,
-          })
-          .eq('id', id)
-          .select('*')
-          .single()
-      );
-      if (updateError) throw updateError;
-      notifyReportsUpdated();
-      return updated as CivicReport;
+      if (response.status === 401) return null;
+      if (response.ok) {
+        const data = (await response.json()) as {
+          cloudConfigured?: boolean;
+          report?: CivicReport;
+        };
+        if (data.cloudConfigured && data.report) {
+          notifyReportsUpdated();
+          return data.report;
+        }
+      }
     } catch (err) {
       activateFallback(
         err instanceof Error ? err.message : 'Unable to approve report in cloud'
@@ -650,43 +630,26 @@ export async function updatePublicProgress(
   const now = new Date().toISOString();
   const auditNote =
     note?.trim() || `Public progress stage updated to "${progress}".`;
-  const client = getSupabaseClient();
 
-  if (client) {
+  if (isBrowser()) {
     try {
-      const { data: existing, error: fetchError } = await withTimeout(
-        client.from('civic_reports').select('*').eq('id', id).maybeSingle()
+      const response = await withTimeout(
+        fetch(`/api/admin/reports/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'progress', progress, note: auditNote }),
+        })
       );
-      if (fetchError) throw fetchError;
-      if (!existing) return null;
-
-      const currentReport = existing as CivicReport;
-      if (currentReport.status !== 'APPROVED') return null;
-
-      const nextLog = [
-        ...currentReport.audit_log,
-        {
-          timestamp: now,
-          action: `Progress updated to ${progress}`,
-          actor: 'Admin Moderator' as const,
-          note: auditNote,
-        },
-      ];
-
-      const { data: updated, error: updateError } = await withTimeout(
-        client
-          .from('civic_reports')
-          .update({
-            public_progress: progress,
-            audit_log: nextLog,
-            updated_at: now,
-          })
-          .eq('id', id)
-          .select('*')
-          .single()
-      );
-      if (updateError) throw updateError;
-      return updated as CivicReport;
+      if (response.status === 401) return null;
+      if (response.ok) {
+        const data = (await response.json()) as {
+          cloudConfigured?: boolean;
+          report?: CivicReport;
+        };
+        if (data.cloudConfigured && data.report) {
+          return data.report;
+        }
+      }
     } catch (err) {
       activateFallback(
         err instanceof Error
@@ -736,58 +699,27 @@ export async function rejectAndPurgeReport(
   const cleanReason =
     reason.trim() ||
     'Insufficient or unverifiable evidence — purged per privacy policy.';
-  const client = getSupabaseClient();
 
-  if (client) {
+  if (isBrowser()) {
     try {
-      const { data: existing, error: fetchError } = await withTimeout(
-        client.from('civic_reports').select('*').eq('id', id).maybeSingle()
+      const response = await withTimeout(
+        fetch(`/api/admin/reports/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'reject', reason: cleanReason }),
+        })
       );
-      if (fetchError) throw fetchError;
-      if (!existing) return null;
-
-      const currentReport = existing as CivicReport;
-      const storagePath = extractStoragePathFromUrl(currentReport.image_data);
-      if (storagePath) {
-        try {
-          await withTimeout(
-            client.storage.from(EVIDENCE_BUCKET).remove([storagePath])
-          );
-        } catch (storageErr) {
-          console.warn(
-            '[CivicLens] Evidence object deletion warning:',
-            storageErr
-          );
+      if (response.status === 401) return null;
+      if (response.ok) {
+        const data = (await response.json()) as {
+          cloudConfigured?: boolean;
+          report?: CivicReport;
+        };
+        if (data.cloudConfigured && data.report) {
+          notifyReportsUpdated();
+          return data.report;
         }
       }
-
-      const nextLog = [
-        ...currentReport.audit_log,
-        {
-          timestamp: now,
-          action: 'Rejected and evidence permanently purged',
-          actor: 'Admin Moderator' as const,
-          note: cleanReason,
-        },
-      ];
-
-      const { data: updated, error: updateError } = await withTimeout(
-        client
-          .from('civic_reports')
-          .update({
-            status: 'REJECTED',
-            image_data: null,
-            rejection_reason: cleanReason,
-            audit_log: nextLog,
-            updated_at: now,
-          })
-          .eq('id', id)
-          .select('*')
-          .single()
-      );
-      if (updateError) throw updateError;
-      notifyReportsUpdated();
-      return updated as CivicReport;
     } catch (err) {
       activateFallback(
         err instanceof Error ? err.message : 'Unable to reject report in cloud'
@@ -896,6 +828,13 @@ export async function confirmIssue(
  * and clears session confirmation markers for fresh live demos.
  */
 export async function resetDemoData(): Promise<CivicReport[]> {
+  if (isBrowser()) {
+    try {
+      await withTimeout(fetch('/api/admin/reset', { method: 'POST' }));
+    } catch {
+      // Safe offline fallback: always allow resetting local demo store
+    }
+  }
   const freshSeed = createSeedReports();
   writeLocalReports(freshSeed);
   notifyReportsUpdated();

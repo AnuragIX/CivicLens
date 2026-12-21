@@ -59,10 +59,6 @@ const AdminComparisonMap = dynamic(
   }
 );
 
-const ADMIN_UNLOCK_KEY = 'civiclens_admin_unlocked_v1';
-const EXPECTED_PIN = process.env.NEXT_PUBLIC_ADMIN_PIN?.trim() || '2047';
-const IS_FOUR_DIGIT_PIN = /^\d{4}$/.test(EXPECTED_PIN);
-
 const REJECTION_QUICK_PICKS = [
   'Blurry / unclear photographic evidence',
   'Not a public civic infrastructure issue',
@@ -457,6 +453,7 @@ export function AdminConsole() {
   const [hydrated, setHydrated] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
+  const [pinBusy, setPinBusy] = useState(false);
   const [pinError, setPinError] = useState<string | null>(null);
 
   const [reports, setReports] = useState<CivicReport[]>([]);
@@ -467,14 +464,24 @@ export function AdminConsole() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
   useEffect(() => {
-    setHydrated(true);
-    try {
-      if (window.sessionStorage.getItem(ADMIN_UNLOCK_KEY) === 'true') {
-        setUnlocked(true);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
+    let active = true;
+    fetch('/api/admin/auth', { method: 'GET', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : { authenticated: false }))
+      .then((data: { authenticated?: boolean }) => {
+        if (active && data.authenticated) {
+          setUnlocked(true);
+        }
+      })
+      .catch(() => {
+        // Keep locked safely if auth check fails
+      })
+      .finally(() => {
+        if (active) setHydrated(true);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const loadReports = useCallback(async () => {
@@ -500,32 +507,57 @@ export function AdminConsole() {
     }, 5000);
   };
 
-  const handleUnlock = (event: FormEvent<HTMLFormElement>) => {
+  const handleUnlock = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pinInput.trim() === EXPECTED_PIN) {
-      setPinError(null);
-      setPinInput('');
-      setUnlocked(true);
-      try {
-        window.sessionStorage.setItem(ADMIN_UNLOCK_KEY, 'true');
-      } catch {
-        // Ignore storage restriction
+    const cleanedPin = pinInput.trim();
+    if (!cleanedPin) {
+      setPinError('Please enter your moderator PIN.');
+      return;
+    }
+
+    setPinBusy(true);
+    setPinError(null);
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: cleanedPin }),
+      });
+
+      if (res.ok) {
+        setPinInput('');
+        setUnlocked(true);
+        return;
       }
-    } else {
-      setPinError('Incorrect 4-digit moderator PIN. Please try again.');
+
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (res.status === 429) {
+        const retryAfter = res.headers.get('Retry-After');
+        setPinError(
+          retryAfter
+            ? `Too many failed attempts. Please wait ${retryAfter} seconds and retry.`
+            : data.error || 'Too many failed attempts. Please wait before trying again.'
+        );
+      } else {
+        setPinError(data.error || 'Invalid moderator PIN.');
+      }
+    } catch {
+      setPinError('Unable to reach authentication service. Please retry.');
+    } finally {
+      setPinBusy(false);
     }
   };
 
-  const handleLock = () => {
+  const handleLock = async () => {
+    try {
+      await fetch('/api/admin/auth', { method: 'DELETE' });
+    } catch {
+      // Clear local UI state regardless
+    }
     setUnlocked(false);
     setReports([]);
     setResetConfirmOpen(false);
     setToast(null);
-    try {
-      window.sessionStorage.removeItem(ADMIN_UNLOCK_KEY);
-    } catch {
-      // Ignore storage restriction
-    }
   };
 
   const handleApprove = async (id: string, note: string) => {
@@ -641,37 +673,30 @@ export function AdminConsole() {
             photographic evidence.
           </p>
 
-          <form onSubmit={handleUnlock} className="mt-6 space-y-4">
+          <form onSubmit={(e) => void handleUnlock(e)} className="mt-6 space-y-4">
             <div>
               <label htmlFor="admin-pin-input" className="sr-only">
-                4-digit Moderator PIN
+                Moderator PIN or Passcode
               </label>
               <input
                 id="admin-pin-input"
                 type="password"
-                inputMode={IS_FOUR_DIGIT_PIN ? 'numeric' : 'text'}
-                pattern={IS_FOUR_DIGIT_PIN ? '[0-9]*' : undefined}
-                maxLength={IS_FOUR_DIGIT_PIN ? 4 : 64}
+                maxLength={128}
                 autoComplete="off"
                 value={pinInput}
                 onChange={(e) => {
-                  const val = IS_FOUR_DIGIT_PIN
-                    ? e.target.value.replace(/\D/g, '').slice(0, 4)
-                    : e.target.value;
-                  setPinInput(val);
+                  setPinInput(e.target.value);
                   setPinError(null);
                 }}
-                placeholder={IS_FOUR_DIGIT_PIN ? '••••' : 'Enter team passcode'}
-                className={`civic-neu-inset min-h-[52px] w-full border-0 px-4 text-center font-mono text-civic-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400 ${
-                  IS_FOUR_DIGIT_PIN ? 'text-2xl tracking-[0.5em]' : 'text-sm tracking-normal'
-                }`}
+                placeholder="Enter moderator PIN / passcode"
+                className="civic-neu-inset min-h-[52px] w-full border-0 px-4 text-center font-mono text-sm tracking-wide text-civic-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
 
             {pinError && (
               <p
                 role="alert"
-                className="rounded-2xl border border-civic-crimson-border bg-civic-crimson-bg px-3 py-2 text-xs font-medium text-civic-crimson"
+                className="rounded-2xl border border-civic-crimson-border bg-civic-crimson-bg px-3 py-2 text-xs font-medium text-civic-crimson dark:border-red-500/40 dark:bg-red-950/50 dark:text-red-300"
               >
                 {pinError}
               </p>
@@ -682,14 +707,15 @@ export function AdminConsole() {
               variant="navy"
               size="md"
               icon={Unlock}
+              loading={pinBusy}
               className="w-full"
             >
-              Unlock Console
+              {pinBusy ? 'Verifying…' : 'Unlock Console'}
             </CivicButton>
           </form>
 
-          <p className="mt-4 text-xs text-slate-600">
-            Exhibition Moderator Access — Enter 4-digit team PIN.
+          <p className="mt-4 text-xs text-slate-600 dark:text-slate-400">
+            Exhibition Moderator Access — Server-verified session cookie.
           </p>
         </section>
       </div>
@@ -765,7 +791,7 @@ export function AdminConsole() {
             variant="crimson"
             size="sm"
             icon={Lock}
-            onClick={handleLock}
+            onClick={() => void handleLock()}
             className="w-full sm:w-auto"
           >
             Lock Console

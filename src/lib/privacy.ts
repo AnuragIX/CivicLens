@@ -1,3 +1,4 @@
+import { detectRasterMimeFromBytes } from '@/lib/imageValidation';
 import type {
   CivicReport,
   PublicCivicReport,
@@ -5,7 +6,7 @@ import type {
 } from '@/lib/types';
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_RAW_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_RAW_IMAGE_BYTES = 12 * 1024 * 1024; // 12 MB
 const MAX_OUTPUT_WIDTH = 1200;
 const MAX_OUTPUT_HEIGHT = 1600;
 const JPEG_QUALITY = 0.78;
@@ -76,11 +77,21 @@ export async function stripImageExifAndCompress(
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     throw new Error('EXIF stripping must run in the browser.');
   }
+  if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+    throw new Error('SVG files are not permitted. Please upload a JPG, PNG, or WebP photograph.');
+  }
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new Error('Please upload a JPG, PNG, or WebP photograph.');
   }
   if (file.size > MAX_RAW_IMAGE_BYTES) {
-    throw new Error('Image exceeds the 10 MB limit. Please choose a smaller photo.');
+    throw new Error('Image exceeds the 12 MB limit. Please choose a smaller photo.');
+  }
+
+  // Verify real raster magic bytes before passing to browser decoder
+  const headerBuffer = await file.slice(0, 12).arrayBuffer();
+  const detectedMime = detectRasterMimeFromBytes(new Uint8Array(headerBuffer));
+  if (!detectedMime) {
+    throw new Error('Selected file is not a valid JPG, PNG, or WebP photograph.');
   }
 
   const originalSizeKB = Math.max(1, Math.round((file.size / 1024) * 10) / 10);

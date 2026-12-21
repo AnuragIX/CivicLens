@@ -162,10 +162,24 @@ export function createOffsetLineGeoJson(
 
 export function sanitizeImageSrcForPopup(raw: string | null): string | null {
   if (!raw) return null;
-  if (raw.startsWith('data:image/')) return raw;
+  const trimmed = raw.trim();
+
+  // Allow strictly base64-encoded raster images
+  if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  // Allow strictly the built-in offline exhibition demo SVG illustrations
+  if (
+    trimmed.startsWith('data:image/svg+xml;charset=utf-8,%3Csvg') &&
+    trimmed.includes('DEMO%20ILLUSTRATION')
+  ) {
+    return trimmed;
+  }
+
   try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') {
       return parsed.toString();
     }
     return null;

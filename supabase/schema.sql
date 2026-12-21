@@ -1,5 +1,5 @@
 -- =============================================================================
--- CivicLens — Supabase Postgres Schema, Public View, RPCs, RLS & Storage Guide
+-- CivicLens — Hardened Supabase Postgres Schema, Public View, RPCs & Storage
 -- CBSE Class 9 Science Exhibition 2026-27 (Viksit Bharat Theme)
 -- =============================================================================
 -- Run this script inside the Supabase SQL Editor after creating your project.
@@ -28,7 +28,7 @@ create table if not exists public.civic_reports (
   city text not null,
   state text not null,
 
-  -- PRIVATE coordinates (visible ONLY to authenticated Admin Moderators)
+  -- PRIVATE coordinates (visible ONLY to server-side service_role Admin API)
   exact_lat double precision not null check (exact_lat between -90 and 90),
   exact_lng double precision not null check (exact_lng between -180 and 180),
 
@@ -36,7 +36,7 @@ create table if not exists public.civic_reports (
   public_lat double precision not null check (public_lat between -90 and 90),
   public_lng double precision not null check (public_lng between -180 and 180),
 
-  -- Photographic evidence (EXIF-stripped JPEG URL/data URL; MUST be null when REJECTED)
+  -- Photographic evidence (EXIF-stripped JPEG/PNG/WebP URL or data URL; NULL when REJECTED)
   image_data text,
   exif_stripped boolean not null default true,
 
@@ -73,6 +73,7 @@ create index if not exists idx_civic_reports_tracking on public.civic_reports (t
 create or replace function public.set_civic_reports_updated_at()
 returns trigger
 language plpgsql
+set search_path = public, pg_temp
 as $$
 begin
   new.updated_at = now();
@@ -131,7 +132,7 @@ returns table (
 )
 language sql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
   select
     r.tracking_id,
@@ -172,7 +173,7 @@ create or replace function public.confirm_civic_issue(p_report_id uuid)
 returns integer
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
 declare
   new_count integer;
@@ -196,17 +197,21 @@ create or replace function public.get_pending_review_count()
 returns integer
 language sql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
   select count(*)::integer
   from public.civic_reports
   where status = 'PENDING_VERIFICATION';
 $$;
 
--- 7. Row Level Security (RLS)
+-- 7. Strict Row Level Security (RLS)
 alter table public.civic_reports enable row level security;
 
--- Citizens can submit ONLY unapproved, EXIF-stripped reports (anonymous, zero PII)
+-- Revoke ALL direct read/write/delete privileges on raw base table from anon & authenticated
+-- (Server-side Admin API routes use SUPABASE_SERVICE_ROLE_KEY behind signed httpOnly session cookie.)
+revoke select, update, delete on public.civic_reports from anon, authenticated;
+
+-- Citizens can submit ONLY unapproved, EXIF-stripped reports with valid coordinates
 drop policy if exists "Allow anonymous pending report submission" on public.civic_reports;
 create policy "Allow anonymous pending report submission"
   on public.civic_reports
@@ -216,86 +221,67 @@ create policy "Allow anonymous pending report submission"
     status = 'PENDING_VERIFICATION'
     and exif_stripped = true
     and upvotes = 0
+    and rejection_reason is null
+    and exact_lat between -90 and 90
+    and exact_lng between -180 and 180
+    and public_lat between -90 and 90
+    and public_lng between -180 and 180
   );
 
--- Authenticated Admin Moderators can read and moderate all reports
--- (Assign app_metadata.role = 'admin' in Supabase Auth Dashboard for admin accounts)
+-- Remove legacy broad client-side policies if present
 drop policy if exists "Admins can read all reports" on public.civic_reports;
-create policy "Admins can read all reports"
-  on public.civic_reports
-  for select
-  to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
-
 drop policy if exists "Admins can update reports" on public.civic_reports;
-create policy "Admins can update reports"
-  on public.civic_reports
-  for update
-  to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
-
 drop policy if exists "Admins can delete reports" on public.civic_reports;
-create policy "Admins can delete reports"
-  on public.civic_reports
-  for delete
-  to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
--- Grant schema & object access strictly to the sanitized view and safe RPCs
+-- Grant access strictly to INSERT on base table (policy-restricted), sanitized view & safe RPCs
 grant usage on schema public to anon, authenticated;
--- Revoke direct anonymous SELECT on the base table so exact_lat/exact_lng never leak
-revoke select on public.civic_reports from anon;
--- Explicitly grant read access only to the sanitized view and safe RPCs
+grant insert on public.civic_reports to anon, authenticated;
 grant select on public.public_civic_reports to anon, authenticated;
 grant execute on function public.get_report_by_tracking_id(text) to anon, authenticated;
 grant execute on function public.confirm_civic_issue(uuid) to anon, authenticated;
 grant execute on function public.get_pending_review_count() to anon, authenticated;
 
 -- -----------------------------------------------------------------------------
--- 7b. IMPORTANT NOTE: Admin Console Operations & RLS Parity
+-- 7b. Architecture Note: Server-Side Admin API & Service Role Key
 -- -----------------------------------------------------------------------------
--- `src/lib/store.ts` initializes Supabase with NEXT_PUBLIC_SUPABASE_ANON_KEY.
--- Under the strict production RLS policies above:
---   * Public reads (`public_civic_reports`), `get_pending_review_count()`,
---     `get_report_by_tracking_id()`, `confirm_civic_issue()`, and anonymous
---     `createReport()` inserts work directly with the anon/publishable key.
---   * Admin actions (`getAllReportsForAdmin`, `approveReport`,
---     `rejectAndPurgeReport`, `updatePublicProgress`) REQUIRE an authenticated
---     Supabase Auth user with `raw_app_meta_data = '{"role":"admin"}'`.
---   * If no Supabase Auth admin session is signed in, `store.ts` gracefully
---     catches the RLS error (no crash!) and falls back to Local Safe Mode so
---     the exhibition demo always stays responsive.
---   * `resetDemoData()` resets the browser's Local Safe Mode store only — it
---     intentionally never wipes live Cloud Postgres rows.
---
--- To grant a Supabase Auth user moderator access:
---   1. Supabase Dashboard -> Authentication -> Users -> Add user
---   2. SQL Editor:
---      update auth.users
---      set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
---      where email = 'moderator@your-school.edu.in';
+--   * Browser callers using NEXT_PUBLIC_SUPABASE_ANON_KEY can ONLY:
+--       1. Read sanitized approved rows via public.public_civic_reports
+--       2. Read pending integer count via get_pending_review_count()
+--       3. Look up minimal status via get_report_by_tracking_id()
+--       4. Confirm approved issues via confirm_civic_issue()
+--       5. Insert new PENDING_VERIFICATION EXIF-stripped submissions
+--   * Admin moderation reads/approvals/rejections/progress updates execute
+--     exclusively via Next.js server routes (/api/admin/reports*) after
+--     verifying the signed httpOnly civiclens_admin_session cookie, using
+--     server-only SUPABASE_SERVICE_ROLE_KEY (never exposed to browser code!).
+--   * Without SUPABASE_SERVICE_ROLE_KEY, CivicLens seamlessly operates in
+--     offline-safe Local Safe Mode after the server confirms the admin cookie.
 
 -- -----------------------------------------------------------------------------
--- 8. Storage Bucket Setup: civic-evidence
+-- 8. Hardened Storage Bucket Setup: civic-evidence
 -- -----------------------------------------------------------------------------
--- Option A (Dashboard — recommended):
---   1. Open Supabase Dashboard -> Storage -> New Bucket
---   2. Name: civic-evidence
---   3. Toggle "Public bucket": ON (only approved image URLs are returned to public UI;
---      unapproved objects are purged permanently upon rejection)
---   4. Set File size limit: 2 MB (Canvas-compressed EXIF-stripped JPEGs are ~80-250 KB)
---   5. Allowed MIME types: image/jpeg
---
--- Option B (SQL — run in SQL Editor):
+-- Explicitly allows ONLY raster images (jpeg/png/webp) up to 2 MB.
+-- SVG uploads (image/svg+xml) are strictly disallowed to prevent stored XSS.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('civic-evidence', 'civic-evidence', true, 2097152, array['image/jpeg'])
-on conflict (id) do nothing;
+values (
+  'civic-evidence',
+  'civic-evidence',
+  true,
+  2097152,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+set
+  file_size_limit = 2097152,
+  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
 
 drop policy if exists "Allow anonymous EXIF-stripped JPEG uploads" on storage.objects;
-create policy "Allow anonymous EXIF-stripped JPEG uploads"
+create policy "Allow anonymous EXIF-stripped raster uploads"
   on storage.objects for insert to anon, authenticated
-  with check (bucket_id = 'civic-evidence' and lower(storage.extension(name)) = 'jpg');
+  with check (
+    bucket_id = 'civic-evidence'
+    and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp')
+  );
 
 drop policy if exists "Allow public read of civic-evidence" on storage.objects;
 create policy "Allow public read of civic-evidence"
@@ -304,8 +290,5 @@ create policy "Allow public read of civic-evidence"
 
 drop policy if exists "Allow admins to permanently delete rejected evidence" on storage.objects;
 create policy "Allow admins to permanently delete rejected evidence"
-  on storage.objects for delete to authenticated
-  using (
-    bucket_id = 'civic-evidence'
-    and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
-  );
+  on storage.objects for delete to service_role
+  using (bucket_id = 'civic-evidence');
