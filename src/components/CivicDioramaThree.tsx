@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Box, ShieldCheck } from 'lucide-react';
 
 export interface CivicDioramaThreeProps {
-  mode: 'hero-mobile' | 'hero-desktop' | 'privacy-desktop';
+  mode: 'hero-mobile' | 'hero-desktop' | 'hero-wide' | 'privacy-desktop';
   activeLayer?: 1 | 2 | 3;
   shieldActive?: boolean;
   simulating?: boolean;
@@ -70,7 +70,10 @@ export function CivicDioramaThree({
       canvas.style.width = '100%';
       canvas.style.height = '100%';
       canvas.style.touchAction =
-        stateRef.current.mode === 'hero-mobile' ? 'pan-y' : 'none';
+        stateRef.current.mode === 'hero-mobile' ||
+        stateRef.current.mode === 'hero-wide'
+          ? 'pan-y'
+          : 'none';
       canvas.style.cursor = 'grab';
       host.innerHTML = '';
       host.appendChild(canvas);
@@ -573,9 +576,20 @@ export function CivicDioramaThree({
         const tanV = Math.tan(vFov / 2);
         const tanH = tanV * (w / h);
         const projectedVert = rHoriz * sinA + rVert * cosA;
-        const distH = (rHoriz / tanH) * (stateRef.current.mode === 'hero-mobile' ? 1.08 : 1.12);
+        const distH =
+          (rHoriz / tanH) *
+          (stateRef.current.mode === 'hero-wide'
+            ? 1.1
+            : stateRef.current.mode === 'hero-mobile'
+              ? 1.08
+              : 1.12);
         const distV =
-          (projectedVert / tanV) * (stateRef.current.mode === 'hero-mobile' ? 1.18 : 1.24) +
+          (projectedVert / tanV) *
+            (stateRef.current.mode === 'hero-wide'
+              ? 1.18
+              : stateRef.current.mode === 'hero-mobile'
+                ? 1.18
+                : 1.24) +
           frontShift;
         const dist = Math.max(distH, distV);
         currentDist = dist;
@@ -620,7 +634,10 @@ export function CivicDioramaThree({
         lastY = e.clientY;
 
         targetYaw += dx * 0.0085;
-        if (stateRef.current.mode !== 'hero-mobile') {
+        if (
+          stateRef.current.mode !== 'hero-mobile' &&
+          e.pointerType !== 'touch'
+        ) {
           targetPitch = Math.max(0.42, Math.min(0.95, targetPitch + dy * 0.0045));
         }
       };

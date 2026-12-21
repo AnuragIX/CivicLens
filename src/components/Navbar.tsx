@@ -120,7 +120,7 @@ export function Navbar() {
       {/* Mobile slim non-sticky brand strip (clean white/dark on /, soft grey on all other routes) */}
       <div
         className={`flex items-center justify-between px-4 pb-1.5 pt-3 md:hidden print:hidden ${
-          isLanding ? 'bg-white dark:bg-[#151922]' : ''
+          isLanding ? 'bg-white dark:bg-[#111620]' : ''
         }`}
       >
         <Link
@@ -148,7 +148,7 @@ export function Navbar() {
       <header
         className={`sticky z-40 print:hidden ${
           isLanding
-            ? 'top-0 border-b border-slate-200/70 bg-white/90 px-3 py-2 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#151922]/90 md:px-0 md:py-0'
+            ? 'top-0 border-b border-slate-200/70 bg-white/90 px-3 py-2 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#111620]/90 md:px-0 md:py-0'
             : 'top-2.5 px-3 pb-2 pt-1 md:top-0 md:bg-[#e6e8ec]/85 md:px-0 md:py-0 md:backdrop-blur-md md:dark:bg-[#151922]/85'
         }`}
       >
