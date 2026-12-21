@@ -10,7 +10,6 @@ import {
   RotateCw,
   ShieldCheck,
 } from 'lucide-react';
-import { MobileLandingSheet } from '@/components/MobileLandingSheet';
 import { formatLocationLabel } from '@/lib/format';
 import { getPublicApprovedReports } from '@/lib/store';
 import type { PublicCivicReport } from '@/lib/types';
@@ -147,16 +146,6 @@ export function LandingPage() {
   const [simulating, setSimulating] = useState(false);
   const [exifMode, setExifMode] = useState<'raw' | 'clean'>('raw');
   const [passFlipped, setPassFlipped] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(max-width: 767px)');
-    const sync = () => setIsMobileViewport(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
 
   const simTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -237,35 +226,25 @@ export function LandingPage() {
   };
 
   return (
-    <>
-      <div className="md:hidden">
-        <MobileLandingSheet
-          reports={reports}
-          loading={loading}
-          verifiedCount={verifiedCount}
-          cityCount={cityCount}
-          activeLayer={activeLayer}
-          simulating={simulating}
-          onSelectStage={handleSelectStage}
-          onSimulate={handleSimulate}
-          shouldMount3D={isMobileViewport === true}
-        />
-      </div>
-
-      <div className="hidden w-full bg-white text-slate-900 dark:bg-[#111620] dark:text-slate-50 md:block">
+    <div className="w-full bg-white text-slate-900 dark:bg-[#111620] dark:text-slate-50">
       {/* SECTION 1 — Monumental Editorial Hero + Widescreen 3D Architectural Stage */}
       <section className="w-full bg-white dark:bg-[#111620]">
-        <div className="mx-auto max-w-[1360px] px-5 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-10 lg:px-12">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <div className="mx-auto max-w-[1360px] px-5 pb-5 pt-3 sm:px-8 sm:pb-8 sm:pt-10 lg:px-12">
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-end lg:gap-8">
             <div className="lg:col-span-7">
-              <h1 className="text-[2.4rem] font-bold leading-[0.98] tracking-[-0.035em] text-slate-950 dark:text-white sm:text-[3.4rem] lg:text-[4.25rem] xl:text-[4.75rem]">
+              <h1 className="text-[2.5rem] font-bold leading-[0.96] tracking-[-0.04em] text-slate-950 dark:text-white sm:text-[3.4rem] sm:leading-[0.98] sm:tracking-[-0.035em] lg:text-[4.25rem] xl:text-[4.75rem]">
                 <span className="block">Report the street.</span>
                 <span className="block">Protect the citizen.</span>
               </h1>
             </div>
 
-            <div className="space-y-4 lg:col-span-5 lg:pb-1.5">
-              <p className="max-w-md text-[15px] leading-[1.5] text-slate-800 dark:text-slate-200 sm:text-[17px]">
+            <div className="space-y-3 sm:space-y-4 lg:col-span-5 lg:pb-1.5">
+              <p className="text-[13px] font-medium tabular-nums text-slate-600 dark:text-slate-400 sm:hidden">
+                EXIF-stripped · ~200m privacy zones ·{' '}
+                {loading ? '—' : verifiedCount} verified
+              </p>
+
+              <p className="hidden max-w-md text-[17px] leading-[1.5] text-slate-800 dark:text-slate-200 sm:block">
                 Anonymous civic reporting with on-device EXIF stripping, ~200m
                 privacy zones, and mandatory human verification.
               </p>
@@ -273,7 +252,7 @@ export function LandingPage() {
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   href="/explore"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-emerald-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 sm:h-12 sm:px-6"
                 >
                   <span>Explore Live Map</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -292,21 +271,22 @@ export function LandingPage() {
         {/* Full-Width Widescreen 3D Architectural Stage */}
         <div className="mx-auto max-w-[1360px] pb-12 sm:px-8 sm:pb-16 lg:px-12">
           <div className="w-full overflow-hidden border-y border-slate-200/90 bg-[#eef2f6] dark:border-slate-800 dark:bg-[#182030] sm:rounded-2xl sm:border">
-            <div className="relative h-[300px] w-full sm:h-[400px] lg:h-[480px]">
-              {isMobileViewport === false ? (
-                <CivicDioramaThree
-                  mode="hero-wide"
-                  activeLayer={activeLayer}
-                  simulating={simulating}
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-xs font-medium text-slate-600 dark:text-slate-400">
-                  Loading interactive 3D diorama…
-                </div>
-              )}
+            <div className="relative h-[255px] w-full sm:h-[400px] lg:h-[480px]">
+              <CivicDioramaThree
+                mode="hero-wide"
+                activeLayer={activeLayer}
+                simulating={simulating}
+              />
 
-              <span className="pointer-events-none absolute left-4 top-3.5 text-xs font-medium text-slate-600 dark:text-slate-400">
-                Interactive 3D Diorama · Drag to orbit
+              <span className="pointer-events-none absolute left-4 top-3 text-[11px] font-medium text-slate-600 dark:text-slate-400 sm:top-3.5 sm:text-xs">
+                <span className="sm:hidden">Drag to orbit 3D</span>
+                <span className="hidden sm:inline">
+                  Interactive 3D Diorama · Drag to orbit
+                </span>
+              </span>
+
+              <span className="pointer-events-none absolute right-4 top-3 text-[11px] font-medium tabular-nums text-slate-600 dark:text-slate-400 sm:hidden">
+                {loading ? '—' : verifiedCount} live · 0 accounts
               </span>
 
               <span className="pointer-events-none absolute right-4 top-3.5 hidden text-xs font-medium tabular-nums text-slate-600 dark:text-slate-400 sm:block">
@@ -318,12 +298,12 @@ export function LandingPage() {
             </div>
 
             {/* Flush Integrated Bottom Architectural Control Bar */}
-            <div className="flex flex-col gap-3 border-t border-slate-200/90 bg-white/95 px-4 py-3 dark:border-slate-800 dark:bg-[#141b28] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <p className="text-xs leading-snug text-slate-700 dark:text-slate-300 sm:text-[13px]">
+            <div className="flex flex-col gap-3 border-t border-slate-200/90 bg-white/95 px-3 py-2.5 dark:border-slate-800 dark:bg-[#141b28] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3">
+              <p className="hidden text-[13px] leading-snug text-slate-700 dark:text-slate-300 sm:block">
                 {activeStage.caption}
               </p>
 
-              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
                 <div
                   role="tablist"
                   aria-label="Inspect 3D privacy stage"
@@ -331,6 +311,12 @@ export function LandingPage() {
                 >
                   {DIORAMA_STAGES.map((stage) => {
                     const active = activeLayer === stage.id;
+                    const shortLabel =
+                      stage.id === 1
+                        ? 'EXIF'
+                        : stage.id === 2
+                          ? '~200m'
+                          : 'Gate';
                     return (
                       <button
                         key={stage.id}
@@ -344,7 +330,8 @@ export function LandingPage() {
                             : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                         }`}
                       >
-                        {stage.label}
+                        <span className="sm:hidden">{shortLabel}</span>
+                        <span className="hidden sm:inline">{stage.label}</span>
                       </button>
                     );
                   })}
@@ -354,7 +341,7 @@ export function LandingPage() {
                   type="button"
                   onClick={handleSimulate}
                   disabled={simulating}
-                  className="inline-flex h-8 items-center rounded-lg bg-teal-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-teal-700 disabled:opacity-70"
+                  className="inline-flex h-8 shrink-0 items-center rounded-lg bg-teal-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-teal-700 disabled:opacity-70"
                 >
                   {simulating ? 'Running…' : 'Simulate'}
                 </button>
@@ -365,11 +352,11 @@ export function LandingPage() {
       </section>
 
       {/* SECTION 2 — Real Evidence & EXIF X-Ray Split */}
-      <section className="w-full bg-[#f4f6f9] py-16 dark:bg-[#161d2b] sm:py-24">
-        <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12">
+      <section className="w-full bg-[#f4f6f9] py-12 dark:bg-[#161d2b] sm:py-24">
+        <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-center gap-8 px-5 sm:gap-10 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12">
           {/* Left Real Civic Photo Frame */}
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900 dark:border-slate-800">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900 dark:border-slate-800 sm:aspect-[4/3]">
               {samplePhotoReport?.image_data ? (
                 <img
                   src={samplePhotoReport.image_data}
@@ -457,7 +444,7 @@ export function LandingPage() {
 
           {/* Right Editorial Proof List */}
           <div className="space-y-6 lg:col-span-6">
-            <h2 className="text-3xl font-bold leading-[1.08] tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+            <h2 className="text-2xl font-bold leading-[1.08] tracking-tight text-slate-950 dark:text-white sm:text-4xl">
               Your phone leaks your doorstep. CivicLens erases it first.
             </h2>
 
@@ -481,7 +468,7 @@ export function LandingPage() {
       </section>
 
       {/* SECTION 3 — Live Verified Atlas */}
-      <section className="w-full bg-white py-16 dark:bg-[#111620] sm:py-24">
+      <section className="w-full bg-white py-12 dark:bg-[#111620] sm:py-24">
         <div className="mx-auto max-w-[1360px] space-y-8 px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -505,13 +492,11 @@ export function LandingPage() {
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Left Clean Atlas Map */}
             <div className="lg:col-span-7">
-              {isMobileViewport === false ? (
-                <HeroMapStage3D reports={reports} variant="atlas" />
-              ) : (
-                <div className="civic-map-grid flex h-[340px] w-full items-center justify-center rounded-xl border border-slate-200 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-400 sm:h-[440px]">
-                  Loading live atlas map…
-                </div>
-              )}
+              <HeroMapStage3D
+                reports={reports}
+                variant="atlas"
+                className="h-[250px] sm:h-[440px]"
+              />
             </div>
 
             {/* Right Editorial Verified Ledger */}
@@ -588,10 +573,10 @@ export function LandingPage() {
       </section>
 
       {/* SECTION 4 — Full-Bleed Solid Civic Navy Closing Band */}
-      <section className="w-full bg-[#132238] py-16 text-white dark:bg-[#0d1422] sm:py-24">
+      <section className="w-full bg-[#132238] py-12 text-white dark:bg-[#0d1422] sm:py-24">
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-12">
           <div className="space-y-6 lg:col-span-7">
-            <h2 className="text-3xl font-bold leading-[1.04] tracking-tight text-white sm:text-5xl">
+            <h2 className="text-2xl font-bold leading-[1.04] tracking-tight text-white sm:text-5xl">
               No accounts. No logins. Just a tracking code.
             </h2>
 
@@ -733,7 +718,6 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-      </div>
-    </>
+    </div>
   );
 }

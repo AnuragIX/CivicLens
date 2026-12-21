@@ -576,20 +576,25 @@ export function CivicDioramaThree({
         const tanV = Math.tan(vFov / 2);
         const tanH = tanV * (w / h);
         const projectedVert = rHoriz * sinA + rVert * cosA;
+        const isNarrow = w < 640;
         const distH =
           (rHoriz / tanH) *
-          (stateRef.current.mode === 'hero-wide'
-            ? 1.1
-            : stateRef.current.mode === 'hero-mobile'
-              ? 1.08
-              : 1.12);
+          (isNarrow
+            ? 0.92
+            : stateRef.current.mode === 'hero-wide'
+              ? 1.1
+              : stateRef.current.mode === 'hero-mobile'
+                ? 1.08
+                : 1.12);
         const distV =
           (projectedVert / tanV) *
-            (stateRef.current.mode === 'hero-wide'
-              ? 1.18
-              : stateRef.current.mode === 'hero-mobile'
+            (isNarrow
+              ? 1.04
+              : stateRef.current.mode === 'hero-wide'
                 ? 1.18
-                : 1.24) +
+                : stateRef.current.mode === 'hero-mobile'
+                  ? 1.18
+                  : 1.24) +
           frontShift;
         const dist = Math.max(distH, distV);
         currentDist = dist;
