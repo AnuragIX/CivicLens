@@ -27,6 +27,7 @@ import { CivicButton } from '@/components/CivicButton';
 import {
   formatLocationLabel,
   formatTimestamp,
+  getCategoryAccent,
   getProgressBadgeClasses,
   getSeverityBadgeClasses,
 } from '@/lib/format';
@@ -161,6 +162,7 @@ function PendingReviewCard({
   const [rejectError, setRejectError] = useState<string | null>(null);
 
   const aiMeta = getAiVerdictMeta(report.ai_screening.verdict);
+  const categoryAccent = getCategoryAccent(report.category);
   const VerdictIcon = aiMeta.icon;
   const confidenceText = formatConfidencePercent(report.ai_screening.confidence);
   const modeLabel =
@@ -185,8 +187,14 @@ function PendingReviewCard({
           <span className="font-mono text-xs font-bold tabular-nums text-civic-navy dark:text-sky-300">
             {report.tracking_id}
           </span>
-          <span className="civic-neu-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-civic-navy dark:text-slate-200">
-            {report.category}
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${categoryAccent.badgeClasses}`}
+          >
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryAccent.dotClass}`}
+              aria-hidden="true"
+            />
+            <span>{report.category}</span>
           </span>
           <span
             className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getSeverityBadgeClasses(report.severity)}`}
@@ -331,6 +339,7 @@ function PendingReviewCard({
               variant="emerald"
               size="md"
               icon={CheckCircle2}
+              filled
               loading={busy}
               onClick={() => void onApprove(report.id, adminNote)}
               className="mt-3 w-full"
@@ -340,12 +349,12 @@ function PendingReviewCard({
           </div>
 
           {/* Expandable Reject & Purge panel */}
-          <div className="civic-neu-inset p-4 ring-1 ring-red-600/25">
+          <div className="civic-neu-inset p-4 ring-1 ring-rose-500/25">
             <CivicButton
               variant="crimson"
               size="md"
               icon={Trash2}
-              filled={rejectOpen}
+              filled
               aria-expanded={rejectOpen}
               onClick={() => {
                 setRejectOpen((prev) => !prev);
@@ -418,6 +427,7 @@ function PendingReviewCard({
                     variant="crimson"
                     size="md"
                     icon={Trash2}
+                    filled
                     loading={busy}
                     onClick={() => void handleRejectSubmit()}
                     className="w-full sm:flex-1"
@@ -728,6 +738,7 @@ export function AdminConsole() {
               variant="navy"
               size="md"
               icon={Unlock}
+              filled
               loading={pinBusy}
               className="w-full"
             >
@@ -746,18 +757,17 @@ export function AdminConsole() {
   return (
     <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8">
       {/* Header & Utility Bar */}
-      <header className="civic-neu-card flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+      <header className="civic-neu-card civic-accent-top-teal flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800 dark:text-teal-300">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Human Verification Console · Unlocked</span>
           </span>
-          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
+          <h1 className="mt-2 text-xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-2xl">
             Moderation &amp; Privacy Review Queue
           </h1>
           <p className="mt-0.5 text-xs text-slate-700 dark:text-slate-300">
-            Inspect evidence, compare exact vs. generalized coordinates, and
-            approve or permanently purge submissions.
+            Review evidence, verify privacy offsets, and approve or purge reports.
           </p>
         </div>
 
@@ -784,13 +794,14 @@ export function AdminConsole() {
             </CivicButton>
           ) : (
             <div className="civic-neu-inset flex flex-col gap-2 px-3 py-2.5 sm:inline-flex sm:flex-row sm:flex-wrap sm:items-center">
-              <span className="text-[11px] font-bold text-civic-ink">
+              <span className="text-[11px] font-bold text-civic-ink dark:text-slate-100">
                 Restore 8 seeds?
               </span>
               <CivicButton
                 variant="crimson"
                 size="sm"
                 icon={RotateCcw}
+                filled
                 onClick={() => void handleConfirmReset()}
                 className="w-full sm:w-auto"
               >
@@ -809,7 +820,7 @@ export function AdminConsole() {
           )}
 
           <CivicButton
-            variant="crimson"
+            variant="slate"
             size="sm"
             icon={Lock}
             onClick={() => void handleLock()}
@@ -842,39 +853,75 @@ export function AdminConsole() {
       )}
 
       {/* Live Summary Strip */}
-      <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="civic-neu-card-sm p-4 ring-1 ring-amber-600/25 dark:ring-amber-400/30">
-          <dt className="text-xs font-semibold text-amber-800 dark:text-amber-300">
-            Pending Review
-          </dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink dark:text-slate-100">
-            {loading ? '—' : pendingReports.length}
-          </dd>
+      <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <div className="civic-neu-card-sm flex items-center gap-3 p-3.5 ring-1 ring-amber-500/25 dark:ring-amber-400/30">
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm"
+            aria-hidden="true"
+          >
+            <Clock className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <dt className="truncate text-xs font-semibold text-amber-800 dark:text-amber-300">
+              Pending Review
+            </dt>
+            <dd className="text-xl font-bold leading-tight tabular-nums text-amber-700 dark:text-amber-400 sm:text-2xl">
+              {loading ? '—' : pendingReports.length}
+            </dd>
+          </div>
         </div>
-        <div className="civic-neu-card-sm p-4 ring-1 ring-teal-600/25 dark:ring-teal-400/30">
-          <dt className="text-xs font-semibold text-teal-800 dark:text-teal-300">
-            Approved &amp; Live
-          </dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink dark:text-slate-100">
-            {loading ? '—' : approvedReports.length}
-          </dd>
+        <div className="civic-neu-card-sm flex items-center gap-3 p-3.5 ring-1 ring-emerald-500/25 dark:ring-emerald-400/30">
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm"
+            aria-hidden="true"
+          >
+            <CheckCircle2 className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <dt className="truncate text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+              Approved &amp; Live
+            </dt>
+            <dd className="text-xl font-bold leading-tight tabular-nums text-emerald-700 dark:text-emerald-400 sm:text-2xl">
+              {loading ? '—' : approvedReports.length}
+            </dd>
+          </div>
         </div>
-        <div className="civic-neu-card-sm p-4 ring-1 ring-red-600/25 dark:ring-red-400/30">
-          <dt className="text-xs font-semibold text-civic-crimson dark:text-red-400">
-            Rejected &amp; Purged
-          </dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink dark:text-slate-100">
-            {loading ? '—' : rejectedReports.length}
-          </dd>
+        <div className="civic-neu-card-sm flex items-center gap-3 p-3.5 ring-1 ring-rose-500/25 dark:ring-rose-400/30">
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-sm"
+            aria-hidden="true"
+          >
+            <Trash2 className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <dt className="truncate text-xs font-semibold text-rose-700 dark:text-rose-400">
+              Rejected &amp; Purged
+            </dt>
+            <dd className="text-xl font-bold leading-tight tabular-nums text-rose-700 dark:text-rose-400 sm:text-2xl">
+              {loading ? '—' : rejectedReports.length}
+            </dd>
+          </div>
         </div>
-        <div className="civic-neu-card-sm p-4">
-          <dt className="text-xs font-semibold text-civic-navy dark:text-sky-300">AI-Flagged</dt>
-          <dd className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums text-civic-ink dark:text-slate-100">
-              {loading ? '—' : aiFlaggedCount}
-            </span>
-            <span className="text-[11px] text-slate-600 dark:text-slate-400">advisory flags</span>
-          </dd>
+        <div className="civic-neu-card-sm flex items-center gap-3 p-3.5 ring-1 ring-violet-500/25 dark:ring-violet-400/30">
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-sm"
+            aria-hidden="true"
+          >
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <dt className="truncate text-xs font-semibold text-violet-800 dark:text-violet-300">
+              AI-Flagged
+            </dt>
+            <dd className="flex items-baseline gap-1.5">
+              <span className="text-xl font-bold leading-tight tabular-nums text-violet-700 dark:text-violet-300 sm:text-2xl">
+                {loading ? '—' : aiFlaggedCount}
+              </span>
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 sm:text-[11px]">
+                advisory
+              </span>
+            </dd>
+          </div>
         </div>
       </dl>
 
@@ -882,7 +929,7 @@ export function AdminConsole() {
       <div
         role="tablist"
         aria-label="Moderation queue tabs"
-        className="civic-neu-inset mt-6 flex flex-col gap-1.5 p-1.5 sm:flex-row sm:flex-wrap sm:gap-2"
+        className="civic-neu-inset mt-5 flex flex-col gap-1.5 p-1.5 sm:flex-row sm:flex-wrap sm:gap-2"
       >
         {(
           [
@@ -890,16 +937,19 @@ export function AdminConsole() {
               id: 'pending',
               label: 'Pending Review',
               count: pendingReports.length,
+              activeClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md',
             },
             {
               id: 'approved',
               label: 'Approved & Live',
               count: approvedReports.length,
+              activeClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md',
             },
             {
               id: 'rejected',
               label: 'Rejected & Purged',
               count: rejectedReports.length,
+              activeClass: 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md',
             },
           ] as const
         ).map((tab) => {
@@ -911,9 +961,9 @@ export function AdminConsole() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl px-4 text-xs font-semibold transition-colors sm:w-auto sm:justify-start ${
+              className={`inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl px-4 text-xs font-semibold transition-all sm:w-auto sm:justify-start ${
                 active
-                  ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                  ? tab.activeClass
                   : 'text-slate-700 hover:text-civic-ink dark:text-slate-300 dark:hover:text-white'
               }`}
             >

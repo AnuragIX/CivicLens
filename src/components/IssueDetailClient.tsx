@@ -21,6 +21,7 @@ import {
   formatLocationLabel,
   formatReportDate,
   formatTimestamp,
+  getCategoryAccent,
   getProgressBadgeClasses,
   getSeverityBadgeClasses,
 } from '@/lib/format';
@@ -232,6 +233,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
   }
 
   const { report, summary } = state;
+  const categoryAccent = getCategoryAccent(report.category);
   const submittedAt =
     summary?.timeline.find((e) => e.actor === 'Citizen')?.timestamp ??
     report.created_at;
@@ -245,18 +247,21 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
   const publicSteps = [
     {
       label: 'Submitted & EXIF Stripped',
-      detail: 'Submitted anonymously with device & GPS metadata removed locally.',
+      detail: 'Anonymous upload with GPS & device tags removed locally.',
       time: submittedAt,
+      dotClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
     },
     {
       label: 'AI Pre-Screened (Advisory)',
-      detail: 'Automated quality check flagged the submission for moderator review.',
+      detail: 'Automated quality check queued for human review.',
       time: screenedAt,
+      dotClass: 'bg-gradient-to-br from-violet-500 to-indigo-600',
     },
     {
       label: 'Human Verified & Published',
-      detail: 'Approved by a human moderator with generalized ~200m location.',
+      detail: 'Moderator approved with generalized ~200m public zone.',
       time: approvedAt,
+      dotClass: 'bg-gradient-to-br from-emerald-500 to-teal-600',
     },
   ] as const;
 
@@ -301,17 +306,23 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
               </div>
             )}
 
-            <div className="absolute bottom-3 left-3 right-3 inline-flex max-w-fit items-center gap-1.5 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-3 py-1 text-[11px] font-semibold text-teal-800 shadow-sm dark:border-teal-500/40 dark:bg-teal-950/90 dark:text-teal-300 sm:text-xs">
+            <div className="absolute bottom-3 left-3 right-3 inline-flex max-w-fit items-center gap-1.5 rounded-full border border-emerald-300/70 bg-emerald-600/95 px-3 py-1 text-[11px] font-semibold text-white shadow-md backdrop-blur-sm sm:text-xs">
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>EXIF Metadata Stripped &amp; Human Verified</span>
+              <span>EXIF Stripped &amp; Human Verified</span>
             </div>
           </div>
         </div>
 
         <div className="px-4 pb-5 pt-2 sm:px-8 sm:pb-8">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="civic-neu-pill rounded-full px-3 py-1 text-xs font-semibold text-civic-navy dark:text-sky-300">
-              {report.category}
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${categoryAccent.badgeClasses}`}
+            >
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${categoryAccent.dotClass}`}
+                aria-hidden="true"
+              />
+              <span>{report.category}</span>
             </span>
             <span
               className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getSeverityBadgeClasses(report.severity)}`}
@@ -362,12 +373,12 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
             </div>
 
             <CivicButton
-              variant="teal"
+              variant={isConfirmed ? 'emerald' : 'teal'}
               size="lg"
               icon={isConfirmed ? Check : ThumbsUp}
               disabled={isConfirmed}
               loading={confirming}
-              filled={isConfirmed}
+              filled
               onClick={() => void handleConfirm()}
               aria-pressed={isConfirmed}
               className="w-full sm:w-auto"
@@ -375,13 +386,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
               <span>
                 {isConfirmed ? 'Confirmed' : 'I Also Face This Issue'}
               </span>
-              <span
-                className={`rounded-full px-2 py-0.5 font-mono text-xs tabular-nums ${
-                  isConfirmed
-                    ? 'bg-white/25 text-white'
-                    : 'bg-slate-900/10 text-slate-900 group-hover:bg-white/25 group-hover:text-white dark:bg-white/15 dark:text-slate-100'
-                }`}
-              >
+              <span className="rounded-full bg-white/25 px-2 py-0.5 font-mono text-xs tabular-nums text-white">
                 {report.upvotes}
               </span>
             </CivicButton>
@@ -409,7 +414,9 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
                 <ol className="space-y-3">
                   {publicSteps.map((step, index) => (
                     <li key={step.label} className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg font-mono text-[11px] font-bold text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300">
+                      <span
+                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold text-white shadow-sm ${step.dotClass}`}
+                      >
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">

@@ -20,9 +20,9 @@ import { getReportByTrackingId } from '@/lib/store';
 import type { TrackingReportSummary } from '@/lib/types';
 
 const SAMPLE_IDS = [
-  { id: 'CL-2026-RN01', label: 'Approved' },
-  { id: 'CL-2026-RN06', label: 'Pending' },
-  { id: 'CL-2026-RN08', label: 'Rejected' },
+  { id: 'CL-2026-RN01', label: 'Approved', dotClass: 'bg-emerald-500' },
+  { id: 'CL-2026-RN06', label: 'Pending', dotClass: 'bg-amber-500' },
+  { id: 'CL-2026-RN08', label: 'Rejected', dotClass: 'bg-rose-500' },
 ] as const;
 
 export function TrackClient() {
@@ -68,8 +68,8 @@ export function TrackClient() {
         : 'Awaiting Review';
 
   return (
-    <div className="mx-auto max-w-3xl px-3.5 py-5 sm:px-6 sm:py-12">
-      <div className="space-y-2">
+    <div className="mx-auto max-w-3xl px-3.5 py-5 sm:px-6 sm:py-8">
+      <div className="space-y-1.5">
         <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300">
           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Anonymous Tracking · Zero Sign-In</span>
@@ -77,16 +77,14 @@ export function TrackClient() {
         <h1 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
           Track Report Status
         </h1>
-        <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          Enter your Tracking ID to check verification progress. To protect
-          privacy, uploaded photos and coordinates are never shown for pending or
-          rejected submissions.
+        <p className="text-sm text-slate-700 dark:text-slate-300">
+          Check progress with your Tracking ID — unapproved photos remain private.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="civic-neu-card mt-6 flex flex-col gap-3 p-4 sm:flex-row sm:p-5"
+        className="civic-neu-card civic-accent-top-blue mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:p-4"
       >
         <label htmlFor="tracking-id-input" className="sr-only">
           Tracking ID
@@ -97,13 +95,14 @@ export function TrackClient() {
           value={query}
           onChange={(e) => setQuery(e.target.value.toUpperCase())}
           placeholder="e.g. CL-2026-RN01"
-          className="civic-neu-inset min-h-[44px] flex-1 border-0 px-4 font-mono text-sm uppercase tracking-wider text-civic-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
+          className="civic-neu-inset min-h-[44px] flex-1 border-0 px-4 font-mono text-sm uppercase tracking-wider text-civic-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-600/25 dark:text-slate-100 dark:placeholder:text-slate-400"
         />
         <CivicButton
           type="submit"
           variant="navy"
           size="md"
           icon={Search}
+          filled
           loading={loading}
           className="w-full sm:w-auto"
         >
@@ -111,18 +110,24 @@ export function TrackClient() {
         </CivicButton>
       </form>
 
-      <div className="mt-4 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-        <span className="block font-semibold">Try Exhibition Sample IDs:</span>
-        <div className="civic-thin-scroll flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+      <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+        <span className="shrink-0 font-semibold">Demo IDs:</span>
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5">
           {SAMPLE_IDS.map((sample) => (
             <button
               key={sample.id}
               type="button"
               onClick={() => void runLookup(sample.id)}
-              className="civic-neu-pill inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 font-medium text-civic-navy transition-colors hover:bg-slate-300/60 dark:text-sky-300 dark:hover:bg-slate-700/70"
+              className="civic-neu-pill inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-medium text-civic-navy transition-colors hover:bg-slate-300/60 dark:text-sky-300 dark:hover:bg-slate-700/70"
             >
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${sample.dotClass}`}
+                aria-hidden="true"
+              />
               <span className="font-mono font-semibold">{sample.id}</span>
-              <span className="text-[11px] text-slate-600 dark:text-slate-400">({sample.label})</span>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400">
+                {sample.label}
+              </span>
             </button>
           ))}
         </div>
@@ -148,50 +153,69 @@ export function TrackClient() {
       {result && (
         <div className="mt-8 space-y-6">
           {/* 3-Step Visual Status Stepper Card */}
-          <section className="civic-neu-card p-4 sm:p-6">
+          <section className="civic-neu-card p-4 sm:p-5">
             <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
               Verification Progress
             </h2>
+            <div className="mb-3 hidden h-1.5 w-full overflow-hidden rounded-full bg-slate-300/60 dark:bg-slate-800 sm:block">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  result.status === 'APPROVED'
+                    ? 'w-full bg-gradient-to-r from-emerald-500 to-teal-500'
+                    : result.status === 'REJECTED'
+                      ? 'w-full bg-gradient-to-r from-emerald-500 via-amber-500 to-rose-600'
+                      : 'w-2/3 bg-gradient-to-r from-emerald-500 to-amber-500'
+                }`}
+              />
+            </div>
             <ol className="grid gap-3 sm:grid-cols-3">
               {/* Step 1 */}
-              <li className="civic-neu-inset flex items-start gap-2.5 p-3 sm:flex-col sm:gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300">
+              <li className="civic-neu-inset flex items-start gap-2.5 p-3 ring-1 ring-emerald-500/25 sm:flex-col sm:gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
                   <p className="text-xs font-bold text-civic-ink dark:text-slate-100">
                     1. Submitted &amp; EXIF Stripped
                   </p>
-                  <p className="text-[11px] text-slate-700 dark:text-slate-400">
-                    Metadata removed before storage
+                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                    Metadata removed locally
                   </p>
                 </div>
               </li>
 
               {/* Step 2 */}
-              <li className="civic-neu-inset flex items-start gap-2.5 p-3 sm:flex-col sm:gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300">
+              <li className="civic-neu-inset flex items-start gap-2.5 p-3 ring-1 ring-emerald-500/25 sm:flex-col sm:gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
                   <p className="text-xs font-bold text-civic-ink dark:text-slate-100">
                     2. AI Pre-Screening Complete
                   </p>
-                  <p className="text-[11px] text-slate-700 dark:text-slate-400">
-                    Advisory check assists moderators
+                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                    Advisory check complete
                   </p>
                 </div>
               </li>
 
               {/* Step 3 */}
-              <li className="civic-neu-inset flex items-start gap-2.5 p-3 sm:flex-col sm:gap-2">
+              <li
+                className={`civic-neu-inset flex items-start gap-2.5 p-3 ring-1 sm:flex-col sm:gap-2 ${
+                  result.status === 'APPROVED'
+                    ? 'ring-emerald-500/35'
+                    : result.status === 'REJECTED'
+                      ? 'ring-rose-500/35'
+                      : 'ring-amber-500/40'
+                }`}
+              >
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-sm ${
                     result.status === 'APPROVED'
-                      ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/70 dark:text-teal-300'
+                      ? 'bg-gradient-to-br from-emerald-500 to-teal-600'
                       : result.status === 'REJECTED'
-                        ? 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson dark:border-red-500/40 dark:bg-red-950/70 dark:text-red-300'
-                        : 'border-civic-amber-border bg-civic-amber-bg text-civic-amber dark:border-amber-500/40 dark:bg-amber-950/70 dark:text-amber-300'
+                        ? 'bg-gradient-to-br from-rose-500 to-red-600'
+                        : 'animate-pulse bg-gradient-to-br from-amber-500 to-orange-500'
                   }`}
                 >
                   {result.status === 'APPROVED' ? (
@@ -206,12 +230,20 @@ export function TrackClient() {
                   <p className="text-xs font-bold text-civic-ink dark:text-slate-100">
                     3. {step3Title}
                   </p>
-                  <p className="text-[11px] text-slate-700 dark:text-slate-400">
+                  <p
+                    className={`text-[11px] font-medium ${
+                      result.status === 'APPROVED'
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : result.status === 'REJECTED'
+                          ? 'text-rose-700 dark:text-rose-400'
+                          : 'text-amber-700 dark:text-amber-400'
+                    }`}
+                  >
                     {result.status === 'APPROVED'
-                      ? 'Visible on public awareness map'
+                      ? 'Live on public map'
                       : result.status === 'REJECTED'
-                        ? 'Evidence permanently deleted'
-                        : 'Queued for human verification'}
+                        ? 'Evidence purged permanently'
+                        : 'Awaiting human review'}
                   </p>
                 </div>
               </li>
@@ -219,7 +251,15 @@ export function TrackClient() {
           </section>
 
           {/* Report Summary / Purge Confirmation Card */}
-          <section className="civic-neu-card space-y-5 p-4 sm:p-7">
+          <section
+            className={`civic-neu-card space-y-4 p-4 sm:p-6 ${
+              result.status === 'APPROVED'
+                ? 'civic-accent-top-emerald'
+                : result.status === 'REJECTED'
+                  ? 'civic-accent-top-rose'
+                  : 'civic-accent-top-amber'
+            }`}
+          >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <span className="font-mono text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-400">

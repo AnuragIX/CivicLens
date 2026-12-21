@@ -23,6 +23,7 @@ import {
 import { CivicButton } from '@/components/CivicButton';
 import type { MapFocusRequest } from '@/components/CivicMap';
 import { IssueCard } from '@/components/IssueCard';
+import { getCategoryAccent } from '@/lib/format';
 import {
   confirmIssue,
   getPendingReviewCount,
@@ -214,7 +215,7 @@ export function PublicDiscovery() {
   return (
     <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8">
       {/* Compact high-impact hero banner (neumorphic surface) */}
-      <section className="civic-neu-card p-5 sm:p-6">
+      <section className="civic-neu-card civic-accent-top-teal p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-1.5 md:space-y-2">
             <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800 dark:text-teal-300 md:text-xs">
@@ -223,7 +224,10 @@ export function PublicDiscovery() {
             </span>
 
             <h1 className="text-2xl font-bold leading-tight tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl lg:text-4xl">
-              Making Communities Visible. Making Civic Problems Matter.
+              Making Communities Visible.{' '}
+              <span className="civic-gradient-text">
+                Making Civic Problems Matter.
+              </span>
             </h1>
 
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
@@ -258,49 +262,77 @@ export function PublicDiscovery() {
 
         {/* Live stat strip (compact 2x2 on mobile, 4-col on desktop) */}
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-400/30 pt-4 dark:border-slate-600/40 lg:grid-cols-4">
-          <div className="civic-neu-card-sm p-3.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              <span>Verified Issues</span>
-            </dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:text-xl">
-              {loading ? '—' : reports.length}
-            </dd>
+          <div className="civic-neu-card-sm flex items-center gap-3 p-3.5">
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm"
+              aria-hidden="true"
+            >
+              <MapPin className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <dt className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
+                Verified Issues
+              </dt>
+              <dd className="text-lg font-bold leading-tight tabular-nums text-emerald-700 dark:text-emerald-400 md:text-xl">
+                {loading ? '—' : reports.length}
+              </dd>
+            </div>
           </div>
 
-          <div className="civic-neu-card-sm p-3.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
-              <Building2 className="h-3.5 w-3.5 shrink-0 text-civic-navy dark:text-sky-400" aria-hidden="true" />
-              <span>Cities Covered</span>
-            </dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:text-xl">
-              {loading ? '—' : citiesCount}
-            </dd>
+          <div className="civic-neu-card-sm flex items-center gap-3 p-3.5">
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm"
+              aria-hidden="true"
+            >
+              <Building2 className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <dt className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
+                Cities Covered
+              </dt>
+              <dd className="text-lg font-bold leading-tight tabular-nums text-blue-700 dark:text-sky-400 md:text-xl">
+                {loading ? '—' : citiesCount}
+              </dd>
+            </div>
           </div>
 
-          <div className="civic-neu-card-sm p-3.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-              <span>Pending Review</span>
-            </dt>
-            <dd className="mt-0.5 flex flex-wrap items-baseline gap-1 md:gap-1.5">
-              <span className="text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:text-xl">
-                {pendingCount === null ? '—' : pendingCount}
-              </span>
-              <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400 md:text-[11px]">
-                held privately
-              </span>
-            </dd>
+          <div className="civic-neu-card-sm flex items-center gap-3 p-3.5">
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm"
+              aria-hidden="true"
+            >
+              <Clock className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <dt className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
+                Pending Review
+              </dt>
+              <dd className="flex flex-wrap items-baseline gap-1 md:gap-1.5">
+                <span className="text-lg font-bold leading-tight tabular-nums text-amber-700 dark:text-amber-400 md:text-xl">
+                  {pendingCount === null ? '—' : pendingCount}
+                </span>
+                <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400 md:text-[11px]">
+                  held privately
+                </span>
+              </dd>
+            </div>
           </div>
 
-          <div className="civic-neu-card-sm p-3.5 ring-1 ring-teal-600/25 dark:ring-teal-400/30">
-            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800 dark:text-teal-300 md:text-xs">
-              <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Privacy Status</span>
-            </dt>
-            <dd className="mt-0.5 text-xs font-bold leading-snug text-civic-ink dark:text-slate-100 md:text-sm">
-              EXIF-Stripped Privacy
-            </dd>
+          <div className="civic-neu-card-sm flex items-center gap-3 p-3.5 ring-1 ring-teal-500/25 dark:ring-teal-400/30">
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-sm"
+              aria-hidden="true"
+            >
+              <EyeOff className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <dt className="truncate text-[11px] font-semibold text-teal-800 dark:text-teal-300 md:text-xs">
+                Privacy Status
+              </dt>
+              <dd className="text-xs font-bold leading-snug text-teal-700 dark:text-teal-300 md:text-sm">
+                EXIF-Stripped Privacy
+              </dd>
+            </div>
           </div>
         </dl>
       </section>
@@ -374,19 +406,29 @@ export function PublicDiscovery() {
               <div className="flex flex-wrap gap-1.5">
                 {(['All', ...REPORT_CATEGORIES] as const).map((cat) => {
                   const active = selectedCategory === cat;
+                  const dotClass =
+                    cat === 'All'
+                      ? 'bg-gradient-to-r from-blue-500 to-teal-500'
+                      : getCategoryAccent(cat).dotClass;
                   return (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setSelectedCategory(cat)}
                       aria-pressed={active}
-                      className={`min-h-[40px] rounded-full px-3 text-xs font-semibold transition-colors ${
+                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all ${
                         active
-                          ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                          ? 'bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-md'
                           : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60 dark:text-slate-200 dark:hover:bg-slate-700/70'
                       }`}
                     >
-                      {cat}
+                      {!active && (
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{cat}</span>
                     </button>
                   );
                 })}
@@ -497,19 +539,29 @@ export function PublicDiscovery() {
           >
             {(['All', ...REPORT_CATEGORIES] as const).map((cat) => {
               const active = selectedCategory === cat;
+              const dotClass =
+                cat === 'All'
+                  ? 'bg-gradient-to-r from-blue-500 to-teal-500'
+                  : getCategoryAccent(cat).dotClass;
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
                   aria-pressed={active}
-                  className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
                     active
-                      ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
+                      ? 'bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-md'
                       : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60 dark:text-slate-200 dark:hover:bg-slate-700/70'
                   }`}
                 >
-                  {cat}
+                  {!active && (
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{cat}</span>
                 </button>
               );
             })}

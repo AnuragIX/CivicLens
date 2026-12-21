@@ -2,7 +2,7 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Crosshair, ShieldCheck, WifiOff } from 'lucide-react';
+import { ChevronDown, Crosshair, ShieldCheck, WifiOff } from 'lucide-react';
 import { CivicButton } from '@/components/CivicButton';
 import { MapStyleSwitcher, MapZoomHud } from '@/components/MapHud';
 import { useTheme } from '@/components/ThemeProvider';
@@ -49,6 +49,7 @@ export function LocationPicker({
   const [tilesOffline, setTilesOffline] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoNotice, setGeoNotice] = useState<string | null>(null);
+  const [showCoords, setShowCoords] = useState(false);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -339,6 +340,7 @@ export function LocationPicker({
           variant="teal"
           size="sm"
           icon={Crosshair}
+          filled
           loading={locating}
           onClick={handleUseCurrentLocation}
         >
@@ -403,20 +405,45 @@ export function LocationPicker({
         </div>
       </div>
 
-      <div className="grid gap-2 text-[11px] sm:grid-cols-2">
-        <div className="rounded-lg border border-civic-crimson-border/60 bg-civic-crimson-bg/50 px-3 py-2 dark:border-red-500/30 dark:bg-red-950/35">
-          <span className="font-semibold text-civic-crimson dark:text-red-400">Private exact pin:</span>{' '}
-          <span className="font-mono tabular-nums text-civic-ink dark:text-slate-100">
-            {lat.toFixed(5)}° N, {lng.toFixed(5)}° E
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowCoords((prev) => !prev)}
+          aria-expanded={showCoords}
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-500/10 dark:text-sky-300 dark:hover:bg-sky-500/10"
+        >
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform ${showCoords ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+          <span>
+            {showCoords
+              ? 'Hide exact vs. generalized coordinates'
+              : 'Show exact vs. generalized coordinates'}
           </span>
-        </div>
-        <div className="rounded-lg border border-civic-teal-border bg-civic-teal-bg/60 px-3 py-2 dark:border-teal-500/30 dark:bg-teal-950/35">
-          <span className="font-semibold text-teal-800 dark:text-teal-300">Public zone center:</span>{' '}
-          <span className="font-mono tabular-nums text-civic-ink dark:text-slate-100">
-            {publicPreview.public_lat.toFixed(5)}° N,{' '}
-            {publicPreview.public_lng.toFixed(5)}° E
-          </span>
-        </div>
+        </button>
+
+        {showCoords && (
+          <div className="mt-2 grid gap-2 text-[11px] sm:grid-cols-2">
+            <div className="rounded-xl border border-rose-300/80 bg-rose-50/75 px-3 py-2 dark:border-rose-500/35 dark:bg-rose-950/35">
+              <span className="font-semibold text-rose-700 dark:text-rose-400">
+                Private exact pin:
+              </span>{' '}
+              <span className="font-mono tabular-nums text-civic-ink dark:text-slate-100">
+                {lat.toFixed(5)}° N, {lng.toFixed(5)}° E
+              </span>
+            </div>
+            <div className="rounded-xl border border-teal-300/80 bg-teal-50/75 px-3 py-2 dark:border-teal-500/35 dark:bg-teal-950/35">
+              <span className="font-semibold text-teal-800 dark:text-teal-300">
+                Public zone center:
+              </span>{' '}
+              <span className="font-mono tabular-nums text-civic-ink dark:text-slate-100">
+                {publicPreview.public_lat.toFixed(5)}° N,{' '}
+                {publicPreview.public_lng.toFixed(5)}° E
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

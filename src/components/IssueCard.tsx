@@ -15,6 +15,7 @@ import {
   formatLocationLabel,
   formatRelativeDate,
   formatReportDate,
+  getCategoryAccent,
   getProgressBadgeClasses,
   getSeverityBadgeClasses,
 } from '@/lib/format';
@@ -46,6 +47,7 @@ export function IssueCard({
   }
 
   const issueHref = `/issue/${encodeURIComponent(report.tracking_id)}`;
+  const categoryAccent = getCategoryAccent(report.category);
 
   return (
     <article
@@ -94,9 +96,15 @@ export function IssueCard({
           </div>
         </Link>
 
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span className="civic-neu-pill rounded-full px-2.5 py-1 font-semibold text-civic-ink dark:text-slate-100">
-            {report.category}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${categoryAccent.badgeClasses}`}
+          >
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryAccent.dotClass}`}
+              aria-hidden="true"
+            />
+            <span>{report.category}</span>
           </span>
           <span
             className="font-mono font-medium tabular-nums text-slate-700 dark:text-slate-300"
@@ -106,17 +114,17 @@ export function IssueCard({
           </span>
         </div>
 
-        <Link href={issueHref} className="mt-2.5 block">
+        <Link href={issueHref} className="mt-2 block">
           <h3 className="line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover/card:text-civic-navy dark:text-slate-100 dark:group-hover/card:text-teal-300">
             {report.title}
           </h3>
         </Link>
 
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
           {report.description}
         </p>
 
-        <div className="mt-3 flex items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+        <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
           <div className="flex min-w-0 items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
             <span className="truncate">
@@ -147,7 +155,7 @@ export function IssueCard({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-400/30 pt-3.5 dark:border-slate-600/40 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+      <div className="mt-3.5 flex flex-col gap-2.5 border-t border-slate-400/30 pt-3 dark:border-slate-600/40 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <CivicButton
           variant="teal"
           size="sm"

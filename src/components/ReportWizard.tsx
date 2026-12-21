@@ -33,6 +33,7 @@ import {
 import { CivicButton } from '@/components/CivicButton';
 import {
   DEFAULT_RANGIA_COORDS,
+  getCategoryAccent,
   getSeverityBadgeClasses,
 } from '@/lib/format';
 import {
@@ -449,30 +450,35 @@ export function ReportWizard() {
           Report a Civic Issue
         </h1>
         <p className="text-sm text-civic-muted dark:text-slate-300">
-          Follow 4 quick steps to submit evidence privately. Nothing appears
-          publicly until a human moderator approves it.
+          4 quick anonymous steps — held privately until human review.
         </p>
       </header>
 
-      {/* 4-Step Progress Stepper: compact pill on mobile, full grid on md+ */}
+      {/* 4-Step Progress Stepper: compact pill on mobile, gradient bar + pills on md+ */}
       <div className="mt-5 space-y-2 md:hidden" aria-live="polite">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-civic-navy/15 bg-slate-100 px-3 py-1 text-xs font-bold text-civic-navy dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-teal-600 px-3 py-1 text-xs font-bold text-white shadow-sm">
             Step {step} of {STEPS.length} — {STEPS[step - 1]?.label}
           </span>
           <span className="font-mono text-[11px] font-semibold tabular-nums text-civic-subtle dark:text-slate-400">
             {Math.round((step / STEPS.length) * 100)}%
           </span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-300/60 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-civic-navy transition-all duration-300 dark:bg-teal-500"
+            className="h-full rounded-full bg-gradient-to-r from-blue-600 via-teal-500 to-emerald-500 transition-all duration-300"
             style={{ width: `${(step / STEPS.length) * 100}%` }}
           />
         </div>
       </div>
 
       <nav aria-label="Reporting steps" className="mt-6 hidden md:block">
+        <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-slate-300/60 dark:bg-slate-800">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-blue-600 via-teal-500 to-emerald-500 transition-all duration-300"
+            style={{ width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }}
+          />
+        </div>
         <ol className="grid grid-cols-4 gap-3">
           {STEPS.map((item) => {
             const isCurrent = step === item.num;
@@ -480,19 +486,29 @@ export function ReportWizard() {
             return (
               <li
                 key={item.num}
-                className={`px-3 py-2.5 text-center transition-colors ${
+                className={`rounded-2xl px-3 py-2.5 text-center transition-all ${
                   isCurrent
-                    ? 'civic-neu-card-sm bg-civic-navy text-white ring-2 ring-civic-navy dark:bg-teal-600 dark:ring-teal-400'
+                    ? 'bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-md shadow-blue-900/15'
                     : isDone
-                      ? 'civic-neu-inset text-teal-800 dark:text-teal-300'
+                      ? 'civic-neu-inset text-emerald-700 ring-1 ring-emerald-500/35 dark:text-emerald-300'
                       : 'civic-neu-card-sm text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <div className="flex items-center justify-center gap-1.5 text-xs font-bold">
                   {isDone ? (
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white">
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                    </span>
                   ) : (
-                    <span className="font-mono">{item.num}</span>
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] ${
+                        isCurrent
+                          ? 'bg-white/25 text-white'
+                          : 'bg-slate-300/60 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      {item.num}
+                    </span>
                   )}
                   <span>{item.label}</span>
                 </div>
@@ -503,7 +519,7 @@ export function ReportWizard() {
       </nav>
 
       {/* Active Step Card */}
-      <section className="civic-neu-card mt-5 p-4 sm:mt-6 sm:p-7">
+      <section className="civic-neu-card civic-accent-top-blue mt-5 p-4 sm:mt-6 sm:p-7">
         {errorMsg && (
           <div
             role="alert"
@@ -540,6 +556,7 @@ export function ReportWizard() {
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
                 {REPORT_CATEGORIES.map((cat) => {
                   const Icon = CATEGORY_ICONS[cat];
+                  const accent = getCategoryAccent(cat);
                   const active = category === cat;
                   return (
                     <button
@@ -547,16 +564,19 @@ export function ReportWizard() {
                       type="button"
                       onClick={() => setCategory(cat)}
                       aria-pressed={active}
-                      className={`flex min-h-[82px] flex-col items-start justify-between p-3 text-left transition-all sm:p-3.5 ${
+                      className={`flex min-h-[86px] flex-col items-start justify-between rounded-[20px] p-3 text-left transition-all sm:p-3.5 ${
                         active
-                          ? 'civic-neu-inset text-teal-900 ring-2 ring-teal-600 dark:text-teal-200 dark:ring-teal-400'
-                          : 'civic-neu-card-sm text-slate-700 hover:text-civic-ink dark:text-slate-300 dark:hover:text-white'
+                          ? `civic-neu-inset ${accent.selectedClasses}`
+                          : 'civic-neu-card-sm text-slate-700 hover:-translate-y-0.5 hover:text-civic-ink dark:text-slate-300 dark:hover:text-white'
                       }`}
                     >
-                      <Icon
-                        className={`h-5 w-5 ${active ? 'text-teal-700 dark:text-teal-400' : 'text-slate-600 dark:text-slate-400'}`}
-                        aria-hidden="true"
-                      />
+                      <span
+                        className={`flex h-9 w-9 items-center justify-center rounded-xl transition-transform ${
+                          accent.iconTileClasses
+                        } ${active ? 'scale-105' : ''}`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
                       <span className="mt-2 text-xs font-semibold leading-snug">
                         {cat}
                       </span>
@@ -655,8 +675,7 @@ export function ReportWizard() {
                 2. Upload Photographic Evidence
               </h2>
               <p className="mt-1 text-xs text-civic-subtle dark:text-slate-400">
-                Every photo is re-encoded inside your browser using HTML5 Canvas
-                before leaving your device.
+                GPS &amp; camera metadata are stripped right in your browser.
               </p>
             </div>
 
@@ -722,19 +741,18 @@ export function ReportWizard() {
                   />
                 </div>
 
-                {/* Live Privacy Shield Confirmation Card (recessed well) */}
-                <div className="civic-neu-inset p-4 ring-1 ring-teal-600/30">
+                {/* Live Privacy Shield Confirmation Card */}
+                <div className="rounded-[20px] border-2 border-emerald-400/75 bg-emerald-50/75 p-4 shadow-sm dark:border-emerald-500/45 dark:bg-emerald-950/35">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-600 text-white">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
                       <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-sm font-bold text-civic-ink dark:text-slate-100">
-                        EXIF Metadata Stripped on Your Device — GPS, Camera
-                        Model &amp; Timestamps Removed Before Upload
+                      <p className="text-sm font-bold text-emerald-950 dark:text-emerald-200">
+                        EXIF Metadata Stripped — GPS &amp; Device Info Removed
                       </p>
-                      <p className="font-mono text-xs tabular-nums text-teal-800 dark:text-teal-300">
-                        Original Size → Cleaned Size:{' '}
+                      <p className="font-mono text-xs tabular-nums text-emerald-800 dark:text-emerald-300">
+                        Size:{' '}
                         <strong>{formatKB(imageResult.originalSizeKB)}</strong>{' '}
                         →{' '}
                         <strong>{formatKB(imageResult.cleanedSizeKB)}</strong>
@@ -776,8 +794,7 @@ export function ReportWizard() {
                 3. Pin Location &amp; Locality
               </h2>
               <p className="mt-1 text-xs text-civic-subtle dark:text-slate-400">
-                Compare your private exact pin against the generalized ~200m
-                public zone in real time.
+                Your pin stays private; only the teal ~200m zone goes public.
               </p>
             </div>
 
@@ -848,11 +865,10 @@ export function ReportWizard() {
           <div className="space-y-5">
             <div>
               <h2 className="text-lg font-bold text-civic-ink dark:text-slate-100">
-                4. Review, AI Pre-Screen &amp; Submit
+                4. Review &amp; Submit
               </h2>
               <p className="mt-1 text-xs text-civic-subtle dark:text-slate-400">
-                Double-check your submission before it enters the private human
-                verification queue.
+                Quick final check before entering the private moderation queue.
               </p>
             </div>
 
@@ -997,6 +1013,7 @@ export function ReportWizard() {
               variant="navy"
               size="md"
               icon={ArrowRight}
+              filled
               onClick={goNext}
               className="w-full sm:w-auto"
             >
@@ -1007,11 +1024,12 @@ export function ReportWizard() {
               variant="emerald"
               size="lg"
               icon={ShieldCheck}
+              filled
               loading={submitting}
               onClick={() => void runFinalSubmit()}
               className="w-full sm:w-auto"
             >
-              {submitting ? 'Submitting…' : 'Submit Report'}
+              {submitting ? 'Submitting…' : 'Submit Report for Verification'}
             </CivicButton>
           )}
         </div>

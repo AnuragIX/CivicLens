@@ -15,19 +15,40 @@ export type CivicButtonSize = 'sm' | 'md' | 'lg';
 const VARIANT_SWEEP_CLASSES: Record<CivicButtonVariant, string> = {
   emerald: 'before:bg-emerald-600 focus-visible:ring-emerald-600',
   teal: 'before:bg-teal-600 focus-visible:ring-teal-600',
-  navy: 'before:bg-slate-800 focus-visible:ring-slate-800',
-  amber: 'before:bg-amber-600 focus-visible:ring-amber-600',
-  crimson: 'before:bg-red-600 focus-visible:ring-red-600',
+  navy: 'before:bg-blue-600 focus-visible:ring-blue-600',
+  amber: 'before:bg-amber-600 focus-visible:ring-amber-500',
+  crimson: 'before:bg-rose-600 focus-visible:ring-rose-600',
   slate: 'before:bg-slate-600 focus-visible:ring-slate-600',
 };
 
-const VARIANT_ACTIVE_CLASSES: Record<CivicButtonVariant, string> = {
-  emerald: 'border-emerald-600 bg-emerald-600 text-gray-50',
-  teal: 'border-teal-600 bg-teal-600 text-gray-50',
-  navy: 'border-slate-800 bg-slate-800 text-gray-50',
-  amber: 'border-amber-600 bg-amber-600 text-gray-50',
-  crimson: 'border-red-600 bg-red-600 text-gray-50',
-  slate: 'border-slate-600 bg-slate-600 text-gray-50',
+const VARIANT_FILLED_CLASSES: Record<CivicButtonVariant, string> = {
+  emerald:
+    'border-emerald-500/80 bg-emerald-600 text-white shadow-emerald-900/15 hover:text-white focus-visible:text-white dark:border-emerald-400/70 dark:bg-emerald-600 dark:text-white dark:hover:text-white before:bg-emerald-700 focus-visible:ring-emerald-600 dark:focus-visible:ring-emerald-400',
+  teal:
+    'border-teal-500/80 bg-teal-600 text-white shadow-teal-900/15 hover:text-white focus-visible:text-white dark:border-teal-400/70 dark:bg-teal-600 dark:text-white dark:hover:text-white before:bg-teal-700 focus-visible:ring-teal-600 dark:focus-visible:ring-teal-400',
+  navy:
+    'border-blue-500/80 bg-blue-600 text-white shadow-blue-900/15 hover:text-white focus-visible:text-white dark:border-blue-400/70 dark:bg-blue-600 dark:text-white dark:hover:text-white before:bg-indigo-700 focus-visible:ring-blue-600 dark:focus-visible:ring-blue-400',
+  amber:
+    'border-amber-400/90 bg-amber-500 text-slate-950 shadow-amber-900/15 hover:text-white focus-visible:text-white dark:border-amber-400/70 dark:bg-amber-500 dark:text-slate-950 dark:hover:text-white before:bg-amber-600 focus-visible:ring-amber-500',
+  crimson:
+    'border-rose-500/80 bg-rose-600 text-white shadow-rose-900/15 hover:text-white focus-visible:text-white dark:border-rose-400/70 dark:bg-rose-600 dark:text-white dark:hover:text-white before:bg-rose-700 focus-visible:ring-rose-600 dark:focus-visible:ring-rose-400',
+  slate:
+    'border-slate-500/80 bg-slate-600 text-white shadow-slate-900/15 hover:text-white focus-visible:text-white dark:border-slate-400/70 dark:bg-slate-600 dark:text-white dark:hover:text-white before:bg-slate-700 focus-visible:ring-slate-600',
+};
+
+const VARIANT_FILLED_BADGE_CLASSES: Record<CivicButtonVariant, string> = {
+  emerald:
+    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-emerald-700',
+  teal:
+    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-teal-700',
+  navy:
+    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-indigo-700',
+  amber:
+    'border-slate-950/35 bg-white/40 text-slate-950 group-hover:border-white group-hover:bg-white group-hover:text-amber-700',
+  crimson:
+    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-rose-700',
+  slate:
+    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-slate-700',
 };
 
 const SIZE_CLASSES: Record<CivicButtonSize, string> = {
@@ -87,20 +108,18 @@ export function CivicButton({
   'aria-expanded': ariaExpanded,
 }: CivicButtonProps) {
   const isDisabled = disabled || loading;
-  const isFilledEmerald = filled && variant === 'emerald';
 
   const baseClasses = [
     'group relative z-10 inline-flex items-center justify-center overflow-hidden rounded-full border-2 font-semibold shadow-md backdrop-blur-md transition-colors duration-300',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900',
     'before:content-[\'\'] before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-full before:aspect-square before:w-full before:rounded-full before:-z-10 before:transition-all before:duration-700',
-    isFilledEmerald
-      ? 'border-emerald-500/80 bg-emerald-600 text-white shadow-emerald-900/15 hover:text-white focus-visible:text-white dark:border-emerald-400/70 dark:bg-emerald-600 dark:text-white dark:hover:text-white hover:before:left-0 hover:before:scale-150 focus-visible:before:left-0 focus-visible:before:scale-150'
-      : filled
-        ? VARIANT_ACTIVE_CLASSES[variant]
-        : 'border-gray-50 bg-gray-50 text-slate-900 hover:text-gray-50 focus-visible:text-gray-50 dark:border-slate-600/80 dark:bg-[#242c3d] dark:text-slate-100 dark:hover:text-white hover:before:left-0 hover:before:scale-150 focus-visible:before:left-0 focus-visible:before:scale-150',
-    isFilledEmerald
-      ? 'before:bg-emerald-700 focus-visible:ring-emerald-600 dark:focus-visible:ring-emerald-400'
-      : VARIANT_SWEEP_CLASSES[variant],
+    'hover:before:left-0 hover:before:scale-150 focus-visible:before:left-0 focus-visible:before:scale-150',
+    filled
+      ? VARIANT_FILLED_CLASSES[variant]
+      : [
+          'border-gray-50 bg-gray-50 text-slate-900 hover:text-gray-50 focus-visible:text-gray-50 dark:border-slate-600/80 dark:bg-[#242c3d] dark:text-slate-100 dark:hover:text-white',
+          VARIANT_SWEEP_CLASSES[variant],
+        ].join(' '),
     SIZE_CLASSES[size],
     isDisabled ? 'pointer-events-none opacity-60' : '',
     className,
@@ -110,11 +129,9 @@ export function CivicButton({
 
   const badgeClasses = [
     'flex shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-linear',
-    isFilledEmerald
-      ? 'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-emerald-700'
-      : filled
-        ? 'border-transparent bg-gray-50 text-slate-900'
-        : 'border-slate-700 bg-transparent text-slate-800 group-hover:border-transparent group-hover:bg-gray-50 group-hover:text-slate-900 dark:border-slate-400 dark:text-slate-200 dark:group-hover:border-transparent dark:group-hover:bg-white dark:group-hover:text-slate-900',
+    filled
+      ? VARIANT_FILLED_BADGE_CLASSES[variant]
+      : 'border-slate-700 bg-transparent text-slate-800 group-hover:border-transparent group-hover:bg-gray-50 group-hover:text-slate-900 dark:border-slate-400 dark:text-slate-200 dark:group-hover:border-transparent dark:group-hover:bg-white dark:group-hover:text-slate-900',
     BADGE_SIZE_CLASSES[size],
     !loading && iconRotate ? 'rotate-0 group-hover:rotate-45' : '',
     !loading && !iconRotate ? 'group-hover:scale-110' : '',
