@@ -21,13 +21,17 @@ import type { PublicCivicReport } from '@/lib/types';
 interface HeroMapStage3DProps {
   reports: PublicCivicReport[];
   variant?: 'atlas';
+  className?: string;
 }
 
 const ATLAS_ZONES_SOURCE = 'civiclens-atlas-privacy-zones';
 const ATLAS_ZONES_FILL = 'civiclens-atlas-privacy-zones-fill';
 const ATLAS_ZONES_LINE = 'civiclens-atlas-privacy-zones-line';
 
-export function HeroMapStage3D({ reports }: HeroMapStage3DProps) {
+export function HeroMapStage3D({
+  reports,
+  className = 'h-[340px] sm:h-[440px]',
+}: HeroMapStage3DProps) {
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<import('maplibre-gl').Map | null>(null);
@@ -277,7 +281,9 @@ export function HeroMapStage3D({ reports }: HeroMapStage3DProps) {
   };
 
   return (
-    <div className="relative isolate z-0 h-[340px] w-full overflow-hidden rounded-xl border border-slate-200 bg-[#eef2f6] dark:border-slate-800 dark:bg-[#182030] sm:h-[440px]">
+    <div
+      className={`relative isolate z-0 w-full overflow-hidden rounded-xl border border-slate-200 bg-[#eef2f6] dark:border-slate-800 dark:bg-[#182030] ${className}`}
+    >
       <div
         ref={containerRef}
         className="civic-map-grid h-full w-full"

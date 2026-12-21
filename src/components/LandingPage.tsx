@@ -10,6 +10,7 @@ import {
   RotateCw,
   ShieldCheck,
 } from 'lucide-react';
+import { MobileLandingSheet } from '@/components/MobileLandingSheet';
 import { formatLocationLabel } from '@/lib/format';
 import { getPublicApprovedReports } from '@/lib/store';
 import type { PublicCivicReport } from '@/lib/types';
@@ -146,6 +147,16 @@ export function LandingPage() {
   const [simulating, setSimulating] = useState(false);
   const [exifMode, setExifMode] = useState<'raw' | 'clean'>('raw');
   const [passFlipped, setPassFlipped] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const simTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -226,7 +237,22 @@ export function LandingPage() {
   };
 
   return (
-    <div className="w-full bg-white text-slate-900 dark:bg-[#111620] dark:text-slate-50">
+    <>
+      <div className="md:hidden">
+        <MobileLandingSheet
+          reports={reports}
+          loading={loading}
+          verifiedCount={verifiedCount}
+          cityCount={cityCount}
+          activeLayer={activeLayer}
+          simulating={simulating}
+          onSelectStage={handleSelectStage}
+          onSimulate={handleSimulate}
+          shouldMount3D={isMobileViewport === true}
+        />
+      </div>
+
+      <div className="hidden w-full bg-white text-slate-900 dark:bg-[#111620] dark:text-slate-50 md:block">
       {/* SECTION 1 — Monumental Editorial Hero + Widescreen 3D Architectural Stage */}
       <section className="w-full bg-white dark:bg-[#111620]">
         <div className="mx-auto max-w-[1360px] px-5 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-10 lg:px-12">
@@ -267,11 +293,17 @@ export function LandingPage() {
         <div className="mx-auto max-w-[1360px] pb-12 sm:px-8 sm:pb-16 lg:px-12">
           <div className="w-full overflow-hidden border-y border-slate-200/90 bg-[#eef2f6] dark:border-slate-800 dark:bg-[#182030] sm:rounded-2xl sm:border">
             <div className="relative h-[300px] w-full sm:h-[400px] lg:h-[480px]">
-              <CivicDioramaThree
-                mode="hero-wide"
-                activeLayer={activeLayer}
-                simulating={simulating}
-              />
+              {isMobileViewport === false ? (
+                <CivicDioramaThree
+                  mode="hero-wide"
+                  activeLayer={activeLayer}
+                  simulating={simulating}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Loading interactive 3D diorama…
+                </div>
+              )}
 
               <span className="pointer-events-none absolute left-4 top-3.5 text-xs font-medium text-slate-600 dark:text-slate-400">
                 Interactive 3D Diorama · Drag to orbit
@@ -473,7 +505,13 @@ export function LandingPage() {
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Left Clean Atlas Map */}
             <div className="lg:col-span-7">
-              <HeroMapStage3D reports={reports} variant="atlas" />
+              {isMobileViewport === false ? (
+                <HeroMapStage3D reports={reports} variant="atlas" />
+              ) : (
+                <div className="civic-map-grid flex h-[340px] w-full items-center justify-center rounded-xl border border-slate-200 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-400 sm:h-[440px]">
+                  Loading live atlas map…
+                </div>
+              )}
             </div>
 
             {/* Right Editorial Verified Ledger */}
@@ -695,6 +733,7 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

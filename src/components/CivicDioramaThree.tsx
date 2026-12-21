@@ -87,7 +87,7 @@ export function CivicDioramaThree({
 
       const initRect = host.getBoundingClientRect();
       const width = Math.max(host.clientWidth || initRect.width, 320);
-      const height = Math.max(host.clientHeight || initRect.height, 280);
+      const height = Math.max(host.clientHeight || initRect.height, 230);
       renderer.setSize(width, height, false);
 
       const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
@@ -837,7 +837,7 @@ export function CivicDioramaThree({
       ref={containerRef}
       role="img"
       aria-label="Interactive Three.js 3D miniature civic neighborhood diorama demonstrating EXIF metadata stripping, ~200m privacy shield dome, and human verification beacon"
-      className={`relative h-full min-h-[260px] w-full select-none bg-transparent ${className}`}
+      className={`relative h-full min-h-[220px] w-full select-none bg-transparent ${className}`}
     />
   );
 }
