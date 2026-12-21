@@ -101,7 +101,7 @@ export function QrSheetClient() {
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
             placeholder="https://your-civiclens-app.vercel.app"
-            className="min-h-[42px] flex-1 rounded-lg border border-civic-border bg-civic-canvas px-3.5 font-mono text-xs text-civic-ink focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+            className="min-h-[44px] flex-1 rounded-lg border border-civic-border bg-civic-canvas px-3.5 font-mono text-xs text-civic-ink focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
           />
         </div>
         <p className="text-[11px] text-civic-subtle">
@@ -111,11 +111,11 @@ export function QrSheetClient() {
       </div>
 
       {/* Print-only subtle sheet header */}
-      <div className="mb-4 hidden items-center justify-between border-b border-slate-300 pb-2 text-xs text-slate-600 print:flex">
+      <div className="mb-4 hidden flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-2 text-xs text-slate-600 print:flex">
         <span className="font-bold text-slate-900">
           CivicLens — Exhibition Diorama QR Cut-Out Sheet (CBSE Class 9, 2026–27)
         </span>
-        <span className="font-mono">{cleanBaseUrl}</span>
+        <span className="break-all font-mono">{cleanBaseUrl}</span>
       </div>
 
       {loading ? (

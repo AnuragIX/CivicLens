@@ -115,7 +115,7 @@ export function TrackClient() {
             key={sample.id}
             type="button"
             onClick={() => void runLookup(sample.id)}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-civic-border bg-civic-surface px-3 py-1 font-medium text-civic-navy transition-colors hover:border-civic-navy hover:bg-slate-50"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-civic-border bg-civic-surface px-3 py-1 font-medium text-civic-navy transition-colors hover:border-civic-navy hover:bg-slate-50"
           >
             <span className="font-mono font-semibold">{sample.id}</span>
             <span className="text-[11px] text-civic-subtle">({sample.label})</span>
@@ -283,7 +283,7 @@ export function TrackClient() {
               </div>
               <Link
                 href={`/issue/${encodeURIComponent(result.tracking_id)}`}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-civic-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-civic-navy-hover"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-civic-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-civic-navy-hover"
               >
                 <span>Open Public Issue Page</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -60,7 +60,7 @@ export function LocationPicker({
       const map = L.map(containerEl, {
         center: [lat || DEFAULT_RANGIA_COORDS.lat, lng || DEFAULT_RANGIA_COORDS.lng],
         zoom: 14,
-        scrollWheelZoom: true,
+        scrollWheelZoom: false,
         zoomControl: true,
       });
 
@@ -240,7 +240,7 @@ export function LocationPicker({
           type="button"
           onClick={handleUseCurrentLocation}
           disabled={locating}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-navy transition-colors hover:border-civic-navy hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-navy transition-colors hover:border-civic-navy hover:bg-slate-50 disabled:opacity-60"
         >
           {locating ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

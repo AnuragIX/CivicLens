@@ -266,7 +266,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
         <button
           type="button"
           onClick={() => void handleCopyLink()}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-ink transition-colors hover:bg-slate-50"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-ink transition-colors hover:bg-slate-50"
         >
           {copied ? (
             <>

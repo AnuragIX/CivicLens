@@ -210,7 +210,7 @@ export default function AboutPage() {
             <tbody className="divide-y divide-civic-border text-xs sm:text-sm">
               {PRIVACY_COMPARISON.map((row) => (
                 <tr key={row.aspect} className="align-top">
-                  <td className="px-4 py-3.5 font-semibold text-civic-ink whitespace-nowrap">
+                  <td className="px-4 py-3.5 font-semibold text-civic-ink sm:whitespace-nowrap">
                     {row.aspect}
                   </td>
                   <td className="px-4 py-3.5 text-civic-muted">
@@ -303,13 +303,13 @@ export default function AboutPage() {
         <div className="mt-6 flex flex-wrap gap-3 border-t border-civic-border pt-5">
           <Link
             href="/"
-            className="inline-flex min-h-[42px] items-center rounded-lg bg-civic-navy px-4 text-xs font-semibold text-white hover:bg-civic-navy-hover"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-civic-navy px-4 text-xs font-semibold text-white hover:bg-civic-navy-hover"
           >
             Explore Verified Public Map
           </Link>
           <Link
             href="/track"
-            className="inline-flex min-h-[42px] items-center rounded-lg border border-civic-border bg-civic-surface px-4 text-xs font-semibold text-civic-ink hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-civic-border bg-civic-surface px-4 text-xs font-semibold text-civic-ink hover:bg-slate-50"
           >
             Test Tracking ID Lookup
           </Link>

@@ -454,6 +454,11 @@ export async function createReport(input: CreateReportInput): Promise<CivicRepor
             .from(EVIDENCE_BUCKET)
             .getPublicUrl(objectPath);
           storedImageData = urlData.publicUrl;
+        } else {
+          console.warn(
+            '[CivicLens] Storage bucket upload skipped; storing EXIF-stripped data URL.',
+            uploadError.message
+          );
         }
       }
     } catch (err) {

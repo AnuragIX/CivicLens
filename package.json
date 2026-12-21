@@ -1,6 +1,6 @@
 {
   "name": "civiclens",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "CivicLens — Citizen-centric civic awareness, issue reporting, and transparency MVP for the CBSE Class 9 Science Exhibition 2026-27",
   "scripts": {

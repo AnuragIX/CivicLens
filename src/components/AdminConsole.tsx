@@ -59,6 +59,7 @@ const AdminComparisonMap = dynamic(
 
 const ADMIN_UNLOCK_KEY = 'civiclens_admin_unlocked_v1';
 const EXPECTED_PIN = process.env.NEXT_PUBLIC_ADMIN_PIN?.trim() || '2047';
+const IS_FOUR_DIGIT_PIN = /^\d{4}$/.test(EXPECTED_PIN);
 
 const REJECTION_QUICK_PICKS = [
   'Blurry / unclear photographic evidence',
@@ -626,17 +627,22 @@ export function AdminConsole() {
               <input
                 id="admin-pin-input"
                 type="password"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={4}
+                inputMode={IS_FOUR_DIGIT_PIN ? 'numeric' : 'text'}
+                pattern={IS_FOUR_DIGIT_PIN ? '[0-9]*' : undefined}
+                maxLength={IS_FOUR_DIGIT_PIN ? 4 : 64}
                 autoComplete="off"
                 value={pinInput}
                 onChange={(e) => {
-                  setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  const val = IS_FOUR_DIGIT_PIN
+                    ? e.target.value.replace(/\D/g, '').slice(0, 4)
+                    : e.target.value;
+                  setPinInput(val);
                   setPinError(null);
                 }}
-                placeholder="••••"
-                className="min-h-[52px] w-full rounded-lg border border-civic-border bg-civic-canvas px-4 text-center font-mono text-2xl tracking-[0.5em] text-civic-ink placeholder:text-slate-300 focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+                placeholder={IS_FOUR_DIGIT_PIN ? '••••' : 'Enter team passcode'}
+                className={`min-h-[52px] w-full rounded-lg border border-civic-border bg-civic-canvas px-4 text-center font-mono text-civic-ink placeholder:text-slate-300 focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15 ${
+                  IS_FOUR_DIGIT_PIN ? 'text-2xl tracking-[0.5em]' : 'text-sm tracking-normal'
+                }`}
               />
             </div>
 
@@ -684,10 +690,10 @@ export function AdminConsole() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/admin/qr-sheet"
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-civic-navy bg-civic-navy px-3.5 text-xs font-semibold text-white transition-colors hover:bg-civic-navy-hover"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-navy bg-civic-navy px-3.5 text-xs font-semibold text-white transition-colors hover:bg-civic-navy-hover"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Print Diorama QR Sheet</span>
@@ -697,27 +703,27 @@ export function AdminConsole() {
             <button
               type="button"
               onClick={() => setResetConfirmOpen(true)}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-ink transition-colors hover:bg-slate-50"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-ink transition-colors hover:bg-slate-50"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset Exhibition Demo Data</span>
             </button>
           ) : (
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-civic-amber-border bg-civic-amber-bg px-2.5 py-1">
+            <div className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-civic-amber-border bg-civic-amber-bg px-2.5 py-1.5">
               <span className="text-[11px] font-semibold text-civic-ink">
                 Restore 8 seeds?
               </span>
               <button
                 type="button"
                 onClick={() => void handleConfirmReset()}
-                className="min-h-[32px] rounded-md bg-civic-crimson px-2.5 text-[11px] font-semibold text-white hover:bg-red-700"
+                className="min-h-[36px] rounded-md bg-civic-crimson px-2.5 text-[11px] font-semibold text-white hover:bg-red-700"
               >
                 Confirm Reset
               </button>
               <button
                 type="button"
                 onClick={() => setResetConfirmOpen(false)}
-                className="min-h-[32px] rounded-md border border-civic-border bg-civic-surface px-2 text-[11px] font-medium text-civic-ink hover:bg-slate-50"
+                className="min-h-[36px] rounded-md border border-civic-border bg-civic-surface px-2.5 text-[11px] font-medium text-civic-ink hover:bg-slate-50"
               >
                 Cancel
               </button>
@@ -727,7 +733,7 @@ export function AdminConsole() {
           <button
             type="button"
             onClick={handleLock}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-canvas px-3.5 text-xs font-semibold text-civic-muted transition-colors hover:bg-slate-100 hover:text-civic-ink"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-canvas px-3.5 text-xs font-semibold text-civic-muted transition-colors hover:bg-slate-100 hover:text-civic-ink"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Lock Console</span>
@@ -826,7 +832,7 @@ export function AdminConsole() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-4 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 text-xs font-semibold transition-colors ${
                 active
                   ? 'border-civic-navy bg-civic-navy text-white'
                   : 'border-civic-border bg-civic-surface text-civic-muted hover:border-slate-300 hover:text-civic-ink'
@@ -946,7 +952,7 @@ export function AdminConsole() {
 
                     <Link
                       href={`/issue/${encodeURIComponent(report.tracking_id)}`}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3 text-xs font-semibold text-civic-navy hover:bg-slate-50"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-navy hover:bg-slate-50"
                     >
                       <span>Open Public QR Page</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

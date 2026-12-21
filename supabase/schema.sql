@@ -135,7 +135,7 @@ set search_path = public
 as $$
   select
     r.tracking_id,
-    r.title,
+    case when r.status = 'APPROVED' then r.title else r.category || ' report' end as title,
     r.category,
     r.severity,
     r.locality,
@@ -242,6 +242,8 @@ create policy "Admins can delete reports"
   to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
+-- Grant schema & object access strictly to the sanitized view and safe RPCs
+grant usage on schema public to anon, authenticated;
 -- Revoke direct anonymous SELECT on the base table so exact_lat/exact_lng never leak
 revoke select on public.civic_reports from anon;
 -- Explicitly grant read access only to the sanitized view and safe RPCs
@@ -251,9 +253,33 @@ grant execute on function public.confirm_civic_issue(uuid) to anon, authenticate
 grant execute on function public.get_pending_review_count() to anon, authenticated;
 
 -- -----------------------------------------------------------------------------
--- 8. Storage Bucket Guide: civic-evidence
+-- 7b. IMPORTANT NOTE: Admin Console Operations & RLS Parity
 -- -----------------------------------------------------------------------------
--- Option A (Dashboard):
+-- `src/lib/store.ts` initializes Supabase with NEXT_PUBLIC_SUPABASE_ANON_KEY.
+-- Under the strict production RLS policies above:
+--   * Public reads (`public_civic_reports`), `get_pending_review_count()`,
+--     `get_report_by_tracking_id()`, `confirm_civic_issue()`, and anonymous
+--     `createReport()` inserts work directly with the anon/publishable key.
+--   * Admin actions (`getAllReportsForAdmin`, `approveReport`,
+--     `rejectAndPurgeReport`, `updatePublicProgress`) REQUIRE an authenticated
+--     Supabase Auth user with `raw_app_meta_data = '{"role":"admin"}'`.
+--   * If no Supabase Auth admin session is signed in, `store.ts` gracefully
+--     catches the RLS error (no crash!) and falls back to Local Safe Mode so
+--     the exhibition demo always stays responsive.
+--   * `resetDemoData()` resets the browser's Local Safe Mode store only — it
+--     intentionally never wipes live Cloud Postgres rows.
+--
+-- To grant a Supabase Auth user moderator access:
+--   1. Supabase Dashboard -> Authentication -> Users -> Add user
+--   2. SQL Editor:
+--      update auth.users
+--      set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+--      where email = 'moderator@your-school.edu.in';
+
+-- -----------------------------------------------------------------------------
+-- 8. Storage Bucket Setup: civic-evidence
+-- -----------------------------------------------------------------------------
+-- Option A (Dashboard — recommended):
 --   1. Open Supabase Dashboard -> Storage -> New Bucket
 --   2. Name: civic-evidence
 --   3. Toggle "Public bucket": ON (only approved image URLs are returned to public UI;
@@ -261,22 +287,25 @@ grant execute on function public.get_pending_review_count() to anon, authenticat
 --   4. Set File size limit: 2 MB (Canvas-compressed EXIF-stripped JPEGs are ~80-250 KB)
 --   5. Allowed MIME types: image/jpeg
 --
--- Option B (SQL — run if storage schema permissions allow):
---   insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
---   values ('civic-evidence', 'civic-evidence', true, 2097152, array['image/jpeg'])
---   on conflict (id) do nothing;
---
---   create policy "Allow anonymous EXIF-stripped JPEG uploads"
---     on storage.objects for insert to anon, authenticated
---     with check (bucket_id = 'civic-evidence' and lower(storage.extension(name)) = 'jpg');
---
---   create policy "Allow public read of civic-evidence"
---     on storage.objects for select to anon, authenticated
---     using (bucket_id = 'civic-evidence');
---
---   create policy "Allow admins to permanently delete rejected evidence"
---     on storage.objects for delete to authenticated
---     using (
---       bucket_id = 'civic-evidence'
---       and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
---     );
+-- Option B (SQL — run in SQL Editor):
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('civic-evidence', 'civic-evidence', true, 2097152, array['image/jpeg'])
+on conflict (id) do nothing;
+
+drop policy if exists "Allow anonymous EXIF-stripped JPEG uploads" on storage.objects;
+create policy "Allow anonymous EXIF-stripped JPEG uploads"
+  on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'civic-evidence' and lower(storage.extension(name)) = 'jpg');
+
+drop policy if exists "Allow public read of civic-evidence" on storage.objects;
+create policy "Allow public read of civic-evidence"
+  on storage.objects for select to anon, authenticated
+  using (bucket_id = 'civic-evidence');
+
+drop policy if exists "Allow admins to permanently delete rejected evidence" on storage.objects;
+create policy "Allow admins to permanently delete rejected evidence"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'civic-evidence'
+    and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );

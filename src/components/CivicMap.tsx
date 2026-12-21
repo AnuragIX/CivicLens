@@ -63,7 +63,7 @@ export function CivicMap({ reports, className = 'h-[440px]' }: CivicMapProps) {
       const map = L.map(containerEl, {
         center: DEFAULT_INDIA_CENTER,
         zoom: 5,
-        scrollWheelZoom: true,
+        scrollWheelZoom: false,
         zoomControl: true,
       });
 
