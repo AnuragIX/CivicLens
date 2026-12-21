@@ -51,6 +51,12 @@ function notifyModeListeners(): void {
   modeListeners.forEach((listener) => listener());
 }
 
+function notifyReportsUpdated(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('civiclens:reports-updated'));
+  }
+}
+
 export function subscribeStorageMode(listener: () => void): () => void {
   modeListeners.add(listener);
   return () => {
@@ -538,6 +544,7 @@ export async function createReport(input: CreateReportInput): Promise<CivicRepor
         })
       );
       if (error) throw error;
+      notifyReportsUpdated();
       return newReport;
     } catch (err) {
       activateFallback(
@@ -549,6 +556,7 @@ export async function createReport(input: CreateReportInput): Promise<CivicRepor
   const current = readLocalReports();
   const updated = [newReport, ...current];
   writeLocalReports(updated);
+  notifyReportsUpdated();
   return newReport;
 }
 
@@ -594,6 +602,7 @@ export async function approveReport(
           .single()
       );
       if (updateError) throw updateError;
+      notifyReportsUpdated();
       return updated as CivicReport;
     } catch (err) {
       activateFallback(
@@ -626,6 +635,7 @@ export async function approveReport(
   };
   reports[index] = updatedReport;
   writeLocalReports(reports);
+  notifyReportsUpdated();
   return updatedReport;
 }
 
@@ -776,6 +786,7 @@ export async function rejectAndPurgeReport(
           .single()
       );
       if (updateError) throw updateError;
+      notifyReportsUpdated();
       return updated as CivicReport;
     } catch (err) {
       activateFallback(
@@ -809,6 +820,7 @@ export async function rejectAndPurgeReport(
   };
   reports[index] = updatedReport;
   writeLocalReports(reports);
+  notifyReportsUpdated();
   return updatedReport;
 }
 
@@ -886,6 +898,7 @@ export async function confirmIssue(
 export async function resetDemoData(): Promise<CivicReport[]> {
   const freshSeed = createSeedReports();
   writeLocalReports(freshSeed);
+  notifyReportsUpdated();
   if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
     try {
       window.sessionStorage.removeItem(SESSION_CONFIRMED_KEY);

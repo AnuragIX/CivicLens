@@ -33,7 +33,7 @@ const VARIANT_ACTIVE_CLASSES: Record<CivicButtonVariant, string> = {
 const SIZE_CLASSES: Record<CivicButtonSize, string> = {
   lg: 'min-h-[48px] px-5 py-2.5 text-base gap-3',
   md: 'min-h-[44px] px-4 py-2 text-sm gap-2.5',
-  sm: 'min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm gap-2',
+  sm: 'min-h-[42px] px-3.5 py-1.5 text-xs sm:text-sm gap-2',
 };
 
 const BADGE_SIZE_CLASSES: Record<CivicButtonSize, string> = {

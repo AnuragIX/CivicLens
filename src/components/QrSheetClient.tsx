@@ -54,11 +54,17 @@ export function QrSheetClient() {
   const cleanBaseUrl = baseUrl.trim().replace(/\/+$/, '');
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
+    <div className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-8 print:max-w-none print:p-0">
       {/* Screen-only toolbar (neumorphic on screen, hidden when printing) */}
-      <div className="civic-neu-card mb-6 space-y-4 p-5 sm:p-6 print:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <CivicButton href="/admin" variant="slate" size="sm" icon={ArrowLeft}>
+      <div className="civic-neu-card mb-6 space-y-4 p-4 sm:p-6 print:hidden">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+          <CivicButton
+            href="/admin"
+            variant="slate"
+            size="sm"
+            icon={ArrowLeft}
+            className="w-full sm:w-auto"
+          >
             Back to Admin Console
           </CivicButton>
 
@@ -67,6 +73,7 @@ export function QrSheetClient() {
             size="md"
             icon={Printer}
             onClick={() => window.print()}
+            className="w-full sm:w-auto"
           >
             Print QR Cards (Ctrl+P)
           </CivicButton>

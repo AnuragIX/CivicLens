@@ -111,7 +111,7 @@ export function IssueCard({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-400/30 pt-3.5">
+      <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-400/30 pt-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <CivicButton
           variant="teal"
           size="sm"
@@ -121,6 +121,7 @@ export function IssueCard({
           filled={isConfirmed}
           onClick={() => onConfirm(report.id)}
           aria-pressed={isConfirmed}
+          className="w-full sm:w-auto"
         >
           <span>{isConfirmed ? 'Confirmed' : 'Also Affected'}</span>
           <span
@@ -140,10 +141,9 @@ export function IssueCard({
           size="sm"
           icon={ArrowUpRight}
           iconRotate
+          className="w-full sm:w-auto"
         >
-          <span>
-            Inspect<span className="hidden sm:inline"> Report</span>
-          </span>
+          <span>Inspect Report</span>
         </CivicButton>
       </div>
     </article>

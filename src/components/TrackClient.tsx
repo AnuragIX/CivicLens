@@ -68,7 +68,7 @@ export function TrackClient() {
         : 'Awaiting Review';
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-3xl px-3.5 py-5 sm:px-6 sm:py-12">
       <div className="space-y-2">
         <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800">
           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function TrackClient() {
       </div>
 
       {searchedId && !loading && !result && (
-        <div className="civic-neu-card mt-8 space-y-3 p-6 text-center">
+        <div className="civic-neu-card mt-6 space-y-3 p-4 text-center sm:mt-8 sm:p-6">
           <p className="text-sm font-semibold text-civic-ink">
             No submission matched <span className="font-mono">{searchedId}</span>.
           </p>
@@ -148,7 +148,7 @@ export function TrackClient() {
       {result && (
         <div className="mt-8 space-y-6">
           {/* 3-Step Visual Status Stepper Card */}
-          <section className="civic-neu-card p-5 sm:p-6">
+          <section className="civic-neu-card p-4 sm:p-6">
             <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700">
               Verification Progress
             </h2>
@@ -219,7 +219,7 @@ export function TrackClient() {
           </section>
 
           {/* Report Summary / Purge Confirmation Card */}
-          <section className="civic-neu-card space-y-5 p-5 sm:p-7">
+          <section className="civic-neu-card space-y-5 p-4 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <span className="font-mono text-xs font-semibold tabular-nums text-slate-600">
@@ -299,6 +299,7 @@ export function TrackClient() {
                   size="sm"
                   icon={ArrowUpRight}
                   iconRotate
+                  className="w-full sm:w-auto"
                 >
                   View Public Verified Listing
                 </CivicButton>
@@ -329,8 +330,14 @@ export function TrackClient() {
               </ol>
             </div>
 
-            <div className="flex justify-end border-t border-slate-400/30 pt-4">
-              <CivicButton href="/report" variant="emerald" size="sm" icon={Plus}>
+            <div className="flex flex-col border-t border-slate-400/30 pt-4 sm:flex-row sm:justify-end">
+              <CivicButton
+                href="/report"
+                variant="emerald"
+                size="sm"
+                icon={Plus}
+                className="w-full sm:w-auto"
+              >
                 Report a New Issue
               </CivicButton>
             </div>

@@ -31,7 +31,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="mt-auto border-t border-civic-border bg-civic-surface pb-24 md:pb-0 print:hidden print:pb-0">
+    <footer className="mt-auto border-t border-civic-border bg-civic-surface print:hidden">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1.5">

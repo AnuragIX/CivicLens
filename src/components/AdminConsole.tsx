@@ -179,9 +179,9 @@ function PendingReviewCard({
   };
 
   return (
-    <article className="civic-neu-card p-5 sm:p-6">
+    <article className="civic-neu-card p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/30 pb-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span className="font-mono text-xs font-bold tabular-nums text-civic-navy">
             {report.tracking_id}
           </span>
@@ -406,14 +406,14 @@ function PendingReviewCard({
                   </p>
                 )}
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-2">
                   <CivicButton
                     variant="crimson"
                     size="md"
                     icon={Trash2}
                     loading={busy}
                     onClick={() => void handleRejectSubmit()}
-                    className="flex-1"
+                    className="w-full sm:flex-1"
                   >
                     {busy ? 'Purging…' : 'Confirm Purge'}
                   </CivicButton>
@@ -426,6 +426,7 @@ function PendingReviewCard({
                       setRejectOpen(false);
                       setRejectError(null);
                     }}
+                    className="w-full sm:w-auto"
                   >
                     Cancel
                   </CivicButton>
@@ -687,9 +688,9 @@ export function AdminConsole() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8">
       {/* Header & Utility Bar */}
-      <header className="civic-neu-card flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+      <header className="civic-neu-card flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -704,12 +705,13 @@ export function AdminConsole() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
           <CivicButton
             href="/admin/qr-sheet"
             variant="navy"
             size="sm"
             icon={Printer}
+            className="w-full sm:w-auto"
           >
             Print Diorama QR Sheet
           </CivicButton>
@@ -720,11 +722,12 @@ export function AdminConsole() {
               size="sm"
               icon={RotateCcw}
               onClick={() => setResetConfirmOpen(true)}
+              className="w-full sm:w-auto"
             >
               Reset Exhibition Demo Data
             </CivicButton>
           ) : (
-            <div className="civic-neu-inset inline-flex flex-wrap items-center gap-2 px-3 py-2">
+            <div className="civic-neu-inset flex flex-col gap-2 px-3 py-2.5 sm:inline-flex sm:flex-row sm:flex-wrap sm:items-center">
               <span className="text-[11px] font-bold text-civic-ink">
                 Restore 8 seeds?
               </span>
@@ -733,6 +736,7 @@ export function AdminConsole() {
                 size="sm"
                 icon={RotateCcw}
                 onClick={() => void handleConfirmReset()}
+                className="w-full sm:w-auto"
               >
                 Confirm Reset
               </CivicButton>
@@ -741,6 +745,7 @@ export function AdminConsole() {
                 size="sm"
                 icon={X}
                 onClick={() => setResetConfirmOpen(false)}
+                className="w-full sm:w-auto"
               >
                 Cancel
               </CivicButton>
@@ -752,6 +757,7 @@ export function AdminConsole() {
             size="sm"
             icon={Lock}
             onClick={handleLock}
+            className="w-full sm:w-auto"
           >
             Lock Console
           </CivicButton>
@@ -820,7 +826,7 @@ export function AdminConsole() {
       <div
         role="tablist"
         aria-label="Moderation queue tabs"
-        className="civic-neu-inset mt-6 flex flex-wrap gap-2 p-1.5"
+        className="civic-neu-inset mt-6 flex flex-col gap-1.5 p-1.5 sm:flex-row sm:flex-wrap sm:gap-2"
       >
         {(
           [
@@ -849,7 +855,7 @@ export function AdminConsole() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-4 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl px-4 text-xs font-semibold transition-colors sm:w-auto sm:justify-start ${
                 active
                   ? 'bg-civic-navy text-white shadow-sm'
                   : 'text-slate-700 hover:text-civic-ink'
@@ -906,7 +912,7 @@ export function AdminConsole() {
             approvedReports.map((report) => (
               <article
                 key={report.id}
-                className="civic-neu-card p-5 sm:p-6"
+                className="civic-neu-card p-4 sm:p-6"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="flex flex-col gap-4 sm:flex-row">
@@ -918,7 +924,7 @@ export function AdminConsole() {
                       />
                     )}
                     <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <span className="font-mono text-xs font-bold text-civic-navy">
                           {report.tracking_id}
                         </span>
@@ -972,6 +978,7 @@ export function AdminConsole() {
                       variant="teal"
                       size="sm"
                       icon={ExternalLink}
+                      className="w-full sm:w-auto"
                     >
                       Open Public QR Page
                     </CivicButton>
@@ -992,11 +999,11 @@ export function AdminConsole() {
           rejectedReports.map((report) => (
             <article
               key={report.id}
-              className="civic-neu-card p-5 sm:p-6"
+              className="civic-neu-card p-4 sm:p-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="font-mono text-xs font-bold text-civic-navy">
                       {report.tracking_id}
                     </span>
@@ -1014,13 +1021,13 @@ export function AdminConsole() {
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                  className={`inline-flex max-w-full items-center gap-1.5 break-words rounded-2xl border px-3 py-1.5 text-[11px] font-semibold sm:rounded-full sm:py-1 ${
                     report.image_data === null
                       ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800'
                       : 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson'
                   }`}
                 >
-                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     {report.image_data === null
                       ? 'Photo Evidence Permanently Deleted — image_data: null'

@@ -93,6 +93,177 @@
     inset -3px -3px 6px #ffffff;
 }
 
+/* Lighter neumorphic proportions on narrow phones so shadows stay airy and unclipped */
+@media (max-width: 639px) {
+  .civic-neu-card,
+  .civic-neu-card-interactive {
+    border-radius: 22px;
+    box-shadow:
+      8px 8px 16px #bebebe,
+      -8px -8px 16px #ffffff;
+  }
+
+  .civic-neu-card-sm {
+    border-radius: 18px;
+    box-shadow:
+      5px 5px 12px #bebebe,
+      -5px -5px 12px #ffffff;
+  }
+
+  .civic-neu-inset {
+    border-radius: 16px;
+    box-shadow:
+      inset 3px 3px 7px #c5c7cb,
+      inset -3px -3px 7px #ffffff;
+  }
+}
+
+/* ============================================================================
+   Uiverse Sliding Radio Glider Navigation Tabs
+   ============================================================================ */
+.civic-glider-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  padding: 0.375rem;
+  border-radius: 99px;
+  background-color: #ffffff;
+  box-shadow:
+    0 0 1px 0 rgba(24, 94, 224, 0.15),
+    0 6px 12px 0 rgba(24, 94, 224, 0.15);
+}
+
+.civic-glider-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.civic-glider-tab {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 0.25rem;
+  border-radius: 99px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #334155;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease-in;
+}
+
+.civic-glider-tab:hover {
+  color: #0f172a;
+}
+
+.civic-glider-input:focus-visible + .civic-glider-tab {
+  outline: 2px solid #185ee0;
+  outline-offset: 2px;
+}
+
+.civic-glider-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  margin-left: 0.2rem;
+  padding: 0 0.25rem;
+  border-radius: 9999px;
+  background-color: #e6eef9;
+  color: #185ee0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.15s ease-in,
+    color 0.15s ease-in;
+}
+
+.civic-glider {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  left: 0.375rem;
+  z-index: 1;
+  width: calc((100% - 0.75rem) / 5);
+  border-radius: 99px;
+  background-color: #e6eef9;
+  pointer-events: none;
+  transition: transform 0.25s ease-out;
+}
+
+#civic-nav-1:checked + .civic-glider-tab,
+#civic-nav-2:checked + .civic-glider-tab,
+#civic-nav-3:checked + .civic-glider-tab,
+#civic-nav-4:checked + .civic-glider-tab,
+#civic-nav-5:checked + .civic-glider-tab {
+  color: #185ee0;
+}
+
+#civic-nav-5:checked + .civic-glider-tab .civic-glider-badge {
+  background-color: #185ee0;
+  color: #ffffff;
+}
+
+#civic-nav-1:checked ~ .civic-glider {
+  transform: translateX(0%);
+}
+
+#civic-nav-2:checked ~ .civic-glider {
+  transform: translateX(100%);
+}
+
+#civic-nav-3:checked ~ .civic-glider {
+  transform: translateX(200%);
+}
+
+#civic-nav-4:checked ~ .civic-glider {
+  transform: translateX(300%);
+}
+
+#civic-nav-5:checked ~ .civic-glider {
+  transform: translateX(400%);
+}
+
+@media (min-width: 768px) {
+  .civic-glider-tabs {
+    width: auto;
+    padding: 0.5rem;
+  }
+
+  .civic-glider-tab {
+    min-width: 96px;
+    min-height: 40px;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .civic-glider-badge {
+    min-width: 1.15rem;
+    height: 1.15rem;
+    margin-left: 0.3rem;
+  }
+
+  .civic-glider {
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    width: calc((100% - 1rem) / 5);
+  }
+}
+
 /* Sleek thin scrollbar for bounded report panels and horizontal chips */
 .civic-thin-scroll {
   scrollbar-width: thin;

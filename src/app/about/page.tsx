@@ -117,9 +117,9 @@ const TEAM_MEMBERS = [
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-5xl px-3.5 py-5 sm:px-6 sm:py-12">
       {/* Intro */}
-      <header className="civic-neu-card space-y-3 p-6 sm:p-8">
+      <header className="civic-neu-card space-y-3 p-4 sm:p-8">
         <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           <span>CBSE Class 9 Science Exhibition 2026–27</span>
@@ -155,7 +155,7 @@ export default function AboutPage() {
             return (
               <div
                 key={stage.step}
-                className="civic-neu-card flex flex-col p-5"
+                className="civic-neu-card flex flex-col p-4 sm:p-5"
               >
                 <div className="flex items-center justify-between">
                   <span className="civic-neu-inset flex h-10 w-10 items-center justify-center rounded-xl text-teal-700">
@@ -190,7 +190,7 @@ export default function AboutPage() {
           without risking personal privacy.
         </p>
 
-        <div className="civic-neu-card mt-5 overflow-hidden p-4 sm:p-6">
+        <div className="civic-neu-card mt-5 overflow-hidden p-3 sm:p-6">
           <div className="civic-neu-inset overflow-x-auto p-1">
             <table className="min-w-full divide-y divide-slate-400/25 text-left text-sm">
               <thead className="text-xs uppercase tracking-wide text-slate-700">
@@ -237,7 +237,7 @@ export default function AboutPage() {
       </section>
 
       {/* STEM & Viksit Bharat 2047 */}
-      <section className="civic-neu-card mt-12 p-6 sm:p-8">
+      <section className="civic-neu-card mt-12 p-4 sm:p-8">
         <h2 className="text-xl font-bold tracking-tight text-civic-ink">
           CBSE Exhibition &amp; Viksit Bharat 2047 Alignment
         </h2>
@@ -279,7 +279,7 @@ export default function AboutPage() {
       </section>
 
       {/* Team Credits */}
-      <section className="civic-neu-card mt-12 p-6 sm:p-8">
+      <section className="civic-neu-card mt-12 p-4 sm:p-8">
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 text-civic-navy" aria-hidden="true" />
           <h2 className="text-xl font-bold tracking-tight text-civic-ink">
@@ -304,8 +304,14 @@ export default function AboutPage() {
           ))}
         </ul>
 
-        <div className="mt-7 flex flex-wrap gap-3 border-t border-slate-400/30 pt-5">
-          <CivicButton href="/report" variant="emerald" size="md" icon={Plus}>
+        <div className="mt-7 flex flex-col gap-2.5 border-t border-slate-400/30 pt-5 sm:flex-row sm:flex-wrap sm:gap-3">
+          <CivicButton
+            href="/report"
+            variant="emerald"
+            size="md"
+            icon={Plus}
+            className="w-full sm:w-auto"
+          >
             Report an Issue
           </CivicButton>
           <CivicButton
@@ -314,6 +320,7 @@ export default function AboutPage() {
             size="md"
             icon={ArrowUpRight}
             iconRotate
+            className="w-full sm:w-auto"
           >
             Explore Verified Public Map
           </CivicButton>

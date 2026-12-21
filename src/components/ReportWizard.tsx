@@ -364,8 +364,8 @@ export function ReportWizard() {
 
   if (receipt) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-        <section className="civic-neu-card p-6 text-center sm:p-10">
+      <div className="mx-auto max-w-2xl px-3.5 py-5 sm:px-6 sm:py-12">
+        <section className="civic-neu-card p-4 text-center sm:p-10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
@@ -433,7 +433,7 @@ export function ReportWizard() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-3xl px-3.5 py-5 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CivicButton href="/" variant="slate" size="sm" icon={ArrowLeft}>
           Back to Explore
@@ -503,7 +503,7 @@ export function ReportWizard() {
       </nav>
 
       {/* Active Step Card */}
-      <section className="civic-neu-card mt-6 p-5 sm:p-7">
+      <section className="civic-neu-card mt-5 p-4 sm:mt-6 sm:p-7">
         {errorMsg && (
           <div
             role="alert"
@@ -537,7 +537,7 @@ export function ReportWizard() {
               <legend className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-civic-subtle">
                 Category
               </legend>
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
                 {REPORT_CATEGORIES.map((cat) => {
                   const Icon = CATEGORY_ICONS[cat];
                   const active = category === cat;
@@ -547,7 +547,7 @@ export function ReportWizard() {
                       type="button"
                       onClick={() => setCategory(cat)}
                       aria-pressed={active}
-                      className={`flex min-h-[82px] flex-col items-start justify-between p-3.5 text-left transition-all ${
+                      className={`flex min-h-[82px] flex-col items-start justify-between p-3 text-left transition-all sm:p-3.5 ${
                         active
                           ? 'civic-neu-inset text-teal-900 ring-2 ring-teal-600'
                           : 'civic-neu-card-sm text-slate-700 hover:text-civic-ink'
@@ -743,12 +743,13 @@ export function ReportWizard() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
                   <CivicButton
                     variant="teal"
                     size="sm"
                     icon={Camera}
                     onClick={() => fileInputRef.current?.click()}
+                    className="w-full sm:w-auto"
                   >
                     Retake / Replace Photo
                   </CivicButton>
@@ -757,6 +758,7 @@ export function ReportWizard() {
                     size="sm"
                     icon={Trash2}
                     onClick={() => setImageResult(null)}
+                    className="w-full sm:w-auto"
                   >
                     Remove Photo
                   </CivicButton>
@@ -887,13 +889,14 @@ export function ReportWizard() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-slate-400/30 pt-3.5">
+              <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-400/30 pt-3.5 sm:flex-row sm:flex-wrap">
                 <CivicButton
                   variant="amber"
                   size="sm"
                   icon={Pencil}
                   disabled={submitting}
                   onClick={() => setStep(1)}
+                  className="w-full sm:w-auto"
                 >
                   Edit details
                 </CivicButton>
@@ -903,6 +906,7 @@ export function ReportWizard() {
                   icon={Camera}
                   disabled={submitting}
                   onClick={() => setStep(2)}
+                  className="w-full sm:w-auto"
                 >
                   Edit photo
                 </CivicButton>
@@ -912,6 +916,7 @@ export function ReportWizard() {
                   icon={MapPin}
                   disabled={submitting}
                   onClick={() => setStep(3)}
+                  className="w-full sm:w-auto"
                 >
                   Edit location
                 </CivicButton>
@@ -970,8 +975,8 @@ export function ReportWizard() {
           </div>
         )}
 
-        {/* Navigation footer (comfortable full-width buttons on mobile) */}
-        <div className="mt-7 flex items-center justify-between gap-3 border-t border-slate-400/30 pt-5">
+        {/* Navigation footer (stacked full-width buttons on mobile, row on sm+) */}
+        <div className="mt-7 flex flex-col-reverse gap-2.5 border-t border-slate-400/30 pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           {step > 1 ? (
             <CivicButton
               variant="slate"
@@ -979,7 +984,7 @@ export function ReportWizard() {
               icon={ArrowLeft}
               disabled={submitting}
               onClick={goBack}
-              className="flex-1 sm:flex-none"
+              className="w-full sm:w-auto"
             >
               Back
             </CivicButton>
@@ -993,7 +998,7 @@ export function ReportWizard() {
               size="md"
               icon={ArrowRight}
               onClick={goNext}
-              className="flex-1 sm:flex-none"
+              className="w-full sm:w-auto"
             >
               Next Step
             </CivicButton>
@@ -1004,7 +1009,7 @@ export function ReportWizard() {
               icon={ShieldCheck}
               loading={submitting}
               onClick={() => void runFinalSubmit()}
-              className="flex-1 sm:flex-none"
+              className="w-full sm:w-auto"
             >
               {submitting ? 'Submitting…' : 'Submit Report'}
             </CivicButton>

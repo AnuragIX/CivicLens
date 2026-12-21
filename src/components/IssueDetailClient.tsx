@@ -145,7 +145,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
 
   if (state.kind === 'loading') {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-5xl px-3.5 py-5 sm:px-6 sm:py-10">
         <div className="civic-neu-card h-96 animate-pulse" />
       </div>
     );
@@ -157,12 +157,18 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
     const isRejected = state.status === 'REJECTED';
 
     return (
-      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
-        <CivicButton href="/" variant="slate" size="sm" icon={ArrowLeft}>
+      <div className="mx-auto max-w-2xl px-3.5 py-5 sm:px-6 sm:py-16">
+        <CivicButton
+          href="/"
+          variant="slate"
+          size="sm"
+          icon={ArrowLeft}
+          className="w-full sm:w-auto"
+        >
           Back to Explore
         </CivicButton>
 
-        <section className="civic-neu-card mt-6 p-6 text-center sm:p-10">
+        <section className="civic-neu-card mt-5 p-4 text-center sm:mt-6 sm:p-10">
           <div
             className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full border ${
               isPending
@@ -199,16 +205,23 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
             Reference ID: {normalizedId}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
             <CivicButton
               href={`/track?id=${encodeURIComponent(normalizedId)}`}
               variant="teal"
               size="md"
               icon={Search}
+              className="w-full sm:w-auto"
             >
               Track Submission
             </CivicButton>
-            <CivicButton href="/" variant="slate" size="md" icon={ArrowLeft}>
+            <CivicButton
+              href="/"
+              variant="slate"
+              size="md"
+              icon={ArrowLeft}
+              className="w-full sm:w-auto"
+            >
               Back to Explore
             </CivicButton>
           </div>
@@ -247,7 +260,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
   ] as const;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-5xl px-3.5 py-5 sm:px-6 sm:py-10">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <CivicButton
           href="/"
@@ -294,8 +307,8 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
           </div>
         </div>
 
-        <div className="px-5 pb-6 pt-2 sm:px-8 sm:pb-8">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="px-4 pb-5 pt-2 sm:px-8 sm:pb-8">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span className="civic-neu-pill rounded-full px-3 py-1 text-xs font-semibold text-civic-navy">
               {report.category}
             </span>
