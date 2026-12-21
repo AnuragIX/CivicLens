@@ -369,6 +369,16 @@ html.dark {
   background-color: var(--neu-scroll-thumb-hover);
 }
 
+/* Hide scrollbar chrome while keeping smooth horizontal/vertical scrolling */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Subtle architectural grid fallback if vector tiles fail offline */
 .civic-map-grid {
   background-color: var(--neu-map-bg);

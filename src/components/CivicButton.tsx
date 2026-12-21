@@ -87,15 +87,20 @@ export function CivicButton({
   'aria-expanded': ariaExpanded,
 }: CivicButtonProps) {
   const isDisabled = disabled || loading;
+  const isFilledEmerald = filled && variant === 'emerald';
 
   const baseClasses = [
     'group relative z-10 inline-flex items-center justify-center overflow-hidden rounded-full border-2 font-semibold shadow-md backdrop-blur-md transition-colors duration-300',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900',
     'before:content-[\'\'] before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-full before:aspect-square before:w-full before:rounded-full before:-z-10 before:transition-all before:duration-700',
-    filled
-      ? VARIANT_ACTIVE_CLASSES[variant]
-      : 'border-gray-50 bg-gray-50 text-slate-900 hover:text-gray-50 focus-visible:text-gray-50 dark:border-slate-600/80 dark:bg-[#242c3d] dark:text-slate-100 dark:hover:text-white hover:before:left-0 hover:before:scale-150 focus-visible:before:left-0 focus-visible:before:scale-150',
-    VARIANT_SWEEP_CLASSES[variant],
+    isFilledEmerald
+      ? 'border-emerald-500/80 bg-emerald-600 text-white shadow-emerald-900/15 hover:text-white focus-visible:text-white dark:border-emerald-400/70 dark:bg-emerald-600 dark:text-white dark:hover:text-white hover:before:left-0 hover:before:scale-150 focus-visible:before:left-0 focus-visible:before:scale-150'
+      : filled
+        ? VARIANT_ACTIVE_CLASSES[variant]
+        : 'border-gray-50 bg-gray-50 text-slate-900 hover:text-gray-50 focus-visible:text-gray-50 dark:border-slate-600/80 dark:bg-[#242c3d] dark:text-slate-100 dark:hover:text-white hover:before:left-0 hover:before:scale-150 focus-visible:before:left-0 focus-visible:before:scale-150',
+    isFilledEmerald
+      ? 'before:bg-emerald-700 focus-visible:ring-emerald-600 dark:focus-visible:ring-emerald-400'
+      : VARIANT_SWEEP_CLASSES[variant],
     SIZE_CLASSES[size],
     isDisabled ? 'pointer-events-none opacity-60' : '',
     className,
@@ -105,9 +110,11 @@ export function CivicButton({
 
   const badgeClasses = [
     'flex shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-linear',
-    filled
-      ? 'border-transparent bg-gray-50 text-slate-900'
-      : 'border-slate-700 bg-transparent text-slate-800 group-hover:border-transparent group-hover:bg-gray-50 group-hover:text-slate-900 dark:border-slate-400 dark:text-slate-200 dark:group-hover:border-transparent dark:group-hover:bg-white dark:group-hover:text-slate-900',
+    isFilledEmerald
+      ? 'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-emerald-700'
+      : filled
+        ? 'border-transparent bg-gray-50 text-slate-900'
+        : 'border-slate-700 bg-transparent text-slate-800 group-hover:border-transparent group-hover:bg-gray-50 group-hover:text-slate-900 dark:border-slate-400 dark:text-slate-200 dark:group-hover:border-transparent dark:group-hover:bg-white dark:group-hover:text-slate-900',
     BADGE_SIZE_CLASSES[size],
     !loading && iconRotate ? 'rotate-0 group-hover:rotate-45' : '',
     !loading && !iconRotate ? 'group-hover:scale-110' : '',

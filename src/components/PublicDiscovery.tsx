@@ -214,9 +214,9 @@ export function PublicDiscovery() {
   return (
     <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8">
       {/* Compact high-impact hero banner (neumorphic surface) */}
-      <section className="civic-neu-card p-4 sm:p-7">
-        <div className="flex flex-col gap-4 md:gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl space-y-2 md:space-y-2.5">
+      <section className="civic-neu-card p-5 sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl space-y-1.5 md:space-y-2">
             <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800 dark:text-teal-300 md:text-xs">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>Evidence + Location + Community Awareness</span>
@@ -227,22 +227,18 @@ export function PublicDiscovery() {
             </h1>
 
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
-              CivicLens combines{' '}
-              <strong className="font-semibold text-civic-ink dark:text-slate-100">
-                Evidence + Location + Community Awareness
-              </strong>{' '}
-              into a privacy-first public map: photos are EXIF-stripped locally,
-              public pins are generalized ~200m, and every report is verified by a
-              human moderator before publication.
+              Document local infrastructure issues with EXIF-stripped evidence,
+              generalized ~200m privacy zones, and mandatory human verification.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row lg:min-w-[260px] lg:flex-col lg:gap-2.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row lg:min-w-[260px] lg:flex-col">
             <CivicButton
               href="/report"
               variant="emerald"
               size="lg"
               icon={Plus}
+              filled
               className="w-full"
             >
               Report a Civic Problem
@@ -261,33 +257,33 @@ export function PublicDiscovery() {
         </div>
 
         {/* Live stat strip (compact 2x2 on mobile, 4-col on desktop) */}
-        <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-400/30 pt-5 dark:border-slate-600/40 md:mt-6 md:gap-4 lg:grid-cols-4">
-          <div className="civic-neu-card-sm px-3.5 py-3">
+        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-400/30 pt-4 dark:border-slate-600/40 lg:grid-cols-4">
+          <div className="civic-neu-card-sm p-3.5">
             <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>Verified Issues</span>
             </dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:mt-1 md:text-xl">
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:text-xl">
               {loading ? '—' : reports.length}
             </dd>
           </div>
 
-          <div className="civic-neu-card-sm px-3.5 py-3">
+          <div className="civic-neu-card-sm p-3.5">
             <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
               <Building2 className="h-3.5 w-3.5 shrink-0 text-civic-navy dark:text-sky-400" aria-hidden="true" />
               <span>Cities Covered</span>
             </dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:mt-1 md:text-xl">
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:text-xl">
               {loading ? '—' : citiesCount}
             </dd>
           </div>
 
-          <div className="civic-neu-card-sm px-3.5 py-3">
+          <div className="civic-neu-card-sm p-3.5">
             <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 md:text-xs">
               <Clock className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
               <span>Pending Review</span>
             </dt>
-            <dd className="mt-0.5 flex flex-wrap items-baseline gap-1 md:mt-1 md:gap-1.5">
+            <dd className="mt-0.5 flex flex-wrap items-baseline gap-1 md:gap-1.5">
               <span className="text-lg font-bold tabular-nums text-civic-ink dark:text-slate-100 md:text-xl">
                 {pendingCount === null ? '—' : pendingCount}
               </span>
@@ -297,12 +293,12 @@ export function PublicDiscovery() {
             </dd>
           </div>
 
-          <div className="civic-neu-card-sm px-3.5 py-3 ring-1 ring-teal-600/25 dark:ring-teal-400/30">
+          <div className="civic-neu-card-sm p-3.5 ring-1 ring-teal-600/25 dark:ring-teal-400/30">
             <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800 dark:text-teal-300 md:text-xs">
               <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Privacy Status</span>
             </dt>
-            <dd className="mt-0.5 text-xs font-bold leading-snug text-civic-ink dark:text-slate-100 md:mt-1 md:text-sm">
+            <dd className="mt-0.5 text-xs font-bold leading-snug text-civic-ink dark:text-slate-100 md:text-sm">
               EXIF-Stripped Privacy
             </dd>
           </div>
@@ -493,9 +489,9 @@ export function PublicDiscovery() {
           </div>
         </div>
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-400/30 pt-3.5 dark:border-slate-600/40">
+        <div className="mt-3.5 flex items-center gap-2 border-t border-slate-400/30 pt-3.5 dark:border-slate-600/40">
           <div
-            className="flex flex-wrap gap-1.5"
+            className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1"
             role="group"
             aria-label="Filter by civic category"
           >
@@ -507,7 +503,7 @@ export function PublicDiscovery() {
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
                   aria-pressed={active}
-                  className={`min-h-[40px] rounded-full px-3 text-xs font-semibold transition-colors ${
+                  className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     active
                       ? 'bg-civic-navy text-white shadow-sm dark:bg-teal-600'
                       : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60 dark:text-slate-200 dark:hover:bg-slate-700/70'
@@ -525,7 +521,7 @@ export function PublicDiscovery() {
               size="sm"
               icon={X}
               onClick={clearFilters}
-              className="ml-auto"
+              className="ml-auto shrink-0"
             >
               Clear Filters
             </CivicButton>
