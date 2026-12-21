@@ -142,7 +142,7 @@ export function MobileLandingPage({
   return (
     <div className="w-full bg-[#eef1f5] dark:bg-[#111620]">
       {/* SECTION 1 — Full-Bleed Light/Dark Three.js 3D Hero */}
-      <section className="flex min-h-[calc(100svh-104px)] w-full flex-col justify-center gap-3 bg-white py-3 text-slate-900 dark:bg-[#151922] dark:text-white">
+      <section className="flex w-full flex-col bg-white pt-2 pb-6 text-slate-900 dark:bg-[#151922] dark:text-white">
         {/* Top bar */}
         <div className="flex items-center justify-between px-4">
           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -183,8 +183,8 @@ export function MobileLandingPage({
           </div>
         </div>
 
-        {/* Center 3D Stage with explicit concrete viewport-proportioned height (never collapses to 0px!) */}
-        <div className="relative h-[46svh] min-h-[340px] max-h-[430px] w-full">
+        {/* Center 3D Stage with tight explicit height directly between top bar and headline */}
+        <div className="relative h-[290px] w-full sm:h-[320px]">
           <CivicDioramaThree
             mode="hero-mobile"
             shieldActive={shieldActive}
@@ -192,7 +192,7 @@ export function MobileLandingPage({
         </div>
 
         {/* Bottom Copy & Actions directly on white / dark surface */}
-        <div className="space-y-3 px-5 pb-3 pt-1">
+        <div className="space-y-3 px-5 pt-1">
           <div className="space-y-1.5">
             <h1 className="text-[1.45rem] font-bold leading-[1.12] tracking-tight text-slate-900 dark:text-white min-[390px]:text-[1.52rem]">
               <span className="block whitespace-nowrap">

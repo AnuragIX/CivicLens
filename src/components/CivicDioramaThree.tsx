@@ -84,7 +84,7 @@ export function CivicDioramaThree({
 
       const initRect = host.getBoundingClientRect();
       const width = Math.max(host.clientWidth || initRect.width, 320);
-      const height = Math.max(host.clientHeight || initRect.height, 340);
+      const height = Math.max(host.clientHeight || initRect.height, 280);
       renderer.setSize(width, height, false);
 
       const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
@@ -553,7 +553,7 @@ export function CivicDioramaThree({
 
       cityGroup.add(beaconGroup);
 
-      // Compute tight bounding box strictly from cityGroup (excluding wide shadow plane)
+      // Compute bounding box strictly from cityGroup at rest (excluding wide shadow plane)
       const box = new THREE.Box3().setFromObject(cityGroup);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
@@ -563,22 +563,26 @@ export function CivicDioramaThree({
       const dir = new THREE.Vector3(1, 0.78, 1).normalize();
       const sinA = dir.y;
       const cosA = Math.hypot(dir.x, dir.z);
+      // Perspective front-corner shift keeps the nearest rotating plinth corner inside the bottom margin
+      const frontShift = Math.max(0, rHoriz * cosA - rVert * sinA);
 
-      let currentDist = 18;
+      let currentDist = 20;
       const updateCameraSize = (w: number, h: number) => {
         camera.aspect = w / h;
         const vFov = THREE.MathUtils.degToRad(camera.fov);
         const tanV = Math.tan(vFov / 2);
         const tanH = tanV * (w / h);
         const projectedVert = rHoriz * sinA + rVert * cosA;
-        const distH = (rHoriz / tanH) * (stateRef.current.mode === 'hero-mobile' ? 1.06 : 1.08);
-        const distV = (projectedVert / tanV) * (stateRef.current.mode === 'hero-mobile' ? 1.12 : 1.14);
+        const distH = (rHoriz / tanH) * (stateRef.current.mode === 'hero-mobile' ? 1.08 : 1.12);
+        const distV =
+          (projectedVert / tanV) * (stateRef.current.mode === 'hero-mobile' ? 1.18 : 1.24) +
+          frontShift;
         const dist = Math.max(distH, distV);
         currentDist = dist;
         camera.near = 0.1;
         camera.far = dist * 4;
         camera.position.copy(center).addScaledVector(dir, dist);
-        camera.lookAt(center.x, center.y - 0.15, center.z);
+        camera.lookAt(center);
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
       };
@@ -691,7 +695,7 @@ export function CivicDioramaThree({
           center.y + Math.sin(currentPitch) * currentDist,
           center.z + Math.cos(currentYaw) * Math.cos(currentPitch) * currentDist
         );
-        camera.lookAt(center.x, center.y - 0.15, center.z);
+        camera.lookAt(center);
 
         // Compute target object states per mode
         const showExactPin = m === 'hero-mobile' ? !shield : layer === 1;
@@ -816,7 +820,7 @@ export function CivicDioramaThree({
       ref={containerRef}
       role="img"
       aria-label="Interactive Three.js 3D miniature civic neighborhood diorama demonstrating EXIF metadata stripping, ~200m privacy shield dome, and human verification beacon"
-      className={`relative h-full min-h-[360px] w-full select-none bg-transparent ${className}`}
+      className={`relative h-full min-h-[260px] w-full select-none bg-transparent ${className}`}
     />
   );
 }

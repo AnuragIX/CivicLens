@@ -377,7 +377,7 @@ export function LandingPage() {
     <div className="w-full">
       {/* SECTION 1 — True Full-Bleed Light/Dark White Hero */}
       <section className="w-full bg-white text-slate-900 dark:bg-[#151922] dark:text-white">
-        <div className="mx-auto grid min-h-[calc(100svh-72px)] max-w-[1440px] items-center gap-8 px-6 py-8 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:py-6">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-6 pt-4 pb-10 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:pt-8 lg:pb-14">
           {/* Left Hero Copy (5 cols) */}
           <div className="relative z-10 space-y-6 lg:col-span-5">
             <h1 className="text-3xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-[2.15rem] xl:text-[2.6rem]">
@@ -426,7 +426,7 @@ export function LandingPage() {
 
           {/* Right Generous 3D Stage (7 cols) + Controls Cleanly Below */}
           <div className="flex flex-col items-center lg:col-span-7">
-            <div className="relative h-[500px] w-full xl:h-[580px]">
+            <div className="relative h-[400px] w-full xl:h-[450px]">
               {isMobile === false ? (
                 <CivicDioramaThree
                   mode="hero-desktop"
@@ -441,7 +441,7 @@ export function LandingPage() {
             </div>
 
             {/* Interactive layer switcher & Simulate pill strictly BELOW the 3D canvas */}
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
               <div
                 role="tablist"
                 aria-label="Inspect 3D privacy layer"
