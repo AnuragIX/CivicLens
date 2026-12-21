@@ -10,9 +10,11 @@ import {
   RotateCw,
   ShieldCheck,
 } from 'lucide-react';
+import { MobileShowcaseLanding } from '@/components/MobileShowcaseLanding';
 import { formatLocationLabel } from '@/lib/format';
 import { getPublicApprovedReports } from '@/lib/store';
 import type { PublicCivicReport } from '@/lib/types';
+import { useIsMobileViewport } from '@/lib/useIsMobileViewport';
 
 const CivicDioramaThree = dynamic(
   () =>
@@ -139,6 +141,7 @@ function StylizedQrMotif() {
 }
 
 export function LandingPage() {
+  const isMobile = useIsMobileViewport();
   const [reports, setReports] = useState<PublicCivicReport[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -224,6 +227,25 @@ export function LandingPage() {
 
     simTimersRef.current = [t1, t2, t3];
   };
+
+  if (isMobile === null) {
+    return <div className="min-h-[85vh] bg-white dark:bg-[#111620]" />;
+  }
+
+  if (isMobile) {
+    return (
+      <MobileShowcaseLanding
+        reports={reports}
+        loading={loading}
+        verifiedCount={verifiedCount}
+        cityCount={cityCount}
+        activeLayer={activeLayer}
+        simulating={simulating}
+        onSelectStage={handleSelectStage}
+        onSimulate={handleSimulate}
+      />
+    );
+  }
 
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-[#111620] dark:text-slate-50">

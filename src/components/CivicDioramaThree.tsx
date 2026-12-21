@@ -4,7 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Box, ShieldCheck } from 'lucide-react';
 
 export interface CivicDioramaThreeProps {
-  mode: 'hero-mobile' | 'hero-desktop' | 'hero-wide' | 'privacy-desktop';
+  mode:
+    | 'hero-mobile'
+    | 'hero-desktop'
+    | 'hero-wide'
+    | 'hero-mobile-pure'
+    | 'privacy-desktop';
   activeLayer?: 1 | 2 | 3;
   shieldActive?: boolean;
   simulating?: boolean;
@@ -71,7 +76,8 @@ export function CivicDioramaThree({
       canvas.style.height = '100%';
       canvas.style.touchAction =
         stateRef.current.mode === 'hero-mobile' ||
-        stateRef.current.mode === 'hero-wide'
+        stateRef.current.mode === 'hero-wide' ||
+        stateRef.current.mode === 'hero-mobile-pure'
           ? 'pan-y'
           : 'none';
       canvas.style.cursor = 'grab';
@@ -576,25 +582,30 @@ export function CivicDioramaThree({
         const tanV = Math.tan(vFov / 2);
         const tanH = tanV * (w / h);
         const projectedVert = rHoriz * sinA + rVert * cosA;
+        const isPureMobile = stateRef.current.mode === 'hero-mobile-pure';
         const isNarrow = w < 640;
         const distH =
           (rHoriz / tanH) *
-          (isNarrow
-            ? 0.92
-            : stateRef.current.mode === 'hero-wide'
-              ? 1.1
-              : stateRef.current.mode === 'hero-mobile'
-                ? 1.08
-                : 1.12);
+          (isPureMobile
+            ? 0.96
+            : isNarrow
+              ? 0.92
+              : stateRef.current.mode === 'hero-wide'
+                ? 1.1
+                : stateRef.current.mode === 'hero-mobile'
+                  ? 1.08
+                  : 1.12);
         const distV =
           (projectedVert / tanV) *
-            (isNarrow
-              ? 1.04
-              : stateRef.current.mode === 'hero-wide'
-                ? 1.18
-                : stateRef.current.mode === 'hero-mobile'
+            (isPureMobile
+              ? 1.05
+              : isNarrow
+                ? 1.04
+                : stateRef.current.mode === 'hero-wide'
                   ? 1.18
-                  : 1.24) +
+                  : stateRef.current.mode === 'hero-mobile'
+                    ? 1.18
+                    : 1.24) +
           frontShift;
         const dist = Math.max(distH, distV);
         currentDist = dist;
@@ -641,6 +652,7 @@ export function CivicDioramaThree({
         targetYaw += dx * 0.0085;
         if (
           stateRef.current.mode !== 'hero-mobile' &&
+          stateRef.current.mode !== 'hero-mobile-pure' &&
           e.pointerType !== 'touch'
         ) {
           targetPitch = Math.max(0.42, Math.min(0.95, targetPitch + dy * 0.0045));

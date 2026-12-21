@@ -22,6 +22,7 @@ interface HeroMapStage3DProps {
   reports: PublicCivicReport[];
   variant?: 'atlas';
   className?: string;
+  frameClassName?: string;
 }
 
 const ATLAS_ZONES_SOURCE = 'civiclens-atlas-privacy-zones';
@@ -31,6 +32,7 @@ const ATLAS_ZONES_LINE = 'civiclens-atlas-privacy-zones-line';
 export function HeroMapStage3D({
   reports,
   className = 'h-[340px] sm:h-[440px]',
+  frameClassName = 'rounded-xl border border-slate-200 dark:border-slate-800',
 }: HeroMapStage3DProps) {
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -282,7 +284,7 @@ export function HeroMapStage3D({
 
   return (
     <div
-      className={`relative isolate z-0 w-full overflow-hidden rounded-xl border border-slate-200 bg-[#eef2f6] dark:border-slate-800 dark:bg-[#182030] ${className}`}
+      className={`relative isolate z-0 w-full overflow-hidden bg-[#eef2f6] dark:bg-[#182030] ${frameClassName} ${className}`}
     >
       <div
         ref={containerRef}
