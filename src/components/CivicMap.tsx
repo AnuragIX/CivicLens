@@ -187,6 +187,7 @@ export function CivicMap({
         style: getMapStyleInput(startStyle),
         center: DEFAULT_INDIA_CENTER,
         zoom: 4.3,
+        maxZoom: 18,
         scrollZoom: false,
         attributionControl: { compact: true },
       });

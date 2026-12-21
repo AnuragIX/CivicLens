@@ -110,6 +110,7 @@ export function IssueMiniMap({
         style: getMapStyleInput(startStyle),
         center: [publicLng, publicLat],
         zoom: 14.5,
+        maxZoom: 18,
         scrollZoom: false,
         attributionControl: { compact: true },
       });

@@ -83,6 +83,11 @@ html.dark {
   font-variant-numeric: tabular-nums;
 }
 
+/* Visually masks the moderator access PIN without triggering browser password-reuse phishing prompts */
+.civic-pin-mask {
+  -webkit-text-security: disc;
+}
+
 /* ============================================================================
    Site-Wide Light & Dark Uiverse Neumorphic Surface & Card System
    ============================================================================ */

@@ -135,6 +135,7 @@ export function LocationPicker({
           lat || DEFAULT_RANGIA_COORDS.lat,
         ],
         zoom: 14,
+        maxZoom: 18,
         scrollZoom: false,
         attributionControl: { compact: true },
       });

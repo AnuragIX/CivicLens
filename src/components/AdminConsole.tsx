@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Clock,
   ExternalLink,
+  Eye,
   EyeOff,
   History,
   KeyRound,
@@ -454,6 +455,7 @@ export function AdminConsole() {
   const [hydrated, setHydrated] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [pinBusy, setPinBusy] = useState(false);
   const [pinError, setPinError] = useState<string | null>(null);
 
@@ -675,23 +677,41 @@ export function AdminConsole() {
           </p>
 
           <form onSubmit={(e) => void handleUnlock(e)} className="mt-6 space-y-4">
-            <div>
+            <div className="relative">
               <label htmlFor="admin-pin-input" className="sr-only">
-                Moderator PIN or Passcode
+                Moderator access PIN
               </label>
               <input
                 id="admin-pin-input"
-                type="password"
+                name="moderator_code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                spellCheck={false}
                 maxLength={128}
-                autoComplete="off"
                 value={pinInput}
                 onChange={(e) => {
                   setPinInput(e.target.value);
                   setPinError(null);
                 }}
-                placeholder="Enter moderator PIN / passcode"
-                className="civic-neu-inset min-h-[52px] w-full border-0 px-4 text-center font-mono text-sm tracking-wide text-civic-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400"
+                placeholder="Enter moderator PIN"
+                className={`civic-neu-inset min-h-[52px] w-full border-0 pl-4 pr-12 text-center font-mono text-sm tracking-wide text-civic-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 dark:text-slate-100 dark:placeholder:text-slate-400 ${
+                  showPin ? '' : 'civic-pin-mask'
+                }`}
               />
+              <button
+                type="button"
+                onClick={() => setShowPin((prev) => !prev)}
+                aria-label={showPin ? 'Hide moderator PIN' : 'Show moderator PIN'}
+                aria-pressed={showPin}
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-300/50 hover:text-civic-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy dark:text-slate-400 dark:hover:bg-slate-700/60 dark:hover:text-slate-100"
+              >
+                {showPin ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
             </div>
 
             {pinError && (

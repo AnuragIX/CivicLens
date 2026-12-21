@@ -30,7 +30,8 @@ export const SATELLITE_STYLE_SPEC: StyleSpecification = {
       ],
       tileSize: 256,
       attribution: 'Tiles &copy; Esri',
-      maxzoom: 19,
+      // Verified for Rangia, Assam: real imagery up to z18 (z19 returns 2.5KB placeholder); cap at 17 and let MapLibre overzoom cleanly.
+      maxzoom: 17,
     },
     'esri-boundaries-places': {
       type: 'raster',
@@ -39,7 +40,8 @@ export const SATELLITE_STYLE_SPEC: StyleSpecification = {
       ],
       tileSize: 256,
       attribution: 'Tiles &copy; Esri',
-      maxzoom: 19,
+      // Crisp labels up to z15 (z18/z19 return empty 875B tiles).
+      maxzoom: 15,
     },
   },
   layers: [
