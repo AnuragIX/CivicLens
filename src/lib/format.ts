@@ -1,5 +1,10 @@
 import type { PublicProgress, ReportSeverity } from '@/lib/types';
 
+export const DEFAULT_RANGIA_COORDS = {
+  lat: 26.4408,
+  lng: 91.6152,
+} as const;
+
 export function escapeHtml(raw: string): string {
   return raw
     .replaceAll('&', '&amp;')
