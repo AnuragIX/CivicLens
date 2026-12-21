@@ -12,6 +12,7 @@ import {
   type CivicReport,
   type CreateReportInput,
   type PublicCivicReport,
+  type PublicProgress,
   type StorageMode,
   type TrackingReportSummary,
 } from '@/lib/types';
@@ -614,6 +615,91 @@ export async function approveReport(
         action: 'Approved for public awareness map',
         actor: 'Admin Moderator',
         note,
+      },
+    ],
+    updated_at: now,
+  };
+  reports[index] = updatedReport;
+  writeLocalReports(reports);
+  return updatedReport;
+}
+
+/**
+ * Updates the public progress stage of an APPROVED report and logs the moderator action.
+ */
+export async function updatePublicProgress(
+  id: string,
+  progress: PublicProgress,
+  note?: string
+): Promise<CivicReport | null> {
+  const now = new Date().toISOString();
+  const auditNote =
+    note?.trim() || `Public progress stage updated to "${progress}".`;
+  const client = getSupabaseClient();
+
+  if (client) {
+    try {
+      const { data: existing, error: fetchError } = await withTimeout(
+        client.from('civic_reports').select('*').eq('id', id).maybeSingle()
+      );
+      if (fetchError) throw fetchError;
+      if (!existing) return null;
+
+      const currentReport = existing as CivicReport;
+      if (currentReport.status !== 'APPROVED') return null;
+
+      const nextLog = [
+        ...currentReport.audit_log,
+        {
+          timestamp: now,
+          action: `Progress updated to ${progress}`,
+          actor: 'Admin Moderator' as const,
+          note: auditNote,
+        },
+      ];
+
+      const { data: updated, error: updateError } = await withTimeout(
+        client
+          .from('civic_reports')
+          .update({
+            public_progress: progress,
+            audit_log: nextLog,
+            updated_at: now,
+          })
+          .eq('id', id)
+          .select('*')
+          .single()
+      );
+      if (updateError) throw updateError;
+      return updated as CivicReport;
+    } catch (err) {
+      activateFallback(
+        err instanceof Error
+          ? err.message
+          : 'Unable to update public progress in cloud'
+      );
+    }
+  }
+
+  const reports = readLocalReports();
+  const index = reports.findIndex(
+    (report) => report.id === id && report.status === 'APPROVED'
+  );
+  if (index === -1) return null;
+
+  const target = reports[index];
+  if (!target) return null;
+
+  const updatedReport: CivicReport = {
+    ...target,
+    public_progress: progress,
+    audit_log: [
+      ...target.audit_log,
+      {
+        timestamp: now,
+        action: `Progress updated to ${progress}`,
+        actor: 'Admin Moderator',
+        note: auditNote,
       },
     ],
     updated_at: now,

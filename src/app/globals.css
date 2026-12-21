@@ -55,3 +55,17 @@
   background: transparent;
   border: none;
 }
+
+/* Crisp printable layout for the exhibition diorama QR code sheet */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

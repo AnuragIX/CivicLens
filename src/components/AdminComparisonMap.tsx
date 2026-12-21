@@ -1,0 +1,220 @@
+'use client';
+
+import 'leaflet/dist/leaflet.css';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { WifiOff } from 'lucide-react';
+import { buildPinSvgMarkup } from '@/lib/format';
+
+interface AdminComparisonMapProps {
+  exactLat: number;
+  exactLng: number;
+  publicLat: number;
+  publicLng: number;
+  trackingId: string;
+}
+
+function haversineMeters(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number
+): number {
+  const R = 6_371_000;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function AdminComparisonMap({
+  exactLat,
+  exactLng,
+  publicLat,
+  publicLng,
+  trackingId,
+}: AdminComparisonMapProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<import('leaflet').Map | null>(null);
+  const [tilesOffline, setTilesOffline] = useState(false);
+
+  const offsetMeters = useMemo(
+    () => Math.round(haversineMeters(exactLat, exactLng, publicLat, publicLng)),
+    [exactLat, exactLng, publicLat, publicLng]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    async function initMap() {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const L = await import('leaflet');
+      if (cancelled || !containerRef.current) return;
+
+      const containerEl = containerRef.current as HTMLDivElement & {
+        _leaflet_id?: number;
+      };
+      if (containerEl._leaflet_id || mapRef.current) return;
+
+      const map = L.map(containerEl, {
+        center: [publicLat, publicLng],
+        zoom: 15,
+        scrollWheelZoom: false,
+        zoomControl: true,
+      });
+
+      const tileLayer = L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
+          maxZoom: 19,
+        }
+      );
+
+      let errorCount = 0;
+      tileLayer.on('tileerror', () => {
+        errorCount += 1;
+        if (!cancelled && errorCount >= 2) {
+          setTilesOffline(true);
+        }
+      });
+      tileLayer.on('tileload', () => {
+        if (!cancelled) {
+          setTilesOffline(false);
+        }
+      });
+
+      tileLayer.addTo(map);
+
+      // Public generalized ~200m circle (teal)
+      const publicCircle = L.circle([publicLat, publicLng], {
+        radius: 200,
+        color: '#0D9488',
+        weight: 2,
+        opacity: 0.8,
+        fillColor: '#0D9488',
+        fillOpacity: 0.16,
+      })
+        .bindTooltip('Public Generalized Zone (~200m)', {
+          direction: 'top',
+          sticky: true,
+        })
+        .addTo(map);
+
+      // Offset vector connector
+      L.polyline(
+        [
+          [exactLat, exactLng],
+          [publicLat, publicLng],
+        ],
+        {
+          color: '#1E3A5F',
+          weight: 1.5,
+          dashArray: '5 5',
+          opacity: 0.75,
+        }
+      ).addTo(map);
+
+      // Public generalized center marker
+      L.circleMarker([publicLat, publicLng], {
+        radius: 5,
+        color: '#FFFFFF',
+        weight: 1.5,
+        fillColor: '#0D9488',
+        fillOpacity: 1,
+      })
+        .bindTooltip('Public zone center point', { direction: 'top' })
+        .addTo(map);
+
+      // Private exact pin (crimson)
+      const exactIcon = L.divIcon({
+        className: 'civiclens-pin-icon',
+        html: buildPinSvgMarkup('#DC2626', 28),
+        iconSize: [28, 36],
+        iconAnchor: [14, 34],
+      });
+
+      L.marker([exactLat, exactLng], {
+        icon: exactIcon,
+        title: `${trackingId} exact private location`,
+      })
+        .bindTooltip('Exact Location — Private to Moderators', {
+          direction: 'top',
+        })
+        .addTo(map);
+
+      const bounds = publicCircle.getBounds().extend([exactLat, exactLng]);
+      map.fitBounds(bounds, { padding: [24, 24], maxZoom: 16, animate: false });
+
+      mapRef.current = map;
+      resizeTimer = setTimeout(() => {
+        map.invalidateSize();
+      }, 150);
+    }
+
+    void initMap();
+
+    return () => {
+      cancelled = true;
+      if (resizeTimer !== undefined) {
+        clearTimeout(resizeTimer);
+      }
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, [exactLat, exactLng, publicLat, publicLng, trackingId]);
+
+  return (
+    <div className="space-y-2">
+      <div className="relative isolate z-0 overflow-hidden rounded-xl border border-civic-border bg-civic-surface">
+        <div
+          ref={containerRef}
+          className="civic-map-grid h-56 w-full"
+          role="region"
+          aria-label={`Moderator privacy comparison map for ${trackingId}`}
+        />
+        {tilesOffline && (
+          <div className="pointer-events-none absolute right-2.5 top-2.5 z-[500] inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-0.5 text-[10px] font-semibold text-civic-amber">
+            <WifiOff className="h-3 w-3" aria-hidden="true" />
+            <span>Offline grid</span>
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-2 text-[11px] sm:grid-cols-2">
+        <div className="rounded-lg border border-civic-crimson-border/70 bg-civic-crimson-bg/60 px-2.5 py-2">
+          <div className="flex items-center gap-1.5 font-semibold text-civic-crimson">
+            <span className="h-2 w-2 rounded-full bg-civic-crimson" aria-hidden="true" />
+            <span>Exact (Private Only)</span>
+          </div>
+          <div className="mt-0.5 font-mono tabular-nums text-civic-ink">
+            {exactLat.toFixed(5)}°, {exactLng.toFixed(5)}°
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-civic-teal-border bg-civic-teal-bg/70 px-2.5 py-2">
+          <div className="flex items-center justify-between gap-1 font-semibold text-civic-teal">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-civic-teal" aria-hidden="true" />
+              <span>Public (~200m Zone)</span>
+            </span>
+            <span className="font-mono text-[10px] tabular-nums">
+              Δ {offsetMeters}m
+            </span>
+          </div>
+          <div className="mt-0.5 font-mono tabular-nums text-civic-ink">
+            {publicLat.toFixed(5)}°, {publicLng.toFixed(5)}°
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
