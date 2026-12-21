@@ -114,7 +114,7 @@ export function Footer() {
             contributors. Exhibition demo illustrations are offline-safe placeholders.
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/" className="hover:text-civic-ink dark:hover:text-slate-200">
+            <Link href="/explore" className="hover:text-civic-ink dark:hover:text-slate-200">
               Explore
             </Link>
             <Link href="/report" className="hover:text-civic-ink dark:hover:text-slate-200">

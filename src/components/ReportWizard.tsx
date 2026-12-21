@@ -436,7 +436,7 @@ export function ReportWizard() {
   return (
     <div className="mx-auto max-w-3xl px-3.5 py-5 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <CivicButton href="/" variant="slate" size="sm" icon={ArrowLeft}>
+        <CivicButton href="/explore" variant="slate" size="sm" icon={ArrowLeft}>
           Back to Explore
         </CivicButton>
         <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300">

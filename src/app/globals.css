@@ -531,6 +531,77 @@ html.dark .maplibregl-ctrl-attrib a {
   filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.42));
 }
 
+/* ============================================================================
+   Pure CSS 3D Depth & Isometric Clay Stack Utilities (Reduced-Motion Safe)
+   ============================================================================ */
+.civic-3d-scene {
+  perspective: 1200px;
+}
+
+.civic-3d-stage {
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.civic-3d-float-sm,
+.civic-3d-float-md,
+.civic-3d-float-lg {
+  transform: translateZ(0);
+}
+
+@media (min-width: 768px) {
+  .civic-3d-float-sm {
+    transform: translateZ(20px);
+  }
+
+  .civic-3d-float-md {
+    transform: translateZ(36px);
+  }
+
+  .civic-3d-float-lg {
+    transform: translateZ(52px);
+  }
+
+  .civic-iso-stack {
+    transform: rotateX(50deg) rotateZ(-28deg);
+    transform-style: preserve-3d;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .civic-iso-layer {
+    transform-style: preserve-3d;
+    transition:
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms ease,
+      border-color 220ms ease;
+    box-shadow:
+      0 6px 0 0 var(--neu-shadow-dark),
+      0 14px 28px -8px rgba(15, 23, 42, 0.24),
+      -6px -6px 14px var(--neu-shadow-light);
+  }
+
+  html.dark .civic-iso-layer {
+    box-shadow:
+      0 6px 0 0 #090c13,
+      0 18px 34px -8px rgba(0, 0, 0, 0.58),
+      -4px -4px 12px rgba(42, 51, 71, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .civic-3d-stage,
+  .civic-3d-float-sm,
+  .civic-3d-float-md,
+  .civic-3d-float-lg,
+  .civic-iso-stack,
+  .civic-iso-layer {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
+
 /* Crisp printable layout for the exhibition diorama QR code sheet */
 @media print {
   @page {

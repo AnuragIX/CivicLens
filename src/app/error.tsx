@@ -37,7 +37,7 @@ export default function ErrorBoundary({
           >
             Try Again
           </CivicButton>
-          <CivicButton href="/" variant="slate" size="md" icon={ArrowLeft}>
+          <CivicButton href="/explore" variant="slate" size="md" icon={ArrowLeft}>
             Back to Explore
           </CivicButton>
         </div>

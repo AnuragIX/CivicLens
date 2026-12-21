@@ -407,7 +407,7 @@ export default function AboutPage() {
             Report an Issue
           </CivicButton>
           <CivicButton
-            href="/"
+            href="/explore"
             variant="navy"
             size="md"
             icon={ArrowUpRight}

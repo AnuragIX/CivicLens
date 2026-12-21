@@ -17,9 +17,9 @@ interface NavTab {
 const NAV_TABS: readonly NavTab[] = [
   {
     id: 'civic-nav-1',
-    href: '/',
+    href: '/explore',
     label: 'Explore',
-    matches: (p) => p === '/' || p.startsWith('/issue'),
+    matches: (p) => p.startsWith('/explore') || p.startsWith('/issue'),
   },
   {
     id: 'civic-nav-2',
@@ -80,7 +80,7 @@ export function Navbar() {
   const [pendingCount, setPendingCount] = useState<number | null>(null);
 
   const matchedIndex = NAV_TABS.findIndex((tab) => tab.matches(pathname));
-  const activeIndex = matchedIndex >= 0 ? matchedIndex : 0;
+  const hasActiveTab = matchedIndex >= 0;
 
   useEffect(() => {
     let active = true;
@@ -158,7 +158,7 @@ export function Navbar() {
           >
             <div className="civic-glider-tabs">
               {NAV_TABS.map((tab, idx) => {
-                const checked = activeIndex === idx;
+                const checked = hasActiveTab && matchedIndex === idx;
                 return (
                   <Fragment key={tab.id}>
                     <input
@@ -193,7 +193,12 @@ export function Navbar() {
                   </Fragment>
                 );
               })}
-              <span className="civic-glider" aria-hidden="true" />
+              <span
+                className={`civic-glider transition-opacity duration-200 ${
+                  hasActiveTab ? 'opacity-100' : 'pointer-events-none opacity-0'
+                }`}
+                aria-hidden="true"
+              />
             </div>
           </nav>
 

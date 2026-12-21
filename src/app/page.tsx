@@ -1,5 +1,5 @@
-import { PublicDiscovery } from '@/components/PublicDiscovery';
+import { LandingPage } from '@/components/LandingPage';
 
 export default function HomePage() {
-  return <PublicDiscovery />;
+  return <LandingPage />;
 }

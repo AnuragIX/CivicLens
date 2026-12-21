@@ -161,7 +161,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
     return (
       <div className="mx-auto max-w-2xl px-3.5 py-5 sm:px-6 sm:py-16">
         <CivicButton
-          href="/"
+          href="/explore"
           variant="slate"
           size="sm"
           icon={ArrowLeft}
@@ -218,7 +218,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
               Track Submission
             </CivicButton>
             <CivicButton
-              href="/"
+              href="/explore"
               variant="slate"
               size="md"
               icon={ArrowLeft}
@@ -269,7 +269,7 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
     <div className="mx-auto max-w-5xl px-3.5 py-5 sm:px-6 sm:py-10">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <CivicButton
-          href="/"
+          href="/explore"
           variant="slate"
           size="sm"
           icon={ArrowLeft}
