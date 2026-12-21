@@ -378,9 +378,9 @@ export function LandingPage() {
       {/* SECTION 1 — True Full-Bleed Light/Dark White Hero */}
       <section className="w-full bg-white text-slate-900 dark:bg-[#151922] dark:text-white">
         <div className="mx-auto grid min-h-[calc(100svh-72px)] max-w-[1440px] items-center gap-8 px-6 py-8 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:py-6">
-          {/* Left Hero Copy (6 cols so headline strictly stays 2 crisp lines at every desktop width) */}
-          <div className="relative z-10 space-y-6 lg:col-span-6">
-            <h1 className="text-3xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-[2.1rem] xl:text-[2.45rem]">
+          {/* Left Hero Copy (5 cols) */}
+          <div className="relative z-10 space-y-6 lg:col-span-5">
+            <h1 className="text-3xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-[2.15rem] xl:text-[2.6rem]">
               <span className="block lg:whitespace-nowrap">
                 Making Communities Visible.
               </span>
@@ -424,9 +424,9 @@ export function LandingPage() {
             </p>
           </div>
 
-          {/* Right Unobstructed 3D Stage + Controls Cleanly Below */}
-          <div className="flex flex-col items-center lg:col-span-6">
-            <div className="relative h-[440px] w-full sm:h-[460px] xl:h-[520px]">
+          {/* Right Generous 3D Stage (7 cols) + Controls Cleanly Below */}
+          <div className="flex flex-col items-center lg:col-span-7">
+            <div className="relative h-[500px] w-full xl:h-[580px]">
               {isMobile === false ? (
                 <CivicDioramaThree
                   mode="hero-desktop"

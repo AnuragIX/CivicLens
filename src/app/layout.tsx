@@ -42,7 +42,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-screen flex-col font-sans antialiased transition-colors duration-200 print:bg-white">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-screen flex-col font-sans antialiased transition-colors duration-200 print:bg-white"
+      >
         <ThemeProvider>
           <Navbar />
           <AppShell>{children}</AppShell>

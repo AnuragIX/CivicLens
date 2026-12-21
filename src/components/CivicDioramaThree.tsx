@@ -83,11 +83,11 @@ export function CivicDioramaThree({
       scene.background = null;
 
       const initRect = host.getBoundingClientRect();
-      const width = Math.max(initRect.width, 1);
-      const height = Math.max(initRect.height, 1);
+      const width = Math.max(host.clientWidth || initRect.width, 320);
+      const height = Math.max(host.clientHeight || initRect.height, 340);
       renderer.setSize(width, height, false);
 
-      const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 80);
+      const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
 
       // Soft matte architectural studio lighting (warm key + hemisphere + cool rim)
       const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.05);
@@ -111,9 +111,9 @@ export function CivicDioramaThree({
       rimLight.position.set(-7, 5, -6);
       scene.add(rimLight);
 
-      // Root group for smooth pointer orbit
-      const world = new THREE.Group();
-      scene.add(world);
+      // Root group strictly holding physical city meshes (keeps wide shadow plane outside bounding box!)
+      const cityGroup = new THREE.Group();
+      scene.add(cityGroup);
 
       // Shared matte architectural materials tuned for pure white Light & slate Dark modes
       const stoneMat = new THREE.MeshStandardMaterial({
@@ -197,14 +197,14 @@ export function CivicDioramaThree({
       baseTop.position.y = -0.17;
       baseTop.receiveShadow = true;
       baseTop.castShadow = true;
-      world.add(baseTop);
+      cityGroup.add(baseTop);
 
       const baseTrim = new THREE.Mesh(
         new THREE.BoxGeometry(7.32, 0.06, 7.32),
         plinthTrimMat
       );
       baseTrim.position.y = -0.35;
-      world.add(baseTrim);
+      cityGroup.add(baseTrim);
 
       const baseSkirt = new THREE.Mesh(
         new THREE.BoxGeometry(7.52, 0.28, 7.52),
@@ -213,7 +213,7 @@ export function CivicDioramaThree({
       baseSkirt.position.y = -0.52;
       baseSkirt.receiveShadow = true;
       baseSkirt.castShadow = true;
-      world.add(baseSkirt);
+      cityGroup.add(baseSkirt);
 
       // Subtle neutral ground shadow plane catching soft shadow on pure white Light Mode
       const shadowPlaneMat = new THREE.ShadowMaterial({
@@ -235,7 +235,7 @@ export function CivicDioramaThree({
       );
       roadNS.position.y = 0.012;
       roadNS.receiveShadow = true;
-      world.add(roadNS);
+      cityGroup.add(roadNS);
 
       const roadEW = new THREE.Mesh(
         new THREE.BoxGeometry(7.12, 0.025, 1.18),
@@ -243,18 +243,18 @@ export function CivicDioramaThree({
       );
       roadEW.position.y = 0.012;
       roadEW.receiveShadow = true;
-      world.add(roadEW);
+      cityGroup.add(roadEW);
 
       const dashGeoNS = new THREE.BoxGeometry(0.06, 0.014, 0.38);
       const dashGeoEW = new THREE.BoxGeometry(0.38, 0.014, 0.06);
       for (const offset of [-2.8, -2.0, -1.2, 1.2, 2.0, 2.8]) {
         const dNS = new THREE.Mesh(dashGeoNS, dashMat);
         dNS.position.set(0, 0.029, offset);
-        world.add(dNS);
+        cityGroup.add(dNS);
 
         const dEW = new THREE.Mesh(dashGeoEW, dashMat);
         dEW.position.set(offset, 0.029, 0);
-        world.add(dEW);
+        cityGroup.add(dEW);
       }
 
       // Helper to spawn a crisp matte architectural building with optional parapet roof
@@ -271,7 +271,7 @@ export function CivicDioramaThree({
         mesh.position.set(x, h / 2, z);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
-        world.add(mesh);
+        cityGroup.add(mesh);
 
         if (roofAccent) {
           const cap = new THREE.Mesh(
@@ -281,7 +281,7 @@ export function CivicDioramaThree({
           cap.position.set(x, h + 0.045, z);
           cap.castShadow = true;
           cap.receiveShadow = true;
-          world.add(cap);
+          cityGroup.add(cap);
         }
       };
 
@@ -316,7 +316,7 @@ export function CivicDioramaThree({
         );
         trunk.position.set(x, 0.17 * scale, z);
         trunk.castShadow = true;
-        world.add(trunk);
+        cityGroup.add(trunk);
 
         const canopy = new THREE.Mesh(
           alt
@@ -327,7 +327,7 @@ export function CivicDioramaThree({
         canopy.position.set(x, (alt ? 0.56 : 0.48) * scale, z);
         canopy.castShadow = true;
         canopy.receiveShadow = true;
-        world.add(canopy);
+        cityGroup.add(canopy);
       };
 
       addTree(-0.98, -1.08, 1.05, false);
@@ -345,21 +345,21 @@ export function CivicDioramaThree({
         );
         pole.position.set(x, 0.49, z);
         pole.castShadow = true;
-        world.add(pole);
+        cityGroup.add(pole);
 
         const arm = new THREE.Mesh(
           new THREE.BoxGeometry(0.24, 0.025, 0.025),
           poleMat
         );
         arm.position.set(x + armDirX * 0.11, 0.97, z);
-        world.add(arm);
+        cityGroup.add(arm);
 
         const bulb = new THREE.Mesh(
           new THREE.SphereGeometry(0.06, 10, 8),
           lampMat
         );
         bulb.position.set(x + armDirX * 0.21, 0.94, z);
-        world.add(bulb);
+        cityGroup.add(bulb);
       };
 
       addStreetlight(-0.74, -0.74, 1);
@@ -371,7 +371,7 @@ export function CivicDioramaThree({
         new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.95 })
       );
       pothole.position.set(EXACT_POS.x, 0.028, EXACT_POS.z);
-      world.add(pothole);
+      cityGroup.add(pothole);
 
       const cone = new THREE.Mesh(
         new THREE.ConeGeometry(0.075, 0.2, 8),
@@ -379,7 +379,7 @@ export function CivicDioramaThree({
       );
       cone.position.set(EXACT_POS.x + 0.18, 0.12, EXACT_POS.z - 0.14);
       cone.castShadow = true;
-      world.add(cone);
+      cityGroup.add(cone);
 
       // 7. Interactive Exact Doorstep Pin (#DC2626)
       const exactPinGroup = new THREE.Group();
@@ -413,7 +413,7 @@ export function CivicDioramaThree({
       );
       pinCollar.position.set(0, 0.14, 0.17);
       exactPinGroup.add(pinCollar);
-      world.add(exactPinGroup);
+      cityGroup.add(exactPinGroup);
 
       // 8. Three Orbiting Crimson EXIF Metadata Cubes
       const exifGroup = new THREE.Group();
@@ -434,7 +434,7 @@ export function CivicDioramaThree({
         exifGroup.add(cube);
         exifCubes.push(cube);
       }
-      world.add(exifGroup);
+      cityGroup.add(exifGroup);
 
       // 9. Horizontal Translucent Teal 3D EXIF Scanner Plane
       const scannerMat = new THREE.MeshStandardMaterial({
@@ -450,7 +450,7 @@ export function CivicDioramaThree({
         scannerMat
       );
       scannerPlane.position.set(EXACT_POS.x, 0.85, EXACT_POS.z);
-      world.add(scannerPlane);
+      cityGroup.add(scannerPlane);
 
       // 10. Offset 3D ~200m Privacy Shield Dome (#0D9488)
       const domeGroup = new THREE.Group();
@@ -512,7 +512,7 @@ export function CivicDioramaThree({
       innerRing.position.y = 0.02;
       domeGroup.add(innerRing);
 
-      world.add(domeGroup);
+      cityGroup.add(domeGroup);
 
       // 11. Verified Emerald Beacon (#059669) above Dome Center
       const beaconGroup = new THREE.Group();
@@ -551,29 +551,44 @@ export function CivicDioramaThree({
       stem.position.y = -0.35;
       beaconGroup.add(stem);
 
-      world.add(beaconGroup);
+      cityGroup.add(beaconGroup);
 
-      // Compute real enclosing bounding sphere across plinth + buildings + dome + beacon
-      const fullBox = new THREE.Box3().setFromObject(world);
-      const boundingSphere = new THREE.Sphere();
-      fullBox.getBoundingSphere(boundingSphere);
-      const sphereCenter = boundingSphere.center.clone();
-      const boundingRadius = Math.max(boundingSphere.radius, 4.5);
+      // Compute tight bounding box strictly from cityGroup (excluding wide shadow plane)
+      const box = new THREE.Box3().setFromObject(cityGroup);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const rHoriz = Math.hypot(size.x, size.z) / 2;
+      const rVert = size.y / 2;
 
-      const computeSafeDistance = (aspect: number): number => {
-        const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-        const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * Math.max(aspect, 0.5));
-        const minFov = Math.min(vFovRad, hFovRad);
-        const padding = stateRef.current.mode === 'hero-mobile' ? 1.06 : 1.18;
-        return (boundingRadius / Math.sin(minFov / 2)) * padding;
+      const dir = new THREE.Vector3(1, 0.78, 1).normalize();
+      const sinA = dir.y;
+      const cosA = Math.hypot(dir.x, dir.z);
+
+      let currentDist = 18;
+      const updateCameraSize = (w: number, h: number) => {
+        camera.aspect = w / h;
+        const vFov = THREE.MathUtils.degToRad(camera.fov);
+        const tanV = Math.tan(vFov / 2);
+        const tanH = tanV * (w / h);
+        const projectedVert = rHoriz * sinA + rVert * cosA;
+        const distH = (rHoriz / tanH) * (stateRef.current.mode === 'hero-mobile' ? 1.06 : 1.08);
+        const distV = (projectedVert / tanV) * (stateRef.current.mode === 'hero-mobile' ? 1.12 : 1.14);
+        const dist = Math.max(distH, distV);
+        currentDist = dist;
+        camera.near = 0.1;
+        camera.far = dist * 4;
+        camera.position.copy(center).addScaledVector(dir, dist);
+        camera.lookAt(center.x, center.y - 0.15, center.z);
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
       };
 
-      let safeDist = computeSafeDistance(width / height);
+      updateCameraSize(width, height);
 
       // Pointer & Touch Orbit State (horizontal-only on mobile for scroll safety!)
       let targetYaw = Math.PI * 0.25;
       let currentYaw = targetYaw;
-      let targetPitch = Math.atan2(0.82, Math.SQRT2);
+      let targetPitch = Math.atan2(dir.y, cosA);
       let currentPitch = targetPitch;
       let dragging = false;
       let lastX = 0;
@@ -624,15 +639,13 @@ export function CivicDioramaThree({
         window.removeEventListener('pointercancel', onPointerUp);
       };
 
-      // Responsive ResizeObserver recomputing safe camera distance from BOTH vFOV & hFOV
+      // Responsive ResizeObserver ignoring collapsed <10px frames
       resizeObserver = new ResizeObserver(() => {
         const rect = host.getBoundingClientRect();
-        const w = Math.max(rect.width, 1);
-        const h = Math.max(rect.height, 1);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
-        safeDist = computeSafeDistance(camera.aspect);
+        const w = rect.width;
+        const h = rect.height;
+        if (w < 10 || h < 10) return;
+        updateCameraSize(w, h);
       });
       resizeObserver.observe(host);
 
@@ -674,11 +687,11 @@ export function CivicDioramaThree({
         currentPitch += (targetPitch - currentPitch) * 0.09;
 
         camera.position.set(
-          sphereCenter.x + Math.sin(currentYaw) * Math.cos(currentPitch) * safeDist,
-          sphereCenter.y + Math.sin(currentPitch) * safeDist,
-          sphereCenter.z + Math.cos(currentYaw) * Math.cos(currentPitch) * safeDist
+          center.x + Math.sin(currentYaw) * Math.cos(currentPitch) * currentDist,
+          center.y + Math.sin(currentPitch) * currentDist,
+          center.z + Math.cos(currentYaw) * Math.cos(currentPitch) * currentDist
         );
-        camera.lookAt(sphereCenter.x, sphereCenter.y, sphereCenter.z);
+        camera.lookAt(center.x, center.y - 0.15, center.z);
 
         // Compute target object states per mode
         const showExactPin = m === 'hero-mobile' ? !shield : layer === 1;
@@ -803,7 +816,7 @@ export function CivicDioramaThree({
       ref={containerRef}
       role="img"
       aria-label="Interactive Three.js 3D miniature civic neighborhood diorama demonstrating EXIF metadata stripping, ~200m privacy shield dome, and human verification beacon"
-      className={`relative h-full w-full select-none bg-transparent ${className}`}
+      className={`relative h-full min-h-[360px] w-full select-none bg-transparent ${className}`}
     />
   );
 }
