@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Box, ShieldCheck } from 'lucide-react';
 
 export interface CivicDioramaThreeProps {
-  mode: 'hero-mobile' | 'privacy-desktop';
+  mode: 'hero-mobile' | 'hero-desktop' | 'privacy-desktop';
   activeLayer?: 1 | 2 | 3;
   shieldActive?: boolean;
   simulating?: boolean;
@@ -48,7 +48,7 @@ export function CivicDioramaThree({
       try {
         renderer = new THREE.WebGLRenderer({
           antialias: true,
-          alpha: false,
+          alpha: true,
           powerPreference: 'high-performance',
         });
       } catch {
@@ -57,6 +57,7 @@ export function CivicDioramaThree({
       }
 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x000000, 0);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -72,14 +73,8 @@ export function CivicDioramaThree({
       host.innerHTML = '';
       host.appendChild(canvas);
 
-      const getIsDark = () =>
-        typeof document !== 'undefined' &&
-        document.documentElement.classList.contains('dark');
-
       const scene = new THREE.Scene();
-      const stageColorHex = getIsDark() ? 0x0d1422 : 0x132238;
-      scene.background = new THREE.Color(stageColorHex);
-      scene.fog = new THREE.FogExp2(stageColorHex, 0.032);
+      scene.background = null;
 
       const width = Math.max(host.clientWidth, 1);
       const height = Math.max(host.clientHeight, 1);
@@ -568,7 +563,7 @@ export function CivicDioramaThree({
         lastY = e.clientY;
 
         targetYaw += dx * 0.0085;
-        if (stateRef.current.mode === 'privacy-desktop') {
+        if (stateRef.current.mode !== 'hero-mobile') {
           targetPitch = Math.max(0.42, Math.min(0.95, targetPitch + dy * 0.0045));
         }
       };
@@ -603,17 +598,6 @@ export function CivicDioramaThree({
       });
       resizeObserver.observe(host);
 
-      // Sync dark/light canvas background gently
-      const themeObserver = new MutationObserver(() => {
-        const hex = getIsDark() ? 0x0d1422 : 0x132238;
-        (scene.background as import('three').Color).setHex(hex);
-        (scene.fog as import('three').FogExp2).color.setHex(hex);
-      });
-      themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class'],
-      });
-
       // Smooth frame-interpolated animation loop
       let pinScale = 0.1;
       let exifScale = 0.01;
@@ -640,18 +624,25 @@ export function CivicDioramaThree({
         currentYaw += (targetYaw - currentYaw) * 0.09;
         currentPitch += (targetPitch - currentPitch) * 0.09;
 
-        const radius = m === 'hero-mobile' ? 12.6 : 11.4;
+        const radius =
+          m === 'hero-mobile'
+            ? camera.aspect < 1.05
+              ? 15.2
+              : 13.8
+            : m === 'hero-desktop'
+              ? 11.2
+              : 11.4;
         camera.position.set(
           Math.sin(currentYaw) * Math.cos(currentPitch) * radius,
-          Math.sin(currentPitch) * radius + 0.3,
+          Math.sin(currentPitch) * radius + 0.35,
           Math.cos(currentYaw) * Math.cos(currentPitch) * radius
         );
-        camera.lookAt(0, 0.45, 0.15);
+        camera.lookAt(0, 0.35, 0.15);
 
         // Compute target object states per mode
         const showExactPin = m === 'hero-mobile' ? !shield : layer === 1;
         const showExifCubes = m === 'hero-mobile' ? !shield : layer === 1;
-        const showScanner = m === 'privacy-desktop' && (layer === 1 || sim);
+        const showScanner = m !== 'hero-mobile' && (layer === 1 || sim);
         const showDome = m === 'hero-mobile' ? shield : layer >= 2;
         const showBeacon = m === 'hero-mobile' ? shield : layer === 3;
 
@@ -713,7 +704,6 @@ export function CivicDioramaThree({
       rafId = requestAnimationFrame(animate);
 
       disposeThree = () => {
-        themeObserver.disconnect();
         scene.traverse((obj) => {
           const mesh = obj as import('three').Mesh;
           if (mesh.geometry) {
@@ -748,7 +738,7 @@ export function CivicDioramaThree({
   if (webglError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-2 bg-[#132238] px-6 text-center text-white dark:bg-[#0d1422] ${className}`}
+        className={`flex flex-col items-center justify-center gap-2 bg-transparent px-6 text-center text-white ${className}`}
       >
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-600/20 text-teal-300">
           {shieldActive ? (
@@ -771,7 +761,7 @@ export function CivicDioramaThree({
       ref={containerRef}
       role="img"
       aria-label="Interactive Three.js 3D miniature civic neighborhood diorama demonstrating EXIF metadata stripping, ~200m privacy shield dome, and human verification beacon"
-      className={`relative h-full w-full select-none bg-[#132238] dark:bg-[#0d1422] ${className}`}
+      className={`relative h-full w-full select-none bg-transparent ${className}`}
     />
   );
 }

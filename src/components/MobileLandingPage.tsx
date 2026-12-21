@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
+  ArrowDown,
   ArrowRight,
   CheckCircle2,
   EyeOff,
@@ -27,7 +28,7 @@ const CivicDioramaThree = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[#132238] text-xs font-medium text-slate-300 dark:bg-[#0d1422]">
+      <div className="flex h-full w-full items-center justify-center text-xs font-medium text-slate-300">
         Loading interactive 3D diorama…
       </div>
     ),
@@ -139,29 +140,26 @@ export function MobileLandingPage({
   const samplePhotoReport = reports.find((r) => Boolean(r.image_data)) ?? null;
 
   return (
-    <div className="min-h-screen space-y-8 bg-[#eef1f5] px-4 pb-10 pt-2 dark:bg-[#111620]">
-      {/* SECTION 1 — Full-Stage Interactive Three.js 3D Hero Card */}
-      <section>
-        <div className="overflow-hidden rounded-[28px] border border-slate-800/80 bg-[#132238] text-white shadow-xl dark:bg-[#0d1422]">
-          {/* Live Interactive WebGL 3D Neighborhood Diorama */}
-          <div className="relative h-[290px] w-full overflow-hidden">
-            <CivicDioramaThree
-              mode="hero-mobile"
-              shieldActive={shieldActive}
-            />
+    <div className="w-full bg-[#eef1f5] dark:bg-[#111620]">
+      {/* SECTION 1 — True Full-Bleed, Full-Viewport Three.js 3D Hero */}
+      <section className="flex min-h-[calc(100svh-104px)] w-full flex-col justify-between bg-[#132238] text-white dark:bg-[#0d1422]">
+        {/* Edge-to-edge transparent Three.js 3D Canvas */}
+        <div className="relative flex-1 min-h-[340px] w-full">
+          <CivicDioramaThree
+            mode="hero-mobile"
+            shieldActive={shieldActive}
+          />
 
-            {/* Top-left frosted hint pill */}
-            <div className="pointer-events-none absolute left-3 top-3 z-10">
-              <span className="inline-flex items-center rounded-full border border-white/10 bg-slate-950/60 px-2.5 py-1 text-[11px] font-medium text-slate-200 backdrop-blur-sm">
-                3D Diorama · Drag to Spin
-              </span>
-            </div>
+          {/* Floating top controls */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-3">
+            <span className="text-[11px] font-medium text-slate-300/90">
+              Drag to Spin 3D
+            </span>
 
-            {/* Top-right 2-way thumb toggle */}
             <div
               role="tablist"
               aria-label="Toggle exact pin vs ~200m privacy shield"
-              className="absolute right-3 top-3 z-10 inline-flex items-center rounded-full border border-white/10 bg-slate-950/70 p-0.5 text-[11px] font-semibold backdrop-blur-sm"
+              className="pointer-events-auto inline-flex items-center rounded-full border border-white/15 bg-slate-950/60 p-0.5 text-[11px] font-semibold backdrop-blur-sm"
             >
               <button
                 type="button"
@@ -169,9 +167,7 @@ export function MobileLandingPage({
                 aria-selected={!shieldActive}
                 onClick={() => setShieldActive(false)}
                 className={`min-h-[30px] rounded-full px-2.5 transition-colors ${
-                  !shieldActive
-                    ? 'bg-red-600 text-white'
-                    : 'text-slate-300'
+                  !shieldActive ? 'bg-red-600 text-white' : 'text-slate-300'
                 }`}
               >
                 Exact
@@ -182,21 +178,23 @@ export function MobileLandingPage({
                 aria-selected={shieldActive}
                 onClick={() => setShieldActive(true)}
                 className={`min-h-[30px] rounded-full px-2.5 transition-colors ${
-                  shieldActive
-                    ? 'bg-teal-600 text-white'
-                    : 'text-slate-300'
+                  shieldActive ? 'bg-teal-600 text-white' : 'text-slate-300'
                 }`}
               >
                 ~200m Shield
               </button>
             </div>
           </div>
+        </div>
 
-          {/* Integrated Hero Content Dock */}
-          <div className="space-y-3.5 border-t border-white/10 bg-[#132238] px-5 pb-5 pt-4 dark:bg-[#0d1422]">
-            <h1 className="text-[1.6rem] font-bold leading-[1.1] tracking-tight text-white">
-              <span className="block">Making Communities Visible.</span>
-              <span className="block text-teal-400">
+        {/* Seamless bottom typography & action band directly on #132238 */}
+        <div className="space-y-4 px-5 pb-7 pt-2">
+          <div className="space-y-2">
+            <h1 className="text-[1.42rem] font-bold leading-[1.12] tracking-tight text-white min-[390px]:text-[1.52rem]">
+              <span className="block whitespace-nowrap">
+                Making Communities Visible.
+              </span>
+              <span className="block whitespace-nowrap text-teal-400">
                 Making Civic Issues Matter.
               </span>
             </h1>
@@ -211,29 +209,34 @@ export function MobileLandingPage({
               </span>{' '}
               {citiesCount === 1 ? 'locality' : 'localities'} · EXIF-stripped · 0 accounts
             </p>
-
-            <div className="grid grid-cols-12 gap-2.5 pt-0.5">
-              <Link
-                href="/explore"
-                className="col-span-7 flex h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-500 text-sm font-bold text-slate-950 transition-transform active:scale-[0.98]"
-              >
-                <span>Explore Live Map</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/report"
-                className="col-span-5 flex h-11 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 text-sm font-semibold text-white transition-transform active:scale-[0.98]"
-              >
-                <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Report</span>
-              </Link>
-            </div>
           </div>
+
+          <div className="grid grid-cols-12 gap-2.5">
+            <Link
+              href="/explore"
+              className="col-span-7 flex h-12 items-center justify-center gap-1.5 rounded-full bg-emerald-500 text-sm font-bold text-slate-950 transition-transform active:scale-[0.98]"
+            >
+              <span>Explore Live Map</span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/report"
+              className="col-span-5 flex h-12 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 text-sm font-semibold text-white transition-transform active:scale-[0.98]"
+            >
+              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Report</span>
+            </Link>
+          </div>
+
+          <p className="flex items-center justify-center gap-1 pt-1 text-[11px] text-slate-400">
+            <span>Scroll to inspect live map</span>
+            <ArrowDown className="h-3 w-3" aria-hidden="true" />
+          </p>
         </div>
       </section>
 
-      {/* SECTION 2 — Live Neighborhood Map Snapshot */}
-      <section className="space-y-3">
+      {/* SECTION 2 — Live Neighborhood Map */}
+      <section className="space-y-3 px-4 py-8">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             Live Neighborhood Map
@@ -249,8 +252,8 @@ export function MobileLandingPage({
         <HeroMapStage3D reports={reports} variant="mobile" />
       </section>
 
-      {/* SECTION 3 — Real-Photo Interactive EXIF X-Ray Privacy Card */}
-      <section className="space-y-3">
+      {/* SECTION 3 — Real-Photo Interactive EXIF X-Ray */}
+      <section className="space-y-3 px-4 py-4">
         <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
           Built-In Citizen Privacy
         </h2>
@@ -373,7 +376,7 @@ export function MobileLandingPage({
       </section>
 
       {/* SECTION 4 — Horizontal Snap Carousel ("Live Near You") */}
-      <section className="space-y-3">
+      <section className="space-y-3 px-4 py-8">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             Live Near You
@@ -451,8 +454,8 @@ export function MobileLandingPage({
         </div>
       </section>
 
-      {/* SECTION 5 — Solid Civic Navy 3D Tap-to-Flip Tracking Pass & Final Explore CTA */}
-      <section className="space-y-5 rounded-[28px] bg-[#1E3A5F] p-5 text-white shadow-md dark:bg-[#161e2e] dark:ring-1 dark:ring-slate-800">
+      {/* SECTION 5 — Full-Bleed Solid Civic Navy Closing Band */}
+      <section className="w-full space-y-5 bg-[#1E3A5F] px-5 py-10 text-white dark:bg-[#161e2e]">
         <div className="space-y-1">
           <h2 className="text-lg font-bold tracking-tight text-white">
             Zero Login. Anonymous Tracking.

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { AppShell } from '@/components/AppShell';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -44,7 +45,7 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col font-sans antialiased transition-colors duration-200 print:bg-white">
         <ThemeProvider>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <AppShell>{children}</AppShell>
           <Footer />
         </ThemeProvider>
       </body>

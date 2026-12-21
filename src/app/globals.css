@@ -244,6 +244,26 @@ html.dark {
   color: var(--neu-glider-hover);
 }
 
+/* Seamless dark-navy variant strictly used on the full-bleed / landing hero */
+.civic-glider-tabs-hero {
+  background-color: #1a2c47;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.civic-glider-tabs-hero .civic-glider-tab {
+  color: #e2e8f0;
+}
+
+.civic-glider-tabs-hero .civic-glider-tab:hover {
+  color: #ffffff;
+}
+
+.civic-glider-tabs-hero .civic-glider-badge {
+  background-color: rgba(20, 184, 166, 0.25);
+  color: #5eead4;
+}
+
 .civic-glider-input:focus-visible + .civic-glider-tab {
   outline: 2px solid var(--neu-glider-active);
   outline-offset: 2px;

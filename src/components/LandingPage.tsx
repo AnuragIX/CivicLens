@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
@@ -14,6 +15,7 @@ import {
   CheckCircle2,
   Compass,
   MapPin,
+  Play,
   Plus,
   QrCode,
   RotateCw,
@@ -22,7 +24,7 @@ import {
 import { CivicButton } from '@/components/CivicButton';
 import { ExifXray3D } from '@/components/ExifXray3D';
 import { MobileLandingPage } from '@/components/MobileLandingPage';
-import { PrivacyStack3D } from '@/components/PrivacyStack3D';
+import { PRIVACY_LAYERS, PrivacyProofStrip } from '@/components/PrivacyStack3D';
 import {
   formatLocationLabel,
   getCategoryAccent,
@@ -32,6 +34,21 @@ import { getPublicApprovedReports } from '@/lib/store';
 import type { PublicCivicReport } from '@/lib/types';
 import { useIsMobileViewport } from '@/lib/useIsMobileViewport';
 
+const CivicDioramaThree = dynamic(
+  () =>
+    import('@/components/CivicDioramaThree').then(
+      (mod) => mod.CivicDioramaThree
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center text-xs font-medium text-slate-300">
+        Loading interactive 3D neighborhood diorama…
+      </div>
+    ),
+  }
+);
+
 const HeroMapStage3D = dynamic(
   () =>
     import('@/components/HeroMapStage3D').then((mod) => mod.HeroMapStage3D),
@@ -39,7 +56,7 @@ const HeroMapStage3D = dynamic(
     ssr: false,
     loading: () => (
       <div className="civic-neu-card civic-3d-plinth p-2.5 sm:p-3">
-        <div className="civic-map-grid flex h-[410px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[450px] lg:h-[480px]">
+        <div className="civic-map-grid flex h-[440px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle lg:h-[480px]">
           Loading interactive 3D preview map…
         </div>
       </div>
@@ -229,7 +246,7 @@ function TrackingPass3D({ sampleId }: { sampleId: string }) {
               </div>
             </div>
 
-            {/* Back Face — Live Verification Receipt */}
+            {/* Back Face */}
             <div className="civic-flip-face civic-flip-back civic-neu-card civic-3d-plinth absolute inset-0 flex flex-col justify-between p-6">
               <div className="flex items-center justify-between gap-2 border-b border-slate-400/30 pb-3 dark:border-slate-600/40">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
@@ -285,6 +302,17 @@ export function LandingPage() {
   const [reports, setReports] = useState<PublicCivicReport[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [heroLayer, setHeroLayer] = useState<1 | 2 | 3>(2);
+  const [heroSimulating, setHeroSimulating] = useState(false);
+  const simTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    const timers = simTimersRef.current;
+    return () => {
+      for (const t of timers) clearTimeout(t);
+    };
+  }, []);
+
   useEffect(() => {
     let active = true;
     getPublicApprovedReports()
@@ -301,6 +329,19 @@ export function LandingPage() {
     };
   }, []);
 
+  const handleSimulateHero = () => {
+    for (const t of simTimersRef.current) clearTimeout(t);
+    simTimersRef.current = [];
+
+    setHeroSimulating(true);
+    setHeroLayer(1);
+
+    const t1 = setTimeout(() => setHeroLayer(2), 1400);
+    const t2 = setTimeout(() => setHeroLayer(3), 2900);
+    const t3 = setTimeout(() => setHeroSimulating(false), 4500);
+    simTimersRef.current = [t1, t2, t3];
+  };
+
   const citiesCount = useMemo(() => {
     const unique = new Set(
       reports.map((r) => r.city.trim().toLowerCase()).filter(Boolean)
@@ -310,8 +351,10 @@ export function LandingPage() {
 
   const previewReports = useMemo(() => reports.slice(0, 3), [reports]);
   const sampleTrackingId = previewReports[0]?.tracking_id ?? 'CL-2026-RN01';
+  const activePrivacyLayer =
+    PRIVACY_LAYERS.find((l) => l.id === heroLayer) ?? PRIVACY_LAYERS[1]!;
 
-  // Mount dedicated native-app mobile 3D Landing Page exclusively below 768px
+  // Dedicated full-bleed mobile 3D Landing Page exclusively below 768px
   if (isMobile === true) {
     return (
       <MobileLandingPage
@@ -331,200 +374,226 @@ export function LandingPage() {
         : 'grid-cols-1 md:grid-cols-3';
 
   return (
-    <div className="pb-14 sm:pb-20">
-      {/* SECTION 1 — Balanced Desktop Asymmetric 3D Hero (Strict 2-line headline) */}
-      <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8 lg:pt-12">
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-5 lg:col-span-6">
-            <h1 className="text-[2rem] font-bold leading-[1.1] tracking-tight text-civic-ink dark:text-slate-100 xl:text-[2.5rem]">
-              <span className="block lg:whitespace-nowrap">
-                Making Communities Visible.
-              </span>
-              <span className="block text-teal-700 dark:text-teal-400 lg:whitespace-nowrap">
+    <div className="w-full">
+      {/* SECTION 1 — True Full-Bleed, Full-Viewport Three.js 3D Hero */}
+      <section className="w-full bg-[#132238] text-white dark:bg-[#0d1422]">
+        <div className="mx-auto grid min-h-[calc(100svh-72px)] max-w-[1440px] items-center gap-8 px-6 lg:grid-cols-12 lg:gap-6 lg:px-12">
+          {/* Left Hero Copy */}
+          <div className="relative z-10 space-y-6 py-10 lg:col-span-5">
+            <h1 className="text-4xl font-bold leading-[1.06] tracking-tight text-white xl:text-[3.1rem]">
+              <span className="block">Making Communities Visible.</span>
+              <span className="block text-teal-400">
                 Making Civic Problems Matter.
               </span>
             </h1>
 
-            <p className="max-w-lg text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
+            <p className="max-w-md text-base leading-relaxed text-slate-300">
               Report local infrastructure problems anonymously with EXIF-stripped
               evidence, generalized ~200m privacy zones, and mandatory human
               verification.
             </p>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <CivicButton
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
                 href="/explore"
-                variant="emerald"
-                size="lg"
-                icon={Compass}
-                filled
-                className="w-full sm:w-auto"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-emerald-500 px-6 text-sm font-bold text-slate-950 transition-colors hover:bg-emerald-400"
               >
-                Explore Live Map
-              </CivicButton>
-              <CivicButton
+                <span>Explore Live Map</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
                 href="/report"
-                variant="navy"
-                size="lg"
-                icon={Plus}
-                className="w-full sm:w-auto"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/15"
               >
-                Report a Problem
-              </CivicButton>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Report a Problem</span>
+              </Link>
             </div>
 
-            <p className="pt-1 text-xs font-medium text-slate-600 dark:text-slate-400">
-              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+            <p className="text-xs text-slate-400">
+              <span className="font-mono font-semibold tabular-nums text-white">
                 {loading ? '—' : reports.length}
               </span>{' '}
               Verified {reports.length === 1 ? 'Issue' : 'Issues'} ·{' '}
-              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+              <span className="font-mono font-semibold tabular-nums text-white">
                 {loading ? '—' : citiesCount}
               </span>{' '}
-              {citiesCount === 1 ? 'Locality' : 'Localities'} ·{' '}
-              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                0
-              </span>{' '}
-              Accounts Required
+              {citiesCount === 1 ? 'Locality' : 'Localities'} · 0 Accounts Required
             </p>
           </div>
 
-          <div className="lg:col-span-6">
+          {/* Right Borderless Transparent Three.js 3D Neighborhood Canvas */}
+          <div className="relative h-[480px] w-full sm:h-[520px] xl:h-[600px] lg:col-span-7">
             {isMobile === false ? (
-              <HeroMapStage3D reports={reports} variant="desktop" />
+              <CivicDioramaThree
+                mode="hero-desktop"
+                activeLayer={heroLayer}
+                simulating={heroSimulating}
+              />
             ) : (
-              <div className="civic-neu-card civic-3d-plinth p-2.5 sm:p-3">
-                <div className="civic-map-grid flex h-[410px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[450px] lg:h-[480px]">
-                  Loading interactive 3D preview map…
-                </div>
+              <div className="flex h-full w-full items-center justify-center text-xs font-medium text-slate-300">
+                Loading interactive 3D neighborhood diorama…
               </div>
             )}
+
+            {/* Minimal floating controls docked cleanly at bottom of open 3D space */}
+            <div className="absolute bottom-5 left-1/2 z-10 flex w-max max-w-full -translate-x-1/2 flex-wrap items-center justify-center gap-2">
+              <div
+                role="tablist"
+                aria-label="Inspect 3D privacy layer"
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-slate-950/65 p-1 backdrop-blur-sm"
+              >
+                {PRIVACY_LAYERS.map((layer) => {
+                  const active = heroLayer === layer.id;
+                  return (
+                    <button
+                      key={layer.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setHeroLayer(layer.id)}
+                      className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                        active
+                          ? `${layer.accentBg} text-white`
+                          : 'text-slate-200 hover:bg-white/10'
+                      }`}
+                    >
+                      {layer.dockLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSimulateHero}
+                disabled={heroSimulating}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-teal-600 px-3.5 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-teal-500 disabled:opacity-70"
+              >
+                <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                <span>{heroSimulating ? 'Simulating…' : 'Simulate Upload'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 2 — True 3D Isometric Hardware Cutaway Privacy Stack */}
-      <PrivacyStack3D />
+      {/* BELOW THE FULL-SCREEN HERO */}
+      <div className="mx-auto max-w-7xl space-y-20 px-6 py-16 lg:px-8">
+        {/* SECTION 2 — Live Interactive 3D MapLibre Stage + Privacy Proof Readout */}
+        <section className="space-y-6">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
+                Live Vector Map &amp; Privacy Proof
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm text-slate-700 dark:text-slate-300">
+                Orbit real 3D vector buildings, switch Street / Satellite / Dark layers, and inspect generalized ~200m public zones.
+              </p>
+            </div>
 
-      {/* SECTION 3 — Interactive 3D "EXIF X-Ray" Evidence Card */}
-      <ExifXray3D sampleReport={previewReports[0] ?? null} />
-
-      {/* SECTION 4 — Live Verified Reports Preview (Dynamic 1 / 2 / 3 Grid Balance) */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
-              Live From the Community
-            </h2>
-            <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-              Real human-verified issues published with generalized neighborhood coordinates.
-            </p>
+            <Link
+              href="/explore"
+              className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-full bg-[#1E3A5F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-900 dark:bg-teal-600 dark:hover:bg-teal-700"
+            >
+              <span>Open Full Map</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
-          <Link
-            href="/explore"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#1E3A5F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-900 dark:bg-teal-600 dark:hover:bg-teal-700"
-          >
-            <span>Explore All ({loading ? '—' : reports.length})</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              {isMobile === false ? (
+                <HeroMapStage3D reports={reports} variant="desktop" />
+              ) : (
+                <div className="civic-neu-card civic-3d-plinth p-2.5 sm:p-3">
+                  <div className="civic-map-grid flex h-[440px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle lg:h-[480px]">
+                    Loading interactive 3D preview map…
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-4 lg:col-span-5">
+              <div className="civic-neu-card p-6 sm:p-7">
+                <p className={`font-mono text-xs font-bold uppercase tracking-wide ${activePrivacyLayer.accentText}`}>
+                  Active Hero Layer · {activePrivacyLayer.numLabel}
+                </p>
+                <h3 className="mt-1 text-xl font-bold text-civic-ink dark:text-slate-100">
+                  {activePrivacyLayer.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                  {activePrivacyLayer.mechanism}
+                </p>
+
+                <PrivacyProofStrip layer={activePrivacyLayer} />
+
+                <div className="mt-4 space-y-2.5">
+                  <div className="civic-neu-inset p-3.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                      Stays Private
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-civic-ink dark:text-slate-200">
+                      {activePrivacyLayer.staysPrivate}
+                    </p>
+                  </div>
+                  <div className="civic-neu-inset p-3.5 ring-1 ring-emerald-500/25 dark:ring-emerald-400/25">
+                    <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Goes Public</span>
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-civic-ink dark:text-slate-200">
+                      {activePrivacyLayer.goesPublic}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3 — Interactive 3D EXIF X-Ray Evidence Card */}
+        <div className="-mx-6 lg:-mx-8">
+          <ExifXray3D sampleReport={previewReports[0] ?? null} />
         </div>
 
-        <div className={`mt-7 grid gap-6 ${loading ? 'grid-cols-1 md:grid-cols-3' : gridColsClass}`}>
-          {loading
-            ? [1, 2, 3].map((n) => (
-                <div key={n} className="civic-neu-card h-80 animate-pulse" />
-              ))
-            : previewReports.length === 1
-              ? (() => {
-                  const report = previewReports[0]!;
-                  const accent = getCategoryAccent(report.category);
-                  const href = `/issue/${encodeURIComponent(report.tracking_id)}`;
-                  return (
-                    <Link
-                      key={report.id}
-                      href={href}
-                      className="civic-neu-card group grid gap-6 p-5 transition-transform duration-200 hover:-translate-y-1 sm:p-6 md:grid-cols-2 md:items-center"
-                    >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-slate-200 dark:bg-slate-800">
-                        {report.image_data ? (
-                          <img
-                            src={report.image_data}
-                            alt={report.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-xs text-slate-600 dark:text-slate-400">
-                            No public photo attached
-                          </div>
-                        )}
-                        <span
-                          className={`absolute right-3 top-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${getSeverityBadgeClasses(report.severity)}`}
-                        >
-                          {report.severity}
-                        </span>
-                      </div>
+        {/* SECTION 4 — Live From the Community */}
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
+                Live From the Community
+              </h2>
+              <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                Real human-verified issues published with generalized neighborhood coordinates.
+              </p>
+            </div>
 
-                      <div className="flex flex-col justify-between space-y-3">
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${accent.badgeClasses}`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dotClass}`}
-                              aria-hidden="true"
-                            />
-                            <span>{report.category}</span>
-                          </span>
-                          <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">
-                            {report.tracking_id}
-                          </span>
-                        </div>
+            <Link
+              href="/explore"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#1E3A5F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-900 dark:bg-teal-600 dark:hover:bg-teal-700"
+            >
+              <span>Explore All ({loading ? '—' : reports.length})</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
 
-                        <h3 className="text-xl font-bold leading-snug text-civic-ink transition-colors group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
-                          {report.title}
-                        </h3>
-
-                        <p className="line-clamp-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                          {report.description}
-                        </p>
-
-                        <p className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-                          <MapPin
-                            className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {formatLocationLabel(
-                              report.locality,
-                              report.city,
-                              report.state
-                            )}
-                          </span>
-                        </p>
-
-                        <div className="flex items-center justify-between border-t border-slate-400/30 pt-3 text-xs font-semibold text-teal-700 dark:border-slate-600/40 dark:text-teal-300">
-                          <span>Inspect Verified Report</span>
-                          <ArrowRight
-                            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
-                            aria-hidden="true"
-                          />
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })()
-              : previewReports.map((report) => {
-                  const accent = getCategoryAccent(report.category);
-                  const href = `/issue/${encodeURIComponent(report.tracking_id)}`;
-                  return (
-                    <Link
-                      key={report.id}
-                      href={href}
-                      className="civic-neu-card group flex flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-1 sm:p-5"
-                    >
-                      <div>
+          <div className={`grid gap-6 ${loading ? 'grid-cols-1 md:grid-cols-3' : gridColsClass}`}>
+            {loading
+              ? [1, 2, 3].map((n) => (
+                  <div key={n} className="civic-neu-card h-80 animate-pulse" />
+                ))
+              : previewReports.length === 1
+                ? (() => {
+                    const report = previewReports[0]!;
+                    const accent = getCategoryAccent(report.category);
+                    const href = `/issue/${encodeURIComponent(report.tracking_id)}`;
+                    return (
+                      <Link
+                        key={report.id}
+                        href={href}
+                        className="civic-neu-card group grid gap-6 p-5 transition-transform duration-200 hover:-translate-y-1 sm:p-6 md:grid-cols-2 md:items-center"
+                      >
                         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-slate-200 dark:bg-slate-800">
                           {report.image_data ? (
                             <img
@@ -539,62 +608,140 @@ export function LandingPage() {
                             </div>
                           )}
                           <span
-                            className={`absolute right-2.5 top-2.5 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${getSeverityBadgeClasses(report.severity)}`}
+                            className={`absolute right-3 top-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${getSeverityBadgeClasses(report.severity)}`}
                           >
                             {report.severity}
                           </span>
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${accent.badgeClasses}`}
-                          >
+                        <div className="flex flex-col justify-between space-y-3">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
                             <span
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dotClass}`}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${accent.badgeClasses}`}
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dotClass}`}
+                                aria-hidden="true"
+                              />
+                              <span>{report.category}</span>
+                            </span>
+                            <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">
+                              {report.tracking_id}
+                            </span>
+                          </div>
+
+                          <h3 className="text-xl font-bold leading-snug text-civic-ink transition-colors group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                            {report.title}
+                          </h3>
+
+                          <p className="line-clamp-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                            {report.description}
+                          </p>
+
+                          <p className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
+                            <MapPin
+                              className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
                               aria-hidden="true"
                             />
-                            <span>{report.category}</span>
-                          </span>
-                          <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">
-                            {report.tracking_id}
-                          </span>
+                            <span>
+                              {formatLocationLabel(
+                                report.locality,
+                                report.city,
+                                report.state
+                              )}
+                            </span>
+                          </p>
+
+                          <div className="flex items-center justify-between border-t border-slate-400/30 pt-3 text-xs font-semibold text-teal-700 dark:border-slate-600/40 dark:text-teal-300">
+                            <span>Inspect Verified Report</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
+                              aria-hidden="true"
+                            />
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })()
+                : previewReports.map((report) => {
+                    const accent = getCategoryAccent(report.category);
+                    const href = `/issue/${encodeURIComponent(report.tracking_id)}`;
+                    return (
+                      <Link
+                        key={report.id}
+                        href={href}
+                        className="civic-neu-card group flex flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-1 sm:p-5"
+                      >
+                        <div>
+                          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-slate-200 dark:bg-slate-800">
+                            {report.image_data ? (
+                              <img
+                                src={report.image_data}
+                                alt={report.title}
+                                loading="lazy"
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                              />
+                            ) : (
+                              <div className="flex h-full items-center justify-center text-xs text-slate-600 dark:text-slate-400">
+                                No public photo attached
+                              </div>
+                            )}
+                            <span
+                              className={`absolute right-2.5 top-2.5 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${getSeverityBadgeClasses(report.severity)}`}
+                            >
+                              {report.severity}
+                            </span>
+                          </div>
+
+                          <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${accent.badgeClasses}`}
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dotClass}`}
+                                aria-hidden="true"
+                              />
+                              <span>{report.category}</span>
+                            </span>
+                            <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">
+                              {report.tracking_id}
+                            </span>
+                          </div>
+
+                          <h3 className="mt-2.5 line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                            {report.title}
+                          </h3>
+
+                          <p className="mt-1.5 flex items-center gap-1.5 truncate text-xs text-slate-700 dark:text-slate-300">
+                            <MapPin
+                              className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">
+                              {formatLocationLabel(
+                                report.locality,
+                                report.city,
+                                report.state
+                              )}
+                            </span>
+                          </p>
                         </div>
 
-                        <h3 className="mt-2.5 line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
-                          {report.title}
-                        </h3>
-
-                        <p className="mt-1.5 flex items-center gap-1.5 truncate text-xs text-slate-700 dark:text-slate-300">
-                          <MapPin
-                            className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
+                        <div className="mt-4 flex items-center justify-between border-t border-slate-400/30 pt-3 text-xs font-semibold text-teal-700 dark:border-slate-600/40 dark:text-teal-300">
+                          <span>Inspect Verified Report</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
                             aria-hidden="true"
                           />
-                          <span className="truncate">
-                            {formatLocationLabel(
-                              report.locality,
-                              report.city,
-                              report.state
-                            )}
-                          </span>
-                        </p>
-                      </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+          </div>
+        </section>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-slate-400/30 pt-3 text-xs font-semibold text-teal-700 dark:border-slate-600/40 dark:text-teal-300">
-                        <span>Inspect Verified Report</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </Link>
-                  );
-                })}
-        </div>
-      </section>
-
-      {/* SECTION 5 — How It Works + 3D Tilting & Click-to-Flip Anonymous Tracking Pass */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+        {/* How It Works + 3D Flipping Anonymous Tracking Pass */}
+        <section className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h2 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
               From Street Photo to Verified Civic Action
@@ -631,42 +778,40 @@ export function LandingPage() {
           <div className="lg:col-span-5">
             <TrackingPass3D sampleId={sampleTrackingId} />
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      {/* SECTION 6 — Solid Civic Navy Launchpad Banner */}
-      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="civic-3d-plinth rounded-[30px] bg-[#1E3A5F] p-8 text-white dark:bg-[#1d2536] dark:ring-1 dark:ring-slate-700/80 sm:p-10">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Explore Verified Civic Issues Near You.
-              </h2>
-              <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
-                Inspect live neighborhood maps, confirm issues affecting your area,
-                or submit an anonymous report in under a minute.
-              </p>
-            </div>
+      {/* SECTION 5 — Full-Bleed Solid Civic Navy Closing Band */}
+      <section className="w-full bg-[#1E3A5F] text-white dark:bg-[#161e2e]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-12 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Explore Verified Civic Issues Near You.
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
+              Inspect live neighborhood maps, confirm issues affecting your area,
+              or submit an anonymous report in under a minute.
+            </p>
+          </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:shrink-0">
-              <CivicButton
-                href="/explore"
-                variant="emerald"
-                size="lg"
-                icon={Compass}
-                filled
-                className="w-full sm:w-auto"
-              >
-                Launch Explore Map
-              </CivicButton>
-              <Link
-                href="/report"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-2 border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 sm:w-auto"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Submit a Report</span>
-              </Link>
-            </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:shrink-0">
+            <CivicButton
+              href="/explore"
+              variant="emerald"
+              size="lg"
+              icon={Compass}
+              filled
+              className="w-full sm:w-auto"
+            >
+              Launch Explore Map
+            </CivicButton>
+            <Link
+              href="/report"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-2 border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 sm:w-auto"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Submit a Report</span>
+            </Link>
           </div>
         </div>
       </section>
