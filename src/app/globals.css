@@ -672,26 +672,6 @@ html.dark .civic-iso-cutaway-slab {
   animation: civic-data-pulse-up 2.7s cubic-bezier(0.35, 0, 0.25, 1) forwards;
 }
 
-.civic-dome-shell {
-  background-color: rgba(13, 148, 136, 0.2);
-  border: 2px dashed #0d9488;
-  border-radius: 9999px;
-  box-shadow:
-    inset 0 -8px 0 rgba(13, 148, 136, 0.14),
-    0 12px 24px -10px rgba(13, 148, 136, 0.45);
-  transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 320ms ease;
-}
-
-html.dark .civic-dome-shell {
-  background-color: rgba(20, 184, 166, 0.2);
-  border-color: #2dd4bf;
-  box-shadow:
-    inset 0 -8px 0 rgba(45, 212, 191, 0.16),
-    0 14px 28px -10px rgba(20, 184, 166, 0.5);
-}
-
 /* Mobile & Desktop 3D Flip Pass */
 .civic-flip-scene {
   perspective: 1100px;
@@ -724,8 +704,7 @@ html.dark .civic-dome-shell {
   .civic-iso-stack,
   .civic-iso-layer,
   .civic-iso-cutaway-slab,
-  .civic-flip-card,
-  .civic-dome-shell {
+  .civic-flip-card {
     transition: none !important;
     will-change: auto !important;
   }

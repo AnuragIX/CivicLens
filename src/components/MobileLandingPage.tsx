@@ -6,16 +6,14 @@ import { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   Compass,
+  EyeOff,
   MapPin,
   Plus,
   RotateCw,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { CivicButton } from '@/components/CivicButton';
-import { PRIVACY_LAYERS } from '@/components/PrivacyStack3D';
 import {
   formatLocationLabel,
   getSeverityBadgeClasses,
@@ -28,8 +26,8 @@ const HeroMapStage3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="civic-neu-card civic-3d-plinth p-2">
-        <div className="civic-map-grid flex h-[270px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle">
+      <div className="overflow-hidden rounded-[24px] border border-slate-200/90 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-slate-800 dark:bg-[#1b2232]">
+        <div className="civic-map-grid flex h-[255px] items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
           Loading portrait 3D map…
         </div>
       </div>
@@ -37,11 +35,32 @@ const HeroMapStage3D = dynamic(
   }
 );
 
+const PRIVACY_ROWS = [
+  {
+    title: 'On-Device EXIF Stripper',
+    summary: 'Canvas re-encoding removes GPS & camera metadata locally.',
+    icon: EyeOff,
+    iconBg: 'bg-teal-600',
+  },
+  {
+    title: '90–160m Coordinate Offset',
+    summary: 'Exact location stays private; public map shows ~200m zone.',
+    icon: MapPin,
+    iconBg: 'bg-[#1E3A5F] dark:bg-blue-600',
+  },
+  {
+    title: 'AI Flag + Human Gate',
+    summary: 'Nothing publishes without human review; rejected files purge.',
+    icon: ShieldCheck,
+    iconBg: 'bg-emerald-600',
+  },
+] as const;
+
 const MOBILE_LOOP_STEPS = [
-  '1. Capture Photo',
+  '1. Capture',
   '2. Strip EXIF',
-  '3. Human Gate',
-  '4. Live Map',
+  '3. Human Review',
+  '4. Live QR',
 ] as const;
 
 function MobileQrMotif() {
@@ -62,11 +81,11 @@ function MobileQrMotif() {
   ];
   return (
     <svg
-      width="70"
-      height="70"
+      width="68"
+      height="68"
       viewBox="0 0 13 13"
       aria-hidden="true"
-      className="shrink-0 rounded-xl bg-white p-1.5 shadow-sm"
+      className="shrink-0 rounded-xl border border-slate-200 bg-white p-1"
     >
       {cells.map((filled, idx) => {
         if (!filled) return null;
@@ -99,54 +118,53 @@ export function MobileLandingPage({
   citiesCount,
   sampleTrackingId,
 }: MobileLandingPageProps) {
-  const [privacyView, setPrivacyView] = useState<'exact' | 'public'>('public');
-  const [openLayerId, setOpenLayerId] = useState<1 | 2 | 3 | null>(1);
+  const [stripped, setStripped] = useState(false);
   const [passFlipped, setPassFlipped] = useState(false);
 
-  const isPublicMode = privacyView === 'public';
+  const samplePhotoReport = reports.find((r) => Boolean(r.image_data)) ?? null;
 
   return (
-    <div className="space-y-9 px-4 pb-12 pt-1">
-      {/* SECTION 1 — Visual-First Mobile Hero (Map Immediately Above the Fold) */}
-      <section className="space-y-3.5">
-        <div className="space-y-1.5">
-          <h1 className="text-[1.5rem] font-bold leading-[1.12] tracking-tight text-civic-ink dark:text-slate-100 sm:text-[1.65rem]">
+    <div className="min-h-screen space-y-8 bg-[#eef1f5] px-4 pb-10 pt-2 dark:bg-[#111620]">
+      {/* SECTION 1 — Clean Hero + Seamless Single-Frame 3D Map Card */}
+      <section className="space-y-4">
+        <div className="space-y-2.5 pt-1">
+          <h1 className="text-[1.6rem] font-bold leading-[1.12] tracking-tight text-slate-900 dark:text-white">
             <span className="block">Making Communities Visible.</span>
             <span className="block text-teal-700 dark:text-teal-400">
               Making Civic Issues Matter.
             </span>
           </h1>
-          <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Anonymous civic reporting with ~200m privacy zones.
           </p>
+
+          <div className="grid grid-cols-12 gap-2.5 pt-1">
+            <Link
+              href="/explore"
+              className="col-span-7 flex h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 text-sm font-semibold text-white shadow-sm transition-transform active:scale-[0.98]"
+            >
+              <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Explore Map</span>
+            </Link>
+            <Link
+              href="/report"
+              className="col-span-5 flex h-11 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-900 shadow-sm transition-transform active:scale-[0.98] dark:border-slate-700 dark:bg-[#1b2232] dark:text-white"
+            >
+              <Plus className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+              <span>Report</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Sleek side-by-side compact action row */}
-        <div className="grid grid-cols-12 gap-2.5">
-          <Link
-            href="/explore"
-            className="col-span-7 inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 active:scale-[0.99]"
-          >
-            <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Explore Map</span>
-          </Link>
-          <Link
-            href="/report"
-            className="civic-neu-card-sm col-span-5 inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-semibold text-civic-ink transition-transform active:scale-[0.99] dark:text-slate-100"
-          >
-            <Plus className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-            <span>Report</span>
-          </Link>
-        </div>
-
-        <div className="space-y-2.5">
+        <div>
           <HeroMapStage3D reports={reports} variant="mobile" />
-          <p className="text-center text-[11px] font-medium text-slate-600 dark:text-slate-400">
-            <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="pt-2 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-200">
               {loading ? '—' : reports.length}
             </span>{' '}
-            verified ·{' '}
-            <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+            verified {reports.length === 1 ? 'issue' : 'issues'} ·{' '}
+            <span className="font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-200">
               {loading ? '—' : citiesCount}
             </span>{' '}
             {citiesCount === 1 ? 'locality' : 'localities'} · 0 accounts
@@ -154,222 +172,161 @@ export function MobileLandingPage({
         </div>
       </section>
 
-      {/* SECTION 2 — Interactive 3D "Privacy Dome" Touch Simulator + Full-Width Accordion */}
-      <section className="space-y-3.5">
-        <h2 className="text-xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
-          How Your Privacy Works
+      {/* SECTION 2 — Real-Photo Interactive EXIF X-Ray Privacy Card */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+          Built-In Citizen Privacy
         </h2>
 
-        {/* Sculpted 3D Clay Diorama Viewport */}
-        <div className="civic-neu-card space-y-3 rounded-[24px] p-4">
-          {/* Segmented thumb switch */}
-          <div
-            className="civic-neu-inset grid grid-cols-2 p-1"
-            role="tablist"
-            aria-label="Compare exact private pin vs generalized public dome"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isPublicMode}
-              onClick={() => setPrivacyView('exact')}
-              className={`min-h-[38px] rounded-xl text-xs font-semibold transition-colors ${
-                !isPublicMode
-                  ? 'bg-red-600 text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300'
-              }`}
+        <div className="overflow-hidden rounded-[24px] border border-slate-200/90 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-slate-800 dark:bg-[#1b2232] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+          {/* Top segmented switch bar */}
+          <div className="border-b border-slate-200/80 bg-slate-100/90 p-2.5 dark:border-slate-800 dark:bg-[#141a26]">
+            <div
+              className="grid grid-cols-2 gap-1 rounded-full bg-slate-200/80 p-1 dark:bg-slate-900"
+              role="tablist"
+              aria-label="Toggle EXIF metadata preview"
             >
-              Exact (Private)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isPublicMode}
-              onClick={() => setPrivacyView('public')}
-              className={`min-h-[38px] rounded-xl text-xs font-semibold transition-colors ${
-                isPublicMode
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300'
-              }`}
-            >
-              Public (~200m)
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!stripped}
+                onClick={() => setStripped(false)}
+                className={`min-h-[36px] rounded-full text-xs font-semibold transition-colors ${
+                  !stripped
+                    ? 'bg-red-600 text-white shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                Original Photo
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={stripped}
+                onClick={() => setStripped(true)}
+                className={`min-h-[36px] rounded-full text-xs font-semibold transition-colors ${
+                  stripped
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                After CivicLens
+              </button>
+            </div>
           </div>
 
-          {/* Centered isometric 3D CSS mini-neighborhood clay diorama */}
-          <div className="civic-iso-cutaway-scene relative flex h-[175px] items-center justify-center overflow-hidden rounded-[18px] bg-[#dfe4ec] dark:bg-[#141925]">
-            {/* Tilted solid clay block base */}
-            <div
-              style={{ transform: 'rotateX(56deg) rotateZ(-32deg)' }}
-              className="civic-iso-cutaway-slab relative h-[132px] w-[178px] rounded-2xl border-2 border-slate-300/90 bg-[#e8ecf2] dark:border-slate-700 dark:bg-[#1f2737]"
-            >
-              {/* Solid intersecting streets */}
-              <div className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 bg-slate-400/55 dark:bg-slate-600/60" />
-              <div className="absolute inset-y-0 left-1/2 w-4 -translate-x-1/2 bg-slate-400/55 dark:bg-slate-600/60" />
-
-              {/* Mini clay blocks / neighborhood roofs */}
-              <div className="absolute left-3 top-3 h-7 w-10 rounded-md bg-slate-300 shadow-[0_3px_0_#b6becb] dark:bg-slate-700 dark:shadow-[0_3px_0_#0d111a]" />
-              <div className="absolute right-3 top-3 h-7 w-9 rounded-md bg-slate-300 shadow-[0_3px_0_#b6becb] dark:bg-slate-700 dark:shadow-[0_3px_0_#0d111a]" />
-              <div className="absolute bottom-3 left-3 h-6 w-9 rounded-md bg-slate-300 shadow-[0_3px_0_#b6becb] dark:bg-slate-700 dark:shadow-[0_3px_0_#0d111a]" />
-              <div className="absolute bottom-3 right-3 h-7 w-11 rounded-md bg-slate-300 shadow-[0_3px_0_#b6becb] dark:bg-slate-700 dark:shadow-[0_3px_0_#0d111a]" />
-
-              {/* Shifted Public Zone marker */}
-              <div
-                className={`absolute left-[56%] top-[44%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-teal-600 bg-teal-500/25 transition-all duration-300 dark:border-teal-400 ${
-                  isPublicMode ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
-                }`}
+          {/* Real photo viewport */}
+          <div className="relative h-[195px] w-full overflow-hidden bg-slate-900">
+            {samplePhotoReport?.image_data ? (
+              <img
+                src={samplePhotoReport.image_data}
+                alt={samplePhotoReport.title}
+                className="h-full w-full object-cover"
               />
-            </div>
+            ) : (
+              <div className="civic-map-grid flex h-full w-full items-center justify-center text-xs font-medium text-slate-300">
+                Verified photo preview
+              </div>
+            )}
 
-            {/* Translucent solid-teal 3D Privacy Dome shell */}
+            {/* Scrim for legibility in Original mode */}
             <div
-              className={`civic-dome-shell pointer-events-none absolute left-[52%] top-[42%] h-[92px] w-[124px] -translate-x-1/2 -translate-y-1/2 ${
-                isPublicMode
-                  ? 'translate-y-[-52%] scale-100 opacity-100'
-                  : 'translate-y-[-25%] scale-50 opacity-0'
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+                stripped ? 'bg-slate-950/15' : 'bg-slate-950/35'
               }`}
               aria-hidden="true"
             />
 
-            {/* Crimson Exact Doorstep Pin (retracts cleanly in Public mode) */}
+            {/* 3 floating crimson danger pills (Original mode) */}
             <div
-              className={`pointer-events-none absolute left-[45%] top-[46%] flex -translate-x-1/2 flex-col items-center transition-all duration-300 ${
-                isPublicMode
-                  ? 'translate-y-1 scale-50 opacity-0'
-                  : '-translate-y-7 scale-100 opacity-100'
+              aria-hidden={stripped}
+              className={`pointer-events-none absolute inset-0 flex flex-col items-start justify-between p-3.5 transition-all duration-300 ${
+                stripped ? '-translate-y-3 scale-95 opacity-0' : 'translate-y-0 scale-100 opacity-100'
               }`}
-              aria-hidden={isPublicMode}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-red-600 text-white shadow-md">
-                <MapPin className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[11px] font-semibold text-white shadow-md">
+                <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>EXIF GPS · Exposed</span>
               </span>
-              <span className="h-3 w-0.5 bg-red-600" />
+              <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[11px] font-semibold text-white shadow-md">
+                <span>Device Model · Exposed</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[11px] font-semibold text-white shadow-md">
+                <span>Timestamp · Exposed</span>
+              </span>
             </div>
 
-            {/* Status floating tags */}
-            {isPublicMode ? (
-              <div className="pointer-events-none absolute bottom-2.5 inset-x-2.5 flex flex-wrap items-center justify-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
-                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                  <span>EXIF Stripped</span>
-                </span>
-                <span className="rounded-full bg-teal-600 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
-                  ~200m Zone
-                </span>
-                <span className="rounded-full bg-[#1E3A5F] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm dark:bg-blue-600">
-                  Human Verified
-                </span>
-              </div>
-            ) : (
-              <div className="pointer-events-none absolute bottom-2.5 inset-x-2.5 flex flex-wrap items-center justify-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
-                  <MapPin className="h-3 w-3" aria-hidden="true" />
-                  <span>Exact Pin · Moderator Only</span>
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-semibold text-slate-950 shadow-sm">
-                  <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-                  <span>EXIF Exposed</span>
-                </span>
-              </div>
-            )}
+            {/* Clean emerald + teal pills (After CivicLens mode) */}
+            <div
+              aria-hidden={!stripped}
+              className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 transition-all duration-300 ${
+                stripped ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg">
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>EXIF Stripped · Clean JPEG Pixels</span>
+              </span>
+              <span className="rounded-full bg-teal-600 px-3 py-1 text-[11px] font-semibold text-white shadow-md">
+                ~200m Public Zone
+              </span>
+            </div>
           </div>
-        </div>
 
-        {/* Clean Single-Column 3-Step Accordion (ZERO truncated text) */}
-        <div className="space-y-2.5">
-          {PRIVACY_LAYERS.map((layer) => {
-            const Icon = layer.icon;
-            const isOpen = openLayerId === layer.id;
-            return (
-              <div
-                key={layer.id}
-                className={`civic-neu-card-sm overflow-hidden transition-colors ${
-                  isOpen ? `ring-2 ${layer.accentRing}` : ''
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenLayerId(isOpen ? null : layer.id)}
-                  aria-expanded={isOpen}
-                  className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white ${layer.accentBg}`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="text-sm font-bold text-civic-ink dark:text-slate-100">
-                      {layer.id}. {layer.title}
-                    </span>
+          {/* Clean 3-row privacy breakdown (no accordions, no nested boxes, zero truncation) */}
+          <ul className="divide-y divide-slate-200/80 px-4 dark:divide-slate-800">
+            {PRIVACY_ROWS.map((row) => {
+              const Icon = row.icon;
+              return (
+                <li key={row.title} className="flex items-start gap-3 py-3.5">
+                  <span
+                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white ${row.iconBg}`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-slate-600 transition-transform dark:text-slate-400 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                {isOpen && (
-                  <div className="space-y-2.5 border-t border-slate-400/25 px-4 pb-4 pt-3 dark:border-slate-600/35">
-                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                      {layer.mechanism}
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">
+                      {row.title}
                     </p>
-                    <div className="space-y-2">
-                      <div className="civic-neu-inset px-3 py-2.5 text-xs">
-                        <p className="text-[10px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">
-                          Stays Private
-                        </p>
-                        <p className="mt-0.5 leading-relaxed text-civic-ink dark:text-slate-200">
-                          {layer.staysPrivate}
-                        </p>
-                      </div>
-                      <div className="civic-neu-inset px-3 py-2.5 text-xs ring-1 ring-emerald-500/25">
-                        <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-                          Goes Public
-                        </p>
-                        <p className="mt-0.5 leading-relaxed text-civic-ink dark:text-slate-200">
-                          {layer.goesPublic}
-                        </p>
-                      </div>
-                    </div>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                      {row.summary}
+                    </p>
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* SECTION 3 — Photo-First Snap-Scroll Feed */}
+      {/* SECTION 3 — Crisp Photo-First Carousel ("Live Near You") */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             Live Near You
           </h2>
           <Link
             href="/explore"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-300"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-400"
           >
             <span>View all ({loading ? '—' : reports.length})</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-3 pt-1">
+        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2">
           {loading
             ? [1, 2].map((n) => (
                 <div
                   key={n}
-                  className="civic-neu-card-sm h-64 w-[82vw] max-w-[310px] shrink-0 animate-pulse snap-center"
+                  className="h-64 w-[80vw] max-w-[300px] shrink-0 animate-pulse snap-center rounded-[22px] border border-slate-200/90 bg-white dark:border-slate-800 dark:bg-[#1b2232]"
                 />
               ))
             : reports.slice(0, 6).map((report) => (
                 <Link
                   key={report.id}
                   href={`/issue/${encodeURIComponent(report.tracking_id)}`}
-                  className="civic-neu-card-sm flex w-[82vw] max-w-[310px] shrink-0 snap-center flex-col overflow-hidden"
+                  className="flex w-[80vw] max-w-[300px] shrink-0 snap-center flex-col overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-[#1b2232]"
                 >
                   <div className="relative h-40 w-full bg-slate-200 dark:bg-slate-800">
                     {report.image_data ? (
@@ -380,7 +337,7 @@ export function MobileLandingPage({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-slate-600 dark:text-slate-400">
+                      <div className="flex h-full items-center justify-center text-xs text-slate-500">
                         No public photo
                       </div>
                     )}
@@ -391,27 +348,27 @@ export function MobileLandingPage({
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col justify-between p-3.5">
-                    <div>
-                      <h3 className="line-clamp-2 text-sm font-bold leading-snug text-civic-ink dark:text-slate-100">
-                        {report.title}
-                      </h3>
-                      <p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-600 dark:text-slate-400">
-                        <MapPin
-                          className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">
-                          {formatLocationLabel(
-                            report.locality,
-                            report.city,
-                            report.state
-                          )}
-                        </span>
-                      </p>
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-400/25 pt-2.5 text-xs font-semibold text-teal-700 dark:border-slate-600/35 dark:text-teal-300">
+                  <div className="space-y-1.5 p-3.5">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {report.category}
+                    </p>
+                    <h3 className="line-clamp-1 text-sm font-bold text-slate-900 dark:text-white">
+                      {report.title}
+                    </h3>
+                    <p className="flex items-center gap-1 truncate text-xs text-slate-600 dark:text-slate-400">
+                      <MapPin
+                        className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">
+                        {formatLocationLabel(
+                          report.locality,
+                          report.city,
+                          report.state
+                        )}
+                      </span>
+                    </p>
+                    <div className="flex items-center justify-between pt-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400">
                       <span>Inspect Report</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </div>
@@ -421,24 +378,30 @@ export function MobileLandingPage({
         </div>
       </section>
 
-      {/* SECTION 4 — Sculpted 180° Tap-to-Flip 3D Exhibition Pass */}
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
-          Zero Login. Track Any Code.
-        </h2>
+      {/* SECTION 4 — High-Contrast Solid Civic Navy Showcase: 3D Flipping Pass + Launchpad */}
+      <section className="space-y-5 rounded-[28px] bg-[#1E3A5F] p-5 text-white shadow-md dark:bg-[#161e2e] dark:ring-1 dark:ring-slate-800">
+        <div className="space-y-1">
+          <h2 className="text-lg font-bold tracking-tight text-white">
+            Zero Login. Anonymous Tracking.
+          </h2>
+          <p className="text-xs text-slate-300">
+            Tap the 3D pass to see how verification works.
+          </p>
+        </div>
 
-        <div className="civic-flip-scene pb-2">
+        {/* Interactive 180° Tap-to-Flip 3D Pass */}
+        <div className="civic-flip-scene">
           <div
             onClick={() => setPassFlipped((prev) => !prev)}
-            className={`civic-flip-card min-h-[224px] cursor-pointer ${
+            className={`civic-flip-card min-h-[208px] cursor-pointer ${
               passFlipped ? 'is-flipped' : ''
             }`}
           >
-            {/* Front */}
-            <div className="civic-flip-face civic-flip-front civic-neu-card civic-3d-plinth absolute inset-0 flex flex-col justify-between p-5">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-400/30 pb-2.5 dark:border-slate-600/40">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  Exhibition Tracking Pass
+            {/* Front: crisp white card on dark navy */}
+            <div className="civic-flip-face civic-flip-front absolute inset-0 flex flex-col justify-between rounded-[20px] bg-white p-4 text-slate-900 shadow-lg">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Tracking Pass
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold text-white">
                   <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -448,20 +411,20 @@ export function MobileLandingPage({
 
               <div className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0 space-y-1">
-                  <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  <p className="text-[11px] font-medium text-slate-500">
                     Tracking ID
                   </p>
-                  <p className="font-mono text-lg font-bold tracking-wider tabular-nums text-[#1E3A5F] dark:text-sky-300">
+                  <p className="font-mono text-lg font-bold tracking-wider tabular-nums text-[#1E3A5F]">
                     {sampleTrackingId}
                   </p>
-                  <p className="text-[11px] text-slate-700 dark:text-slate-300">
-                    EXIF Stripped · ~200m Zone
+                  <p className="text-[11px] text-slate-600">
+                    Zero sign-in · ~200m zone
                   </p>
                 </div>
                 <MobileQrMotif />
               </div>
 
-              <div className="flex items-center justify-end border-t border-slate-400/30 pt-2.5 dark:border-slate-600/40">
+              <div className="flex justify-end border-t border-slate-200 pt-2.5">
                 <button
                   type="button"
                   aria-pressed={passFlipped}
@@ -469,19 +432,19 @@ export function MobileLandingPage({
                     event.stopPropagation();
                     setPassFlipped((prev) => !prev);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-1.5 text-[11px] font-semibold text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-1 text-[11px] font-semibold text-white"
                 >
-                  <span>Tap card to flip</span>
+                  <span>Tap to flip</span>
                   <RotateCw className="h-3 w-3" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            {/* Back */}
-            <div className="civic-flip-face civic-flip-back civic-neu-card civic-3d-plinth absolute inset-0 flex flex-col justify-between p-5">
-              <div className="flex items-center justify-between border-b border-slate-400/30 pb-2 dark:border-slate-600/40">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
-                  Anonymous Civic Loop
+            {/* Back: crisp slate-900 card with 4-step loop */}
+            <div className="civic-flip-face civic-flip-back absolute inset-0 flex flex-col justify-between rounded-[20px] border border-slate-700 bg-slate-900 p-4 text-white shadow-lg">
+              <div className="flex items-center justify-between border-b border-slate-700 pb-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-teal-400">
+                  Anonymous Loop
                 </span>
                 <button
                   type="button"
@@ -489,7 +452,7 @@ export function MobileLandingPage({
                     event.stopPropagation();
                     setPassFlipped(false);
                   }}
-                  className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-1 text-[10px] font-semibold text-slate-200"
                 >
                   <span>Flip</span>
                   <RotateCw className="h-3 w-3" aria-hidden="true" />
@@ -500,7 +463,7 @@ export function MobileLandingPage({
                 {MOBILE_LOOP_STEPS.map((label) => (
                   <li
                     key={label}
-                    className="civic-neu-inset px-2.5 py-2 text-xs font-semibold text-civic-ink dark:text-slate-100"
+                    className="rounded-xl border border-slate-700/80 bg-slate-800/80 px-2.5 py-2 text-xs font-semibold text-slate-100"
                   >
                     {label}
                   </li>
@@ -511,7 +474,7 @@ export function MobileLandingPage({
                 href="/track"
                 onClick={(event) => event.stopPropagation()}
                 tabIndex={passFlipped ? 0 : -1}
-                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#1E3A5F] px-4 text-xs font-semibold text-white dark:bg-blue-600"
+                className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-full bg-teal-600 px-4 text-xs font-semibold text-white"
               >
                 <span>Track Any ID</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -519,31 +482,21 @@ export function MobileLandingPage({
             </div>
           </div>
         </div>
-      </section>
 
-      {/* SECTION 5 — Compact Solid Civic Navy Launchpad */}
-      <section>
-        <div className="space-y-3.5 rounded-[24px] bg-[#1E3A5F] p-5 text-white shadow-xl dark:bg-[#1d2536] dark:ring-1 dark:ring-slate-700/80">
-          <h2 className="text-lg font-bold tracking-tight text-white">
-            Ready to inspect verified issues?
-          </h2>
-
-          <CivicButton
+        {/* Bottom launchpad action */}
+        <div className="space-y-2.5 pt-1">
+          <Link
             href="/explore"
-            variant="emerald"
-            size="lg"
-            icon={Compass}
-            filled
-            className="w-full"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-500 text-sm font-bold text-white shadow-sm transition-transform active:scale-[0.98]"
           >
-            Launch Explore Map
-          </CivicButton>
-
+            <span>Launch Explore Map</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
           <Link
             href="/report"
-            className="block py-1 text-center text-xs font-semibold text-slate-200 underline underline-offset-4 hover:text-white"
+            className="block text-center text-xs font-medium text-slate-200 hover:text-white"
           >
-            Submit a Report
+            Or submit a new civic report →
           </Link>
         </div>
       </section>

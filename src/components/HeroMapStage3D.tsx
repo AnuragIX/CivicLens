@@ -49,7 +49,7 @@ export function HeroMapStage3D({
   variant = 'desktop',
 }: HeroMapStage3DProps) {
   const isMobile = variant === 'mobile';
-  const defaultPitch = isMobile ? 50 : 60;
+  const defaultPitch = isMobile ? 52 : 60;
   const targetPadding = useMemo(
     () =>
       isMobile
@@ -423,75 +423,73 @@ export function HeroMapStage3D({
     });
   };
 
-  // Dedicated unobstructed portrait mobile 3D map stage
+  // Dedicated seamless single-frame mobile 3D map card (zero double boxes, unobstructed attribution)
   if (isMobile) {
     return (
-      <div className="w-full">
-        <div className="civic-neu-card civic-3d-plinth p-2">
-          <div className="relative isolate z-0 h-[270px] w-full overflow-hidden rounded-[22px]">
+      <div className="overflow-hidden rounded-[24px] border border-slate-200/90 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-slate-800 dark:bg-[#1b2232] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+        <div className="relative isolate z-0 h-[255px] w-full overflow-hidden">
+          <div
+            ref={containerRef}
+            className="civic-map-grid h-full w-full"
+            role="application"
+            aria-label="Interactive portrait 3D preview map showing generalized ~200m public zones"
+          />
+
+          {/* Single compact top-right control pill */}
+          <div className="pointer-events-none absolute right-3 top-3 z-10 flex items-center gap-1.5">
             <div
-              ref={containerRef}
-              className="civic-map-grid h-full w-full"
-              role="application"
-              aria-label="Interactive portrait 3D preview map showing generalized ~200m public zones"
-            />
-
-            {/* Single compact top-right control pill */}
-            <div className="pointer-events-none absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
-              <div
-                role="group"
-                aria-label="Hero map style"
-                className="pointer-events-auto inline-flex items-center rounded-full border border-slate-200/90 bg-white/95 p-0.5 shadow-md dark:border-slate-700/80 dark:bg-slate-900/95"
-              >
-                {MAP_STYLE_OPTIONS.map((opt) => {
-                  const active = mapStyle === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setMapStyle(opt.id)}
-                      aria-pressed={active}
-                      className={`min-h-[30px] rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
-                        active
-                          ? 'bg-[#1E3A5F] text-white dark:bg-teal-600'
-                          : 'text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleMobileRotate}
-                title="Rotate 3D view"
-                aria-label="Rotate 3D map view by 45 degrees"
-                className="pointer-events-auto inline-flex h-[34px] w-[34px] items-center justify-center rounded-full border border-slate-200/90 bg-white/95 text-slate-800 shadow-md dark:border-slate-700/80 dark:bg-slate-900/95 dark:text-slate-100"
-              >
-                <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              role="group"
+              aria-label="Hero map style"
+              className="pointer-events-auto inline-flex items-center rounded-full border border-slate-200/90 bg-white/95 p-0.5 shadow-md dark:border-slate-700/80 dark:bg-slate-900/95"
+            >
+              {MAP_STYLE_OPTIONS.map((opt) => {
+                const active = mapStyle === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setMapStyle(opt.id)}
+                    aria-pressed={active}
+                    className={`min-h-[30px] rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#1E3A5F] text-white dark:bg-teal-600'
+                        : 'text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
 
-            {tilesOffline && (
-              <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-1 text-[10px] font-semibold text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/90 dark:text-amber-300">
-                <WifiOff className="h-3 w-3" aria-hidden="true" />
-                <span>Offline</span>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={handleMobileRotate}
+              title="Rotate 3D view"
+              aria-label="Rotate 3D map view by 45 degrees"
+              className="pointer-events-auto inline-flex h-[34px] w-[34px] items-center justify-center rounded-full border border-slate-200/90 bg-white/95 text-slate-800 shadow-md dark:border-slate-700/80 dark:bg-slate-900/95 dark:text-slate-100"
+            >
+              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
+
+          {tilesOffline && (
+            <div className="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-1 text-[10px] font-semibold text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/90 dark:text-amber-300">
+              <WifiOff className="h-3 w-3" aria-hidden="true" />
+              <span>Offline</span>
+            </div>
+          )}
         </div>
 
-        {/* Bottom-sheet live featured issue card */}
+        {/* Flush docked featured report footer */}
         {featured && (
           <Link
             href={`/issue/${encodeURIComponent(featured.tracking_id)}`}
-            className="civic-neu-card-sm relative z-10 mx-2.5 -mt-4 flex items-center justify-between gap-3 border border-white/70 p-3.5 transition-transform active:scale-[0.99] dark:border-slate-700/70"
+            className="flex items-center justify-between gap-3 border-t border-slate-200/80 px-4 py-3.5 transition-colors active:bg-slate-50 dark:border-slate-800 dark:active:bg-slate-800/60"
           >
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
-                <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                   <span
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: getSeverityColorHex(featured.severity) }}
@@ -500,21 +498,21 @@ export function HeroMapStage3D({
                   <span>{featured.severity}</span>
                 </span>
                 <span className="text-slate-400" aria-hidden="true">·</span>
-                <span className="text-teal-700 dark:text-teal-300">
-                  ~200m Zone
+                <span className="text-teal-700 dark:text-teal-400">
+                  ~200m Public Zone
                 </span>
               </div>
-              <p className="line-clamp-1 text-xs font-bold text-slate-900 dark:text-slate-100">
+              <p className="line-clamp-1 text-sm font-bold text-slate-900 dark:text-white">
                 {featured.title}
               </p>
-              <p className="flex items-center gap-1 truncate text-[11px] text-slate-600 dark:text-slate-400">
-                <MapPin className="h-3 w-3 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <p className="flex items-center gap-1 truncate text-xs text-slate-600 dark:text-slate-400">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                 <span className="truncate">
                   {formatLocationLabel(featured.locality, featured.city, featured.state)}
                 </span>
               </p>
             </div>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-600 text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-600 text-white shadow-sm">
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </Link>
