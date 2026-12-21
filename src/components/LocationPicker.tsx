@@ -7,6 +7,7 @@ import { CivicButton } from '@/components/CivicButton';
 import { MapStyleSwitcher, MapZoomHud } from '@/components/MapHud';
 import { useTheme } from '@/components/ThemeProvider';
 import { buildAnimatedPinHtml, DEFAULT_RANGIA_COORDS } from '@/lib/format';
+import { loadMapLibre } from '@/lib/loadMapLibre';
 import {
   createCirclePolygonGeoJson,
   getMapStyleInput,
@@ -117,12 +118,13 @@ export function LocationPicker({
       const container = containerRef.current;
       if (!container) return;
 
-      const maplibregl = await import('maplibre-gl');
+      const maplibregl = await loadMapLibre();
       if (cancelled || !containerRef.current || mapRef.current) return;
 
       const startStyle: MapStyleId =
         initialThemeRef.current === 'dark' ? 'dark' : 'street';
       const initialPublic = publicPreviewRef.current;
+      let errorCount = 0;
 
       const map = new maplibregl.Map({
         container: containerRef.current,
@@ -139,12 +141,35 @@ export function LocationPicker({
 
       map.on('style.load', () => {
         if (cancelled) return;
+        errorCount = 0;
         setTilesOffline(false);
         syncZoneLayer(true);
       });
 
+      map.on('load', () => {
+        if (cancelled) return;
+        errorCount = 0;
+        setTilesOffline(false);
+      });
+
+      map.on('idle', () => {
+        if (cancelled) return;
+        if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+          errorCount = 0;
+          setTilesOffline(false);
+        }
+      });
+
       map.on('error', () => {
-        if (!cancelled) setTilesOffline(true);
+        if (cancelled) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setTilesOffline(true);
+          return;
+        }
+        errorCount += 1;
+        if (errorCount >= 4) {
+          setTilesOffline(true);
+        }
       });
 
       // Teal public center dot

@@ -6,6 +6,7 @@ import { WifiOff } from 'lucide-react';
 import { MapStyleSwitcher, MapZoomHud } from '@/components/MapHud';
 import { useTheme } from '@/components/ThemeProvider';
 import { buildAnimatedPinHtml } from '@/lib/format';
+import { loadMapLibre } from '@/lib/loadMapLibre';
 import {
   createCirclePolygonGeoJson,
   createOffsetLineGeoJson,
@@ -157,11 +158,12 @@ export function AdminComparisonMap({
       const container = containerRef.current;
       if (!container) return;
 
-      const maplibregl = await import('maplibre-gl');
+      const maplibregl = await loadMapLibre();
       if (cancelled || !containerRef.current || mapRef.current) return;
 
       const startStyle: MapStyleId =
         initialThemeRef.current === 'dark' ? 'dark' : 'street';
+      let errorCount = 0;
 
       const map = new maplibregl.Map({
         container: containerRef.current,
@@ -175,12 +177,35 @@ export function AdminComparisonMap({
 
       map.on('style.load', () => {
         if (cancelled) return;
+        errorCount = 0;
         setTilesOffline(false);
         attachCompareLayers(true);
       });
 
+      map.on('load', () => {
+        if (cancelled) return;
+        errorCount = 0;
+        setTilesOffline(false);
+      });
+
+      map.on('idle', () => {
+        if (cancelled) return;
+        if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+          errorCount = 0;
+          setTilesOffline(false);
+        }
+      });
+
       map.on('error', () => {
-        if (!cancelled) setTilesOffline(true);
+        if (cancelled) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setTilesOffline(true);
+          return;
+        }
+        errorCount += 1;
+        if (errorCount >= 4) {
+          setTilesOffline(true);
+        }
       });
 
       // Teal public zone center dot

@@ -11,7 +11,8 @@
 ## 1. Tech Stack & Vercel Safety
 
 - **Framework:** Next.js 15+ (App Router), TypeScript (`"strict": true`), Tailwind CSS, Lucide React (`lucide-react`).
-- **Maps:** MapLibre GL JS (`maplibre-gl`) with free, zero-API-key **OpenFreeMap** vector styles (`liberty` & `dark`) and **Esri World Imagery** + Carto transparent labels for Satellite view.
+- **Maps:** MapLibre GL JS (`maplibre-gl`) with free, zero-API-key **OpenFreeMap** vector styles (`liberty` & `dark`, fallback `fiord`) and **Esri World Imagery** + **Esri World Boundaries and Places** transparent labels for Satellite view.
+  - Copy `maplibre-gl-worker.mjs` and `maplibre-gl-shared.mjs` into `public/maplibre/` via `scripts/copy-maplibre-worker.mjs` and load MapLibre exclusively through `src/lib/loadMapLibre.ts` (sets `setWorkerUrl('/maplibre/maplibre-gl-worker.mjs')` before any map is created).
   - Load MapLibre **client-side only**: use `next/dynamic(..., { ssr: false })` or dynamic `import('maplibre-gl')` inside `useEffect`.
   - Import `maplibre-gl/dist/maplibre-gl.css` only in client map components.
   - Remember MapLibre strictly uses **`[lng, lat]`** coordinate order everywhere (markers, `flyTo`, `fitBounds`, GeoJSON circles, click handlers).

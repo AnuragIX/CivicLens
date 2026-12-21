@@ -4,7 +4,11 @@
   "private": true,
   "description": "CivicLens — Citizen-centric civic awareness, issue reporting, and transparency MVP for the CBSE Class 9 Science Exhibition 2026-27",
   "scripts": {
+    "copy:maplibre": "node scripts/copy-maplibre-worker.mjs",
+    "postinstall": "node scripts/copy-maplibre-worker.mjs",
+    "predev": "node scripts/copy-maplibre-worker.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

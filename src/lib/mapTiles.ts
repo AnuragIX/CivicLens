@@ -17,8 +17,8 @@ export const OPENFREEMAP_LIBERTY_STYLE =
   'https://tiles.openfreemap.org/styles/liberty';
 export const OPENFREEMAP_DARK_STYLE =
   'https://tiles.openfreemap.org/styles/dark';
-export const CARTO_DARK_FALLBACK_STYLE =
-  'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+export const OPENFREEMAP_FIORD_FALLBACK_STYLE =
+  'https://tiles.openfreemap.org/styles/fiord';
 
 export const SATELLITE_STYLE_SPEC: StyleSpecification = {
   version: 8,
@@ -29,18 +29,16 @@ export const SATELLITE_STYLE_SPEC: StyleSpecification = {
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
-      attribution:
-        'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+      attribution: 'Tiles &copy; Esri',
       maxzoom: 19,
     },
-    'carto-voyager-labels': {
+    'esri-boundaries-places': {
       type: 'raster',
       tiles: [
-        'https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png',
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>',
+      attribution: 'Tiles &copy; Esri',
       maxzoom: 19,
     },
   },
@@ -51,11 +49,11 @@ export const SATELLITE_STYLE_SPEC: StyleSpecification = {
       source: 'esri-world-imagery',
     },
     {
-      id: 'carto-voyager-labels-layer',
+      id: 'esri-boundaries-places-layer',
       type: 'raster',
-      source: 'carto-voyager-labels',
+      source: 'esri-boundaries-places',
       paint: {
-        'raster-opacity': 0.92,
+        'raster-opacity': 0.94,
       },
     },
   ],

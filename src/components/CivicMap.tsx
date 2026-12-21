@@ -10,10 +10,11 @@ import {
   escapeHtml,
   getSeverityColorHex,
 } from '@/lib/format';
+import { loadMapLibre } from '@/lib/loadMapLibre';
 import {
-  CARTO_DARK_FALLBACK_STYLE,
   createCirclePolygonGeoJson,
   getMapStyleInput,
+  OPENFREEMAP_FIORD_FALLBACK_STYLE,
   sanitizeImageSrcForPopup,
   type MapStyleId,
 } from '@/lib/mapTiles';
@@ -172,13 +173,14 @@ export function CivicMap({
       const container = containerRef.current;
       if (!container) return;
 
-      const maplibregl = await import('maplibre-gl');
+      const maplibregl = await loadMapLibre();
       if (cancelled || !containerRef.current) return;
       if (mapRef.current) return;
 
       mlRef.current = maplibregl;
       const startStyle: MapStyleId =
         initialThemeRef.current === 'dark' ? 'dark' : 'street';
+      let errorCount = 0;
 
       const map = new maplibregl.Map({
         container: containerRef.current,
@@ -191,23 +193,49 @@ export function CivicMap({
 
       map.on('style.load', () => {
         if (cancelled) return;
+        errorCount = 0;
         setTilesOffline(false);
         syncPrivacyLayers(true);
       });
 
+      map.on('load', () => {
+        if (cancelled) return;
+        errorCount = 0;
+        setTilesOffline(false);
+      });
+
+      map.on('idle', () => {
+        if (cancelled) return;
+        if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+          errorCount = 0;
+          setTilesOffline(false);
+        }
+      });
+
       map.on('error', () => {
         if (cancelled) return;
-        // One-time fallback to Carto Dark Matter GL style if OpenFreeMap dark hiccups
-        if (!triedDarkFallbackRef.current && prevThemeRef.current === 'dark') {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setTilesOffline(true);
+          return;
+        }
+        errorCount += 1;
+        // One-time fallback to OpenFreeMap Fiord if Dark style fails to load
+        if (
+          !triedDarkFallbackRef.current &&
+          prevThemeRef.current === 'dark' &&
+          errorCount >= 3
+        ) {
           triedDarkFallbackRef.current = true;
           try {
-            map.setStyle(CARTO_DARK_FALLBACK_STYLE);
+            map.setStyle(OPENFREEMAP_FIORD_FALLBACK_STYLE);
             return;
           } catch {
             // Fall through to offline indicator
           }
         }
-        setTilesOffline(true);
+        if (errorCount >= 4) {
+          setTilesOffline(true);
+        }
       });
 
       mapRef.current = map;
