@@ -1,0 +1,321 @@
+'use client';
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  EyeOff,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { formatTimestamp, getProgressBadgeClasses } from '@/lib/format';
+import { getReportByTrackingId } from '@/lib/store';
+import type { TrackingReportSummary } from '@/lib/types';
+
+const SAMPLE_IDS = [
+  { id: 'CL-2026-RN01', label: 'Approved' },
+  { id: 'CL-2026-RN06', label: 'Pending' },
+  { id: 'CL-2026-RN08', label: 'Rejected' },
+] as const;
+
+export function TrackClient() {
+  const searchParams = useSearchParams();
+  const initialIdParam = searchParams.get('id')?.trim().toUpperCase() ?? '';
+
+  const [query, setQuery] = useState(initialIdParam);
+  const [loading, setLoading] = useState(false);
+  const [searchedId, setSearchedId] = useState('');
+  const [result, setResult] = useState<TrackingReportSummary | null>(null);
+
+  const runLookup = useCallback(async (rawId: string) => {
+    const cleaned = rawId.trim().toUpperCase();
+    if (!cleaned) return;
+    setQuery(cleaned);
+    setSearchedId(cleaned);
+    setLoading(true);
+    try {
+      const found = await getReportByTrackingId(cleaned);
+      setResult(found);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (initialIdParam) {
+      void runLookup(initialIdParam);
+    }
+  }, [initialIdParam, runLookup]);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void runLookup(query);
+  };
+
+  const step3Title = !result
+    ? 'Human Moderator Decision'
+    : result.status === 'APPROVED'
+      ? 'Approved & Published'
+      : result.status === 'REJECTED'
+        ? 'Rejected & Evidence Purged'
+        : 'Awaiting Review';
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-civic-teal-border bg-civic-teal-bg px-3 py-1 text-xs font-semibold text-civic-teal">
+          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Anonymous Tracking · Zero Sign-In</span>
+        </span>
+        <h1 className="text-2xl font-bold tracking-tight text-civic-ink sm:text-3xl">
+          Track Report Status
+        </h1>
+        <p className="text-sm leading-relaxed text-civic-muted">
+          Enter your Tracking ID to check verification progress. To protect
+          privacy, uploaded photos and coordinates are never shown for pending or
+          rejected submissions.
+        </p>
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        className="mt-6 flex flex-col gap-3 rounded-xl border border-civic-border bg-civic-surface p-4 sm:flex-row"
+      >
+        <label htmlFor="tracking-id-input" className="sr-only">
+          Tracking ID
+        </label>
+        <input
+          id="tracking-id-input"
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value.toUpperCase())}
+          placeholder="e.g. CL-2026-RN01"
+          className="min-h-[44px] flex-1 rounded-lg border border-civic-border bg-civic-canvas px-4 font-mono text-sm uppercase tracking-wider text-civic-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-civic-subtle focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+        />
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover disabled:opacity-60"
+        >
+          <Search className="h-4 w-4" aria-hidden="true" />
+          <span>{loading ? 'Checking…' : 'Check Status'}</span>
+        </button>
+      </form>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-civic-subtle">
+        <span className="font-medium">Try Exhibition Sample IDs:</span>
+        {SAMPLE_IDS.map((sample) => (
+          <button
+            key={sample.id}
+            type="button"
+            onClick={() => void runLookup(sample.id)}
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-civic-border bg-civic-surface px-3 py-1 font-medium text-civic-navy transition-colors hover:border-civic-navy hover:bg-slate-50"
+          >
+            <span className="font-mono font-semibold">{sample.id}</span>
+            <span className="text-[11px] text-civic-subtle">({sample.label})</span>
+          </button>
+        ))}
+      </div>
+
+      {searchedId && !loading && !result && (
+        <div className="mt-8 rounded-xl border border-civic-border bg-civic-surface p-6 text-center">
+          <p className="text-sm font-semibold text-civic-ink">
+            No submission matched <span className="font-mono">{searchedId}</span>.
+          </p>
+          <p className="mt-1 text-xs text-civic-subtle">
+            Check the Tracking ID format (CL-2026-XXXX) or tap one of the
+            exhibition sample IDs above.
+          </p>
+        </div>
+      )}
+
+      {result && (
+        <section className="mt-8 space-y-5 rounded-xl border border-civic-border bg-civic-surface p-5 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="font-mono text-xs font-semibold tabular-nums text-civic-subtle">
+                {result.tracking_id}
+              </span>
+              <h2 className="mt-1 text-lg font-bold text-civic-ink sm:text-xl">
+                {result.status === 'APPROVED'
+                  ? result.title
+                  : `${result.category} report`}
+              </h2>
+              <p className="mt-0.5 text-xs text-civic-muted">
+                {result.category} · {result.locality}
+              </p>
+            </div>
+
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+                result.status === 'APPROVED'
+                  ? 'border-civic-teal-border bg-civic-teal-bg text-civic-teal'
+                  : result.status === 'REJECTED'
+                    ? 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson'
+                    : 'border-civic-amber-border bg-civic-amber-bg text-civic-amber'
+              }`}
+            >
+              {result.status === 'APPROVED' ? (
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : result.status === 'REJECTED' ? (
+                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{result.status.replaceAll('_', ' ')}</span>
+            </span>
+          </div>
+
+          {/* 3-Step Visual Status Stepper */}
+          <div className="rounded-xl border border-civic-border bg-civic-canvas p-4">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-civic-subtle">
+              Verification Progress
+            </h3>
+            <ol className="grid gap-3 sm:grid-cols-3">
+              {/* Step 1 */}
+              <li className="flex items-start gap-2.5 sm:flex-col sm:gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-civic-teal">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-civic-ink">
+                    1. Submitted &amp; EXIF Stripped
+                  </p>
+                  <p className="text-[11px] text-civic-subtle">
+                    Metadata removed before storage
+                  </p>
+                </div>
+              </li>
+
+              {/* Step 2 */}
+              <li className="flex items-start gap-2.5 sm:flex-col sm:gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-civic-teal">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-civic-ink">
+                    2. AI Pre-Screening Complete
+                  </p>
+                  <p className="text-[11px] text-civic-subtle">
+                    Advisory check assists moderators
+                  </p>
+                </div>
+              </li>
+
+              {/* Step 3 */}
+              <li className="flex items-start gap-2.5 sm:flex-col sm:gap-2">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
+                    result.status === 'APPROVED'
+                      ? 'border-civic-teal-border bg-civic-teal-bg text-civic-teal'
+                      : result.status === 'REJECTED'
+                        ? 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson'
+                        : 'border-civic-amber-border bg-civic-amber-bg text-civic-amber'
+                  }`}
+                >
+                  {result.status === 'APPROVED' ? (
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  ) : result.status === 'REJECTED' ? (
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Clock className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-civic-ink">
+                    3. {step3Title}
+                  </p>
+                  <p className="text-[11px] text-civic-subtle">
+                    {result.status === 'APPROVED'
+                      ? 'Visible on public awareness map'
+                      : result.status === 'REJECTED'
+                        ? 'Evidence permanently deleted'
+                        : 'Queued for human verification'}
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          {result.status === 'REJECTED' && (
+            <div className="flex items-start gap-3 rounded-lg border border-civic-crimson-border bg-civic-crimson-bg p-4 text-xs text-civic-crimson">
+              <Trash2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <div className="space-y-1">
+                <p className="font-bold">
+                  Uploaded photographic evidence has been permanently purged per
+                  CivicLens Privacy Policy.
+                </p>
+                {result.rejection_reason && (
+                  <p className="text-civic-crimson/90">
+                    <strong className="font-semibold">Reason:</strong>{' '}
+                    {result.rejection_reason}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {result.status === 'PENDING_VERIFICATION' && (
+            <div className="rounded-lg border border-civic-amber-border bg-civic-amber-bg p-4 text-xs leading-relaxed text-civic-amber">
+              <strong className="font-semibold">Private Review Active:</strong>{' '}
+              This report has not been published yet. Its photo and exact
+              coordinates are withheld until a human moderator approves it.
+            </div>
+          )}
+
+          {result.status === 'APPROVED' && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-civic-teal-border bg-civic-teal-bg p-4">
+              <div className="space-y-1">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getProgressBadgeClasses(result.public_progress)}`}
+                >
+                  {result.public_progress}
+                </span>
+                <p className="text-xs text-civic-teal">
+                  Approved and visible publicly with generalized ~200m coordinates.
+                </p>
+              </div>
+              <Link
+                href={`/issue/${encodeURIComponent(result.tracking_id)}`}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-civic-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-civic-navy-hover"
+              >
+                <span>Open Public Issue Page</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+
+          <div className="border-t border-civic-border pt-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-civic-subtle">
+              Status History
+            </h3>
+            <ol className="mt-3 space-y-2">
+              {result.timeline.map((entry, idx) => (
+                <li
+                  key={`${entry.timestamp}-${idx}`}
+                  className="flex flex-col gap-0.5 rounded-lg bg-civic-canvas px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="font-medium text-civic-ink">
+                    {entry.action}{' '}
+                    <span className="font-normal text-civic-subtle">
+                      ({entry.actor})
+                    </span>
+                  </span>
+                  <span className="font-mono text-[11px] tabular-nums text-civic-subtle">
+                    {formatTimestamp(entry.timestamp)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

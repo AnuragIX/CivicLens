@@ -191,6 +191,18 @@ begin
 end;
 $$;
 
+-- 6b. Safe RPC: Public integer count of pending submissions (no rows, no PII, no photos)
+create or replace function public.get_pending_review_count()
+returns integer
+language sql
+security definer
+set search_path = public
+as $$
+  select count(*)::integer
+  from public.civic_reports
+  where status = 'PENDING_VERIFICATION';
+$$;
+
 -- 7. Row Level Security (RLS)
 alter table public.civic_reports enable row level security;
 
@@ -236,6 +248,7 @@ revoke select on public.civic_reports from anon;
 grant select on public.public_civic_reports to anon, authenticated;
 grant execute on function public.get_report_by_tracking_id(text) to anon, authenticated;
 grant execute on function public.confirm_civic_issue(uuid) to anon, authenticated;
+grant execute on function public.get_pending_review_count() to anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 8. Storage Bucket Guide: civic-evidence

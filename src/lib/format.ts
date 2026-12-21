@@ -1,0 +1,90 @@
+import type { PublicProgress, ReportSeverity } from '@/lib/types';
+
+export function escapeHtml(raw: string): string {
+  return raw
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+export function getSeverityColorHex(severity: ReportSeverity): string {
+  if (severity === 'High') return '#DC2626';
+  if (severity === 'Medium') return '#D97706';
+  return '#0D9488';
+}
+
+export function getSeverityBadgeClasses(severity: ReportSeverity): string {
+  if (severity === 'High') {
+    return 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson';
+  }
+  if (severity === 'Medium') {
+    return 'border-civic-amber-border bg-civic-amber-bg text-civic-amber';
+  }
+  return 'border-civic-teal-border bg-civic-teal-bg text-civic-teal';
+}
+
+export function getProgressBadgeClasses(progress: PublicProgress): string {
+  if (progress === 'Marked Resolved') {
+    return 'border-civic-teal-border bg-civic-teal-bg text-civic-teal';
+  }
+  if (progress === 'Community Highlighted') {
+    return 'border-civic-amber-border bg-civic-amber-bg text-civic-amber';
+  }
+  return 'border-civic-border bg-slate-50 text-civic-navy';
+}
+
+export function formatReportDate(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(iso));
+  } catch {
+    return iso.slice(0, 10);
+  }
+}
+
+export function formatTimestamp(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date(iso));
+  } catch {
+    return iso.slice(0, 16).replace('T', ' ');
+  }
+}
+
+export function formatRelativeDate(iso: string): string {
+  const dateMs = new Date(iso).getTime();
+  if (!Number.isFinite(dateMs)) return formatReportDate(iso);
+
+  const diffMs = Date.now() - dateMs;
+  const diffMins = Math.floor(diffMs / 60_000);
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return '1 day ago';
+  if (diffDays < 30) return `${diffDays} days ago`;
+
+  return formatReportDate(iso);
+}
+
+export function buildPinSvgMarkup(colorHex: string, size = 30): string {
+  const height = Math.round((size * 38) / 30);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${height}" viewBox="0 0 30 38" fill="none">
+    <path d="M15 1.5C7.82 1.5 2 7.32 2 14.5C2 23.65 13.07 34.48 14.43 35.78C14.75 36.08 15.25 36.08 15.57 35.78C16.93 34.48 28 23.65 28 14.5C28 7.32 22.18 1.5 15 1.5Z" fill="${colorHex}" stroke="#FFFFFF" stroke-width="2.5"/>
+    <circle cx="15" cy="14.5" r="5" fill="#FFFFFF"/>
+  </svg>`;
+}

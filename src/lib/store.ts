@@ -298,6 +298,33 @@ export async function getPublicApprovedReports(): Promise<PublicCivicReport[]> {
 }
 
 /**
+ * Returns ONLY the integer count of pending reports for the public stat strip.
+ * Never returns pending report rows, photos, titles, or private coordinates.
+ */
+export async function getPendingReviewCount(): Promise<number> {
+  const client = getSupabaseClient();
+  if (client) {
+    try {
+      const { data, error } = await withTimeout(
+        client.rpc('get_pending_review_count')
+      );
+      if (error) throw error;
+      if (typeof data === 'number' && Number.isFinite(data)) {
+        return Math.max(0, data);
+      }
+    } catch (err) {
+      activateFallback(
+        err instanceof Error ? err.message : 'Unable to fetch pending review count'
+      );
+    }
+  }
+
+  return readLocalReports().filter(
+    (report) => report.status === 'PENDING_VERIFICATION'
+  ).length;
+}
+
+/**
  * Returns full report records including private coordinates and AI screening details.
  * Intended strictly for the Admin Verification Console.
  */

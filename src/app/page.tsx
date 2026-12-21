@@ -1,5 +1,5 @@
-import { ExploreFoundation } from '@/components/ExploreFoundation';
+import { PublicDiscovery } from '@/components/PublicDiscovery';
 
 export default function HomePage() {
-  return <ExploreFoundation />;
+  return <PublicDiscovery />;
 }

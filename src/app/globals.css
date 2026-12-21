@@ -18,3 +18,40 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Subtle architectural grid fallback if OpenStreetMap tiles fail offline */
+.civic-map-grid {
+  background-color: #eef2f6;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Keep Leaflet controls crisp and aligned with CivicLens palette */
+.leaflet-container {
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  background-color: #eef2f6;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+  padding: 0;
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  min-width: 220px;
+}
+
+.leaflet-popup-tip {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.civiclens-pin-icon {
+  background: transparent;
+  border: none;
+}
