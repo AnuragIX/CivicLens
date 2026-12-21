@@ -564,7 +564,7 @@ html.dark .maplibregl-ctrl-attrib a {
   }
 
   .civic-iso-stack {
-    transform: rotateX(50deg) rotateZ(-28deg);
+    transform: rotateX(24deg) rotateY(-10deg) rotateZ(-2deg);
     transform-style: preserve-3d;
     transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -572,21 +572,67 @@ html.dark .maplibregl-ctrl-attrib a {
   .civic-iso-layer {
     transform-style: preserve-3d;
     transition:
-      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 260ms ease,
       border-color 220ms ease;
     box-shadow:
-      0 6px 0 0 var(--neu-shadow-dark),
-      0 14px 28px -8px rgba(15, 23, 42, 0.24),
-      -6px -6px 14px var(--neu-shadow-light);
+      0 8px 0 0 #c2c7d0,
+      0 18px 28px -10px rgba(15, 23, 42, 0.24),
+      -5px -5px 12px var(--neu-shadow-light);
   }
 
   html.dark .civic-iso-layer {
     box-shadow:
-      0 6px 0 0 #090c13,
-      0 18px 34px -8px rgba(0, 0, 0, 0.58),
-      -4px -4px 12px rgba(42, 51, 71, 0.45);
+      0 8px 0 0 #0d111a,
+      0 20px 34px -10px rgba(0, 0, 0, 0.62),
+      -4px -4px 12px rgba(42, 51, 71, 0.42);
   }
+}
+
+/* Mobile 3D Flip Pass & Stacked Perspective Deck */
+.civic-flip-scene {
+  perspective: 1100px;
+}
+
+.civic-flip-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.civic-flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.civic-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.civic-flip-back {
+  transform: rotateY(180deg);
+}
+
+.civic-mobile-deck-scene {
+  perspective: 1000px;
+}
+
+.civic-mobile-deck-card {
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms ease,
+    box-shadow 260ms ease;
+  box-shadow:
+    0 7px 0 0 #c2c7d0,
+    0 16px 26px -10px rgba(15, 23, 42, 0.22),
+    -4px -4px 10px var(--neu-shadow-light);
+}
+
+html.dark .civic-mobile-deck-card {
+  box-shadow:
+    0 7px 0 0 #0d111a,
+    0 18px 28px -10px rgba(0, 0, 0, 0.6),
+    -3px -3px 10px rgba(42, 51, 71, 0.38);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -595,10 +641,38 @@ html.dark .maplibregl-ctrl-attrib a {
   .civic-3d-float-md,
   .civic-3d-float-lg,
   .civic-iso-stack,
-  .civic-iso-layer {
-    transform: none !important;
+  .civic-iso-layer,
+  .civic-flip-card,
+  .civic-mobile-deck-card {
     transition: none !important;
     will-change: auto !important;
+  }
+
+  .civic-3d-stage,
+  .civic-3d-float-sm,
+  .civic-3d-float-md,
+  .civic-3d-float-lg,
+  .civic-iso-stack,
+  .civic-iso-layer {
+    transform: none !important;
+  }
+
+  .civic-flip-card.is-flipped {
+    transform: none !important;
+  }
+
+  .civic-flip-card.is-flipped .civic-flip-front {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .civic-flip-card:not(.is-flipped) .civic-flip-back {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .civic-flip-back {
+    transform: none !important;
   }
 }
 

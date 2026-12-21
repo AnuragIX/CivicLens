@@ -19,6 +19,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CivicButton } from '@/components/CivicButton';
+import { MobileLandingPage } from '@/components/MobileLandingPage';
 import { PrivacyStack3D } from '@/components/PrivacyStack3D';
 import {
   formatLocationLabel,
@@ -27,6 +28,7 @@ import {
 } from '@/lib/format';
 import { getPublicApprovedReports } from '@/lib/store';
 import type { PublicCivicReport } from '@/lib/types';
+import { useIsMobileViewport } from '@/lib/useIsMobileViewport';
 
 const HeroMapStage3D = dynamic(
   () =>
@@ -35,7 +37,7 @@ const HeroMapStage3D = dynamic(
     ssr: false,
     loading: () => (
       <div className="civic-neu-card p-2.5 sm:p-3">
-        <div className="civic-map-grid flex h-[380px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[440px] lg:h-[480px]">
+        <div className="civic-map-grid flex h-[400px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[440px] lg:h-[480px]">
           Loading interactive 3D preview map…
         </div>
       </div>
@@ -75,7 +77,6 @@ const CIVIC_LOOP = [
 ] as const;
 
 function StylizedQrMotif() {
-  // Deterministic crisp geometric SVG motif representing an offline-safe SVG QR badge
   const cells = [
     1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1,
     1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1,
@@ -101,13 +102,11 @@ function StylizedQrMotif() {
     >
       {cells.map((filled, idx) => {
         if (!filled) return null;
-        const x = idx % 13;
-        const y = Math.floor(idx / 13);
         return (
           <rect
             key={idx}
-            x={x}
-            y={y}
+            x={idx % 13}
+            y={Math.floor(idx / 13)}
             width="0.92"
             height="0.92"
             rx="0.16"
@@ -205,6 +204,7 @@ function TrackingPass3D({ sampleId }: { sampleId: string }) {
 }
 
 export function LandingPage() {
+  const isMobile = useIsMobileViewport();
   const [reports, setReports] = useState<PublicCivicReport[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -234,13 +234,32 @@ export function LandingPage() {
   const previewReports = useMemo(() => reports.slice(0, 3), [reports]);
   const sampleTrackingId = previewReports[0]?.tracking_id ?? 'CL-2026-RN01';
 
+  // Mount dedicated mobile 3D Landing Page exclusively below 768px (single MapLibre instance)
+  if (isMobile === true) {
+    return (
+      <MobileLandingPage
+        reports={reports}
+        loading={loading}
+        citiesCount={citiesCount}
+        sampleTrackingId={sampleTrackingId}
+      />
+    );
+  }
+
+  const gridColsClass =
+    previewReports.length === 1
+      ? 'grid-cols-1'
+      : previewReports.length === 2
+        ? 'grid-cols-1 md:grid-cols-2'
+        : 'grid-cols-1 md:grid-cols-3';
+
   return (
     <div className="pb-14 sm:pb-20">
-      {/* SECTION 1 — Asymmetric 3D Hero */}
+      {/* SECTION 1 — Balanced Desktop Asymmetric 3D Hero */}
       <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8 lg:pt-12">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-5 lg:col-span-5">
-            <h1 className="text-3xl font-bold leading-[1.12] tracking-tight text-civic-ink dark:text-slate-100 sm:text-4xl xl:text-[2.75rem]">
+          <div className="space-y-5 lg:col-span-6">
+            <h1 className="text-[1.85rem] font-bold leading-[1.1] tracking-tight text-civic-ink dark:text-slate-100 sm:text-4xl lg:text-[2.15rem] xl:text-[2.65rem]">
               <span className="block">Making Communities Visible.</span>
               <span className="block text-teal-700 dark:text-teal-400">
                 Making Civic Problems Matter.
@@ -279,11 +298,11 @@ export function LandingPage() {
               <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {loading ? '—' : reports.length}
               </span>{' '}
-              Verified Issues ·{' '}
+              Verified {reports.length === 1 ? 'Issue' : 'Issues'} ·{' '}
               <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {loading ? '—' : citiesCount}
               </span>{' '}
-              Localities ·{' '}
+              {citiesCount === 1 ? 'Locality' : 'Localities'} ·{' '}
               <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 0
               </span>{' '}
@@ -291,16 +310,24 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="lg:col-span-7">
-            <HeroMapStage3D reports={reports} />
+          <div className="lg:col-span-6">
+            {isMobile === false ? (
+              <HeroMapStage3D reports={reports} variant="desktop" />
+            ) : (
+              <div className="civic-neu-card p-2.5 sm:p-3">
+                <div className="civic-map-grid flex h-[400px] items-center justify-center rounded-[22px] text-xs font-medium text-civic-subtle sm:h-[440px] lg:h-[480px]">
+                  Loading interactive 3D preview map…
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* SECTION 2 — Interactive 3D Exploded Privacy Stack */}
+      {/* SECTION 2 — Readable Stepped 3D Exploded Privacy Stack */}
       <PrivacyStack3D />
 
-      {/* SECTION 3 — Live Verified Reports Preview */}
+      {/* SECTION 3 — Live Verified Reports Preview (Dynamic 1 / 2 / 3 Grid Balance) */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -321,21 +348,22 @@ export function LandingPage() {
           </Link>
         </div>
 
-        <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className={`mt-7 grid gap-6 ${loading ? 'grid-cols-1 md:grid-cols-3' : gridColsClass}`}>
           {loading
             ? [1, 2, 3].map((n) => (
                 <div key={n} className="civic-neu-card h-80 animate-pulse" />
               ))
-            : previewReports.map((report) => {
-                const accent = getCategoryAccent(report.category);
-                const href = `/issue/${encodeURIComponent(report.tracking_id)}`;
-                return (
-                  <Link
-                    key={report.id}
-                    href={href}
-                    className="civic-neu-card group flex flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-1 sm:p-5"
-                  >
-                    <div>
+            : previewReports.length === 1
+              ? (() => {
+                  const report = previewReports[0]!;
+                  const accent = getCategoryAccent(report.category);
+                  const href = `/issue/${encodeURIComponent(report.tracking_id)}`;
+                  return (
+                    <Link
+                      key={report.id}
+                      href={href}
+                      className="civic-neu-card group grid gap-6 p-5 transition-transform duration-200 hover:-translate-y-1 md:grid-cols-2 md:items-center sm:p-6"
+                    >
                       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-slate-200 dark:bg-slate-800">
                         {report.image_data ? (
                           <img
@@ -350,56 +378,135 @@ export function LandingPage() {
                           </div>
                         )}
                         <span
-                          className={`absolute right-2.5 top-2.5 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${getSeverityBadgeClasses(report.severity)}`}
+                          className={`absolute right-3 top-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${getSeverityBadgeClasses(report.severity)}`}
                         >
                           {report.severity}
                         </span>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${accent.badgeClasses}`}
-                        >
+                      <div className="flex flex-col justify-between space-y-3">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
                           <span
-                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dotClass}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${accent.badgeClasses}`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dotClass}`}
+                              aria-hidden="true"
+                            />
+                            <span>{report.category}</span>
+                          </span>
+                          <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">
+                            {report.tracking_id}
+                          </span>
+                        </div>
+
+                        <h3 className="text-xl font-bold leading-snug text-civic-ink transition-colors group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                          {report.title}
+                        </h3>
+
+                        <p className="line-clamp-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                          {report.description}
+                        </p>
+
+                        <p className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
+                          <MapPin
+                            className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
                             aria-hidden="true"
                           />
-                          <span>{report.category}</span>
-                        </span>
-                        <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">
-                          {report.tracking_id}
-                        </span>
+                          <span>
+                            {formatLocationLabel(
+                              report.locality,
+                              report.city,
+                              report.state
+                            )}
+                          </span>
+                        </p>
+
+                        <div className="flex items-center justify-between border-t border-slate-400/30 pt-3 text-xs font-semibold text-teal-700 dark:border-slate-600/40 dark:text-teal-300">
+                          <span>Inspect Verified Report</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })()
+              : previewReports.map((report) => {
+                  const accent = getCategoryAccent(report.category);
+                  const href = `/issue/${encodeURIComponent(report.tracking_id)}`;
+                  return (
+                    <Link
+                      key={report.id}
+                      href={href}
+                      className="civic-neu-card group flex flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-1 sm:p-5"
+                    >
+                      <div>
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-slate-200 dark:bg-slate-800">
+                          {report.image_data ? (
+                            <img
+                              src={report.image_data}
+                              alt={report.title}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-xs text-slate-600 dark:text-slate-400">
+                              No public photo attached
+                            </div>
+                          )}
+                          <span
+                            className={`absolute right-2.5 top-2.5 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${getSeverityBadgeClasses(report.severity)}`}
+                          >
+                            {report.severity}
+                          </span>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${accent.badgeClasses}`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dotClass}`}
+                              aria-hidden="true"
+                            />
+                            <span>{report.category}</span>
+                          </span>
+                          <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">
+                            {report.tracking_id}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-2.5 line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                          {report.title}
+                        </h3>
+
+                        <p className="mt-1.5 flex items-center gap-1.5 truncate text-xs text-slate-700 dark:text-slate-300">
+                          <MapPin
+                            className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">
+                            {formatLocationLabel(
+                              report.locality,
+                              report.city,
+                              report.state
+                            )}
+                          </span>
+                        </p>
                       </div>
 
-                      <h3 className="mt-2.5 line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
-                        {report.title}
-                      </h3>
-
-                      <p className="mt-1.5 flex items-center gap-1.5 truncate text-xs text-slate-700 dark:text-slate-300">
-                        <MapPin
-                          className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-400/30 pt-3 text-xs font-semibold text-teal-700 dark:border-slate-600/40 dark:text-teal-300">
+                        <span>Inspect Verified Report</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
                           aria-hidden="true"
                         />
-                        <span className="truncate">
-                          {formatLocationLabel(
-                            report.locality,
-                            report.city,
-                            report.state
-                          )}
-                        </span>
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-400/30 pt-3 text-xs font-semibold text-teal-700 dark:border-slate-600/40 dark:text-teal-300">
-                      <span>Inspect Verified Report</span>
-                      <ArrowRight
-                        className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </Link>
-                );
-              })}
+                      </div>
+                    </Link>
+                  );
+                })}
         </div>
       </section>
 

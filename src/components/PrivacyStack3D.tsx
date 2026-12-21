@@ -2,17 +2,18 @@
 
 import { useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
   EyeOff,
   Layers,
   MapPin,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 
-interface PrivacyLayerSpec {
+export interface PrivacyLayerSpec {
   id: 1 | 2 | 3;
   tag: string;
+  shortTab: string;
   title: string;
   shortLabel: string;
   icon: typeof EyeOff;
@@ -23,55 +24,123 @@ interface PrivacyLayerSpec {
   mechanism: string;
   staysPrivate: string;
   goesPublic: string;
+  proofRemoved?: readonly string[];
+  proofResult?: string;
+  proofSteps?: readonly string[];
 }
 
-const PRIVACY_LAYERS: readonly PrivacyLayerSpec[] = [
+export const PRIVACY_LAYERS: readonly PrivacyLayerSpec[] = [
   {
     id: 1,
     tag: 'Layer 1',
+    shortTab: '1. EXIF',
     title: 'On-Device EXIF Stripper',
-    shortLabel: 'HTML5 Canvas JPEG re-encode',
+    shortLabel: 'Canvas JPEG re-encode',
     icon: EyeOff,
     accentBg: 'bg-teal-600',
     accentText: 'text-teal-700 dark:text-teal-300',
     accentBorder: 'border-teal-600 dark:border-teal-400',
-    accentRing: 'ring-teal-600/60 dark:ring-teal-400/60',
+    accentRing: 'ring-teal-600/50 dark:ring-teal-400/50',
     mechanism:
       'Every photo is redrawn onto an off-screen HTML5 Canvas and re-encoded as clean JPEG pixels inside the citizen’s browser before upload.',
-    staysPrivate: 'Raw camera EXIF tags, embedded GPS coordinates, device model, and capture timestamps.',
+    staysPrivate:
+      'Raw camera EXIF tags, embedded GPS coordinates, device model, and capture timestamps.',
     goesPublic: 'Only sanitized image pixels after human moderator approval.',
+    proofRemoved: ['GPS', 'Device', 'Timestamp'],
+    proofResult: 'Stripped',
   },
   {
     id: 2,
     tag: 'Layer 2',
-    title: 'Coordinate Generalizer (90–160m)',
-    shortLabel: 'Deterministic neighborhood ring',
+    shortTab: '2. ~200m',
+    title: 'Coordinate Generalizer',
+    shortLabel: '90–160m safe offset',
     icon: MapPin,
     accentBg: 'bg-[#1E3A5F] dark:bg-blue-600',
     accentText: 'text-[#1E3A5F] dark:text-sky-300',
     accentBorder: 'border-[#1E3A5F] dark:border-blue-500',
-    accentRing: 'ring-[#1E3A5F]/60 dark:ring-blue-400/60',
+    accentRing: 'ring-[#1E3A5F]/50 dark:ring-blue-400/50',
     mechanism:
       'Exact street-level coordinates are offset deterministically by 90–160 meters using a hash seed so the real issue remains inside a stable ~200m zone.',
-    staysPrivate: 'Exact pin (exact_lat, exact_lng) restricted exclusively to the Admin Console.',
-    goesPublic: 'Generalized zone center (public_lat, public_lng) and readable locality name.',
+    staysPrivate:
+      'Exact pin (exact_lat, exact_lng) restricted exclusively to the Admin Console.',
+    goesPublic:
+      'Generalized zone center (public_lat, public_lng) and readable locality name.',
+    proofSteps: ['Exact Pin', '90–160m Offset', '200m Ring'],
   },
   {
     id: 3,
     tag: 'Layer 3',
+    shortTab: '3. Human Gate',
     title: 'AI Pre-Screen & Human Gate',
-    shortLabel: 'Advisory AI + moderator approval',
+    shortLabel: 'Human final decision',
     icon: Sparkles,
     accentBg: 'bg-emerald-600',
     accentText: 'text-emerald-700 dark:text-emerald-300',
     accentBorder: 'border-emerald-600 dark:border-emerald-400',
-    accentRing: 'ring-emerald-600/60 dark:ring-emerald-400/60',
+    accentRing: 'ring-emerald-600/50 dark:ring-emerald-400/50',
     mechanism:
       'Gemini Vision flags spam, blurry shots, or prompt-injection attempts as advisory signals only — zero reports auto-publish.',
-    staysPrivate: 'Unapproved photos, moderator notes, and rejected evidence (permanently purged to null).',
-    goesPublic: 'Human-verified civic reports plus minimal status for anonymous Tracking IDs.',
+    staysPrivate:
+      'Unapproved photos, moderator notes, and rejected evidence (permanently purged to null).',
+    goesPublic:
+      'Human-verified civic reports plus minimal status for anonymous Tracking IDs.',
+    proofSteps: ['AI Flag', 'Human Gate', 'Purge on Reject'],
   },
 ] as const;
+
+export function PrivacyProofStrip({ layer }: { layer: PrivacyLayerSpec }) {
+  if (layer.proofRemoved && layer.proofResult) {
+    return (
+      <div className="civic-neu-inset mt-4 flex flex-wrap items-center gap-2 px-3.5 py-2.5 text-[11px] font-semibold">
+        {layer.proofRemoved.map((item) => (
+          <span
+            key={item}
+            className="rounded-full bg-red-600/10 px-2.5 py-0.5 text-red-700 line-through decoration-red-600/80 dark:bg-red-400/15 dark:text-red-300"
+          >
+            {item}
+          </span>
+        ))}
+        <ArrowRight className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-2.5 py-0.5 text-white">
+          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+          <span>{layer.proofResult}</span>
+        </span>
+      </div>
+    );
+  }
+
+  if (layer.proofSteps) {
+    return (
+      <div className="civic-neu-inset mt-4 flex flex-wrap items-center gap-1.5 px-3.5 py-2.5 text-[11px] font-semibold">
+        {layer.proofSteps.map((label, idx) => {
+          const isLast = idx === layer.proofSteps!.length - 1;
+          return (
+            <span key={label} className="inline-flex items-center gap-1.5">
+              <span
+                className={`rounded-full px-2.5 py-0.5 ${
+                  isLast
+                    ? `${layer.accentBg} text-white`
+                    : 'bg-slate-200/90 text-slate-800 dark:bg-slate-800 dark:text-slate-200'
+                }`}
+              >
+                {label}
+              </span>
+              {!isLast && (
+                <ArrowRight
+                  className="h-3 w-3 text-slate-500 dark:text-slate-400"
+                  aria-hidden="true"
+                />
+              )}
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return null;
+}
 
 export function PrivacyStack3D() {
   const [exploded, setExploded] = useState(true);
@@ -81,21 +150,20 @@ export function PrivacyStack3D() {
     PRIVACY_LAYERS.find((layer) => layer.id === selectedId) ?? PRIVACY_LAYERS[0]!;
   const ActiveIcon = activeLayer.icon;
 
-  const getSlabOffsetZ = (id: 1 | 2 | 3): number => {
-    const base = exploded ? (id - 1) * 56 : (id - 1) * 14;
-    const boost = selectedId === id ? 14 : 0;
-    return base + boost;
+  const getSlabTransform = (id: 1 | 2 | 3): string => {
+    const stepY = exploded ? 94 : 20;
+    const baseY = (id - 1) * stepY;
+    const baseZ = (3 - id) * (exploded ? 14 : 8);
+    const activeX = selectedId === id ? 12 : 0;
+    const activeZ = selectedId === id ? 16 : 0;
+    return `translate3d(${activeX}px, ${baseY}px, ${baseZ + activeZ}px)`;
   };
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Interactive Privacy Architecture</span>
-          </span>
-          <h2 className="mt-3 text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
+          <h2 className="text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-3xl">
             Privacy Engineered Into Every Layer
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-700 dark:text-slate-300">
@@ -115,46 +183,46 @@ export function PrivacyStack3D() {
       </div>
 
       <div className="mt-8 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-        {/* Left: 3D Isometric Clay Stack (desktop md+) / Interactive stacked cards (mobile) */}
+        {/* Left: Sculpted Stepped 3D Clay Slabs — ALL 3 titles 100% readable */}
         <div className="lg:col-span-6">
-          {/* Desktop / Tablet Isometric 3D Stage */}
-          <div className="civic-3d-scene hidden min-h-[340px] items-center justify-center md:flex">
-            <div className="civic-iso-stack relative h-[220px] w-[300px] lg:w-[330px]">
+          <div className="civic-3d-scene hidden min-h-[390px] items-center justify-center md:flex">
+            <div className="civic-iso-stack relative h-[300px] w-[360px] lg:w-[390px]">
               {PRIVACY_LAYERS.map((layer) => {
                 const Icon = layer.icon;
                 const isSelected = selectedId === layer.id;
-                const zPx = getSlabOffsetZ(layer.id);
+                const zIndex = isSelected ? 40 : 40 - layer.id * 10;
                 return (
                   <button
                     key={layer.id}
                     type="button"
                     onClick={() => setSelectedId(layer.id)}
                     aria-pressed={isSelected}
-                    style={{ transform: `translateZ(${zPx}px)` }}
-                    className={`civic-iso-layer absolute inset-0 flex flex-col justify-between rounded-[24px] border-2 bg-[#e8ecf2] p-5 text-left dark:bg-[#1f2737] ${
+                    style={{ transform: getSlabTransform(layer.id), zIndex }}
+                    className={`civic-iso-layer absolute inset-x-0 top-0 flex h-[84px] items-center gap-3.5 rounded-[20px] border-2 bg-[#e8ecf2] px-4 text-left dark:bg-[#1f2737] ${
                       isSelected
                         ? `${layer.accentBorder} ring-4 ${layer.accentRing}`
-                        : 'border-slate-300/80 dark:border-slate-600/80'
+                        : 'border-slate-300/90 dark:border-slate-600/80'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl text-white ${layer.accentBg}`}
-                      >
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span
-                        className={`rounded-full bg-white/80 px-2.5 py-0.5 font-mono text-[11px] font-bold dark:bg-slate-900/80 ${layer.accentText}`}
-                      >
-                        {layer.tag}
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white ${layer.accentBg}`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`rounded-full bg-white/90 px-2 py-0.5 font-mono text-[10px] font-bold dark:bg-slate-900/90 ${layer.accentText}`}
+                        >
+                          {layer.tag}
+                        </span>
+                        <span className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                          {layer.shortLabel}
+                        </span>
+                      </div>
+                      <p className="mt-1 truncate text-sm font-bold text-slate-900 dark:text-slate-100">
                         {layer.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                        {layer.shortLabel}
                       </p>
                     </div>
                   </button>
@@ -163,42 +231,9 @@ export function PrivacyStack3D() {
             </div>
           </div>
 
-          {/* Mobile Accessible Card Stack */}
-          <div className="space-y-3 md:hidden">
-            {PRIVACY_LAYERS.map((layer) => {
-              const Icon = layer.icon;
-              const isSelected = selectedId === layer.id;
-              return (
-                <button
-                  key={layer.id}
-                  type="button"
-                  onClick={() => setSelectedId(layer.id)}
-                  aria-pressed={isSelected}
-                  className={`civic-neu-card-sm flex w-full items-center gap-3 p-4 text-left transition-all ${
-                    isSelected ? `ring-2 ${layer.accentRing}` : ''
-                  }`}
-                >
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white ${layer.accentBg}`}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className={`text-[10px] font-bold uppercase tracking-wide ${layer.accentText}`}>
-                      {layer.tag}
-                    </p>
-                    <p className="text-sm font-bold text-civic-ink dark:text-slate-100">
-                      {layer.title}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Layer Quick-Select Buttons (keyboard & pointer friendly) */}
+          {/* Layer Quick-Select Buttons */}
           <div
-            className="mt-4 hidden justify-center gap-2 md:flex"
+            className="mt-2 hidden justify-center gap-2 md:flex"
             role="tablist"
             aria-label="Select privacy architecture layer"
           >
@@ -224,7 +259,7 @@ export function PrivacyStack3D() {
           </div>
         </div>
 
-        {/* Right: Dynamic Specification Panel */}
+        {/* Right: Dynamic Specification Panel + Solid Visual Proof Strip */}
         <div className="lg:col-span-6">
           <div className="civic-neu-card p-6 sm:p-8">
             <div className="flex items-center gap-3">
@@ -246,6 +281,8 @@ export function PrivacyStack3D() {
             <p className="mt-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               {activeLayer.mechanism}
             </p>
+
+            <PrivacyProofStrip layer={activeLayer} />
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <div className="civic-neu-inset p-4">
