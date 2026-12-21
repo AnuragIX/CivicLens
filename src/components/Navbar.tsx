@@ -108,21 +108,36 @@ export function Navbar() {
           </Link>
         </nav>
 
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-drawer"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-civic-border text-civic-ink transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy md:hidden"
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
+        {/* Mobile quick admin shield + menu trigger */}
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/admin"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Admin Verification Console"
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy ${
+              isActive('/admin')
+                ? 'border-civic-navy bg-slate-100 text-civic-navy'
+                : 'border-civic-border text-civic-navy hover:bg-slate-50'
+            }`}
+          >
+            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-civic-border text-civic-ink transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Mobile drawer */}

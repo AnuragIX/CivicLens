@@ -460,8 +460,25 @@ export function ReportWizard() {
         </p>
       </header>
 
-      {/* 4-Step Progress Stepper */}
-      <nav aria-label="Reporting steps" className="mt-6">
+      {/* 4-Step Progress Stepper: compact pill on mobile, full grid on md+ */}
+      <div className="mt-5 space-y-2 md:hidden" aria-live="polite">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-civic-navy/15 bg-slate-100 px-3 py-1 text-xs font-bold text-civic-navy">
+            Step {step} of {STEPS.length} — {STEPS[step - 1]?.label}
+          </span>
+          <span className="font-mono text-[11px] font-semibold tabular-nums text-civic-subtle">
+            {Math.round((step / STEPS.length) * 100)}%
+          </span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+          <div
+            className="h-full rounded-full bg-civic-navy transition-all duration-300"
+            style={{ width: `${(step / STEPS.length) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      <nav aria-label="Reporting steps" className="mt-6 hidden md:block">
         <ol className="grid grid-cols-4 gap-2">
           {STEPS.map((item) => {
             const isCurrent = step === item.num;
@@ -469,7 +486,7 @@ export function ReportWizard() {
             return (
               <li
                 key={item.num}
-                className={`rounded-lg border px-2.5 py-2 text-center transition-colors sm:px-3 sm:py-2.5 ${
+                className={`rounded-lg border px-3 py-2.5 text-center transition-colors ${
                   isCurrent
                     ? 'border-civic-navy bg-civic-navy text-white'
                     : isDone
@@ -483,10 +500,7 @@ export function ReportWizard() {
                   ) : (
                     <span className="font-mono">{item.num}</span>
                   )}
-                  <span className="hidden sm:inline">{item.label}</span>
-                </div>
-                <div className="mt-0.5 text-[10px] font-medium sm:hidden">
-                  {item.label}
+                  <span>{item.label}</span>
                 </div>
               </li>
             );
@@ -954,27 +968,27 @@ export function ReportWizard() {
           </div>
         )}
 
-        {/* Navigation footer */}
+        {/* Navigation footer (comfortable full-width buttons on mobile) */}
         <div className="mt-7 flex items-center justify-between gap-3 border-t border-civic-border pt-5">
           {step > 1 ? (
             <button
               type="button"
               disabled={submitting}
               onClick={goBack}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-4 text-sm font-semibold text-civic-ink transition-colors hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-4 text-sm font-semibold text-civic-ink transition-colors hover:bg-slate-50 disabled:opacity-50 sm:min-h-[44px] sm:flex-none"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back</span>
             </button>
           ) : (
-            <span />
+            <span className="hidden sm:inline" />
           )}
 
           {step < 4 ? (
             <button
               type="button"
               onClick={goNext}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover"
+              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover sm:min-h-[44px] sm:flex-none"
             >
               <span>Next Step</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -984,7 +998,7 @@ export function ReportWizard() {
               type="button"
               disabled={submitting}
               onClick={() => void runFinalSubmit()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover disabled:opacity-60"
+              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover disabled:opacity-60 sm:min-h-[44px] sm:flex-none"
             >
               {submitting ? (
                 <>

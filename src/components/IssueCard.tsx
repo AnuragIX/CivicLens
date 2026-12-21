@@ -38,46 +38,46 @@ export function IssueCard({
   const issueHref = `/issue/${encodeURIComponent(report.tracking_id)}`;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-civic-border bg-civic-surface transition-colors hover:border-slate-300">
-      <Link
-        href={issueHref}
-        className={`relative block w-full overflow-hidden border-b border-civic-border bg-slate-100 ${
-          compact ? 'aspect-[16/9]' : 'aspect-[16/10]'
-        }`}
-      >
-        {report.image_data ? (
-          <img
-            src={report.image_data}
-            alt={report.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-xs text-civic-subtle">
-            No public photograph attached
+    <article className="civic-neu-card group flex flex-col justify-between p-4 sm:p-5">
+      <div>
+        <Link
+          href={issueHref}
+          className={`relative block w-full overflow-hidden rounded-[20px] bg-slate-200 shadow-inner ${
+            compact ? 'h-44' : 'aspect-[16/10]'
+          }`}
+        >
+          {report.image_data ? (
+            <img
+              src={report.image_data}
+              alt={report.title}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-xs font-medium text-slate-600">
+              No public photograph attached
+            </div>
+          )}
+
+          <div className="absolute left-2.5 right-2.5 top-2.5 flex flex-wrap items-center justify-between gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 shadow-sm">
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              <span>Human Verified</span>
+            </span>
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${getSeverityBadgeClasses(report.severity)}`}
+            >
+              {report.severity}
+            </span>
           </div>
-        )}
+        </Link>
 
-        <div className="absolute left-3 right-3 top-3 flex flex-wrap items-center justify-between gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-2.5 py-0.5 text-[11px] font-semibold text-civic-teal">
-            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-            <span>Human Verified</span>
-          </span>
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getSeverityBadgeClasses(report.severity)}`}
-          >
-            {report.severity}
-          </span>
-        </div>
-      </Link>
-
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-medium">
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-civic-navy">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span className="civic-neu-pill rounded-full px-2.5 py-1 font-semibold text-civic-ink">
             {report.category}
           </span>
           <span
-            className="font-mono tabular-nums text-civic-subtle"
+            className="font-mono font-medium tabular-nums text-slate-700"
             title={formatReportDate(report.created_at)}
           >
             {formatRelativeDate(report.created_at)}
@@ -85,23 +85,21 @@ export function IssueCard({
         </div>
 
         <Link href={issueHref} className="mt-2.5 block">
-          <h3 className="text-base font-semibold leading-snug text-civic-ink transition-colors group-hover:text-civic-navy">
+          <h3 className="line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover:text-civic-navy">
             {report.title}
           </h3>
         </Link>
 
-        {!compact && (
-          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-civic-muted">
-            {report.description}
-          </p>
-        )}
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-700">
+          {report.description}
+        </p>
 
-        <div className="mt-3 flex items-center gap-1.5 text-xs text-civic-subtle">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-civic-teal" aria-hidden="true" />
+        <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
           <span className="truncate">{report.locality}</span>
         </div>
 
-        <div className="mb-3 mt-2.5 flex flex-wrap items-center gap-2">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getProgressBadgeClasses(report.public_progress)}`}
           >
@@ -109,34 +107,36 @@ export function IssueCard({
             <span>{report.public_progress}</span>
           </span>
         </div>
+      </div>
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-civic-border pt-3">
-          <button
-            type="button"
-            disabled={isConfirmed || isConfirming}
-            onClick={() => onConfirm(report.id)}
-            aria-pressed={isConfirmed}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-              isConfirmed
-                ? 'cursor-default border-civic-teal-border bg-civic-teal-bg text-civic-teal'
-                : 'border-civic-border bg-civic-surface text-civic-ink hover:border-civic-navy hover:text-civic-navy'
-            }`}
-          >
-            <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isConfirmed ? 'Confirmed' : 'Also Affected'}</span>
-            <span className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
-              {report.upvotes}
-            </span>
-          </button>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-400/25 pt-3.5">
+        <button
+          type="button"
+          disabled={isConfirmed || isConfirming}
+          onClick={() => onConfirm(report.id)}
+          aria-pressed={isConfirmed}
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ${
+            isConfirmed
+              ? 'civic-neu-btn-confirmed cursor-default'
+              : 'civic-neu-btn'
+          }`}
+        >
+          <ThumbsUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{isConfirmed ? 'Confirmed' : 'Also Affected'}</span>
+          <span className="rounded-full bg-slate-900/10 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-civic-ink">
+            {report.upvotes}
+          </span>
+        </button>
 
-          <Link
-            href={issueHref}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-civic-navy transition-colors hover:bg-slate-50"
-          >
-            <span>Details</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </div>
+        <Link
+          href={issueHref}
+          className="civic-neu-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold"
+        >
+          <span>
+            Inspect<span className="hidden sm:inline"> Report</span>
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        </Link>
       </div>
     </article>
   );

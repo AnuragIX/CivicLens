@@ -13,13 +13,18 @@ import type { PublicCivicReport } from '@/lib/types';
 interface CivicMapProps {
   reports: PublicCivicReport[];
   className?: string;
+  outerClassName?: string;
 }
 
 const DEFAULT_INDIA_CENTER: [number, number] = [23.6, 82.8];
 const PRIVACY_ZONE_TOOLTIP =
   'Generalized public zone (~200m) to protect reporter privacy.';
 
-export function CivicMap({ reports, className = 'h-[440px]' }: CivicMapProps) {
+export function CivicMap({
+  reports,
+  className = 'h-[440px]',
+  outerClassName = '',
+}: CivicMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
   const layerGroupRef = useRef<import('leaflet').LayerGroup | null>(null);
@@ -205,7 +210,9 @@ export function CivicMap({ reports, className = 'h-[440px]' }: CivicMapProps) {
   }, [approvedReports, mapReady]);
 
   return (
-    <div className="relative isolate z-0 overflow-hidden rounded-xl border border-civic-border bg-civic-surface">
+    <div
+      className={`relative isolate z-0 flex flex-col overflow-hidden rounded-[28px] border border-civic-border bg-civic-surface shadow-sm ${outerClassName}`}
+    >
       <div
         ref={containerRef}
         className={`civic-map-grid w-full ${className}`}

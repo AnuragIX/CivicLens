@@ -108,19 +108,21 @@ export function TrackClient() {
         </button>
       </form>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-civic-subtle">
-        <span className="font-medium">Try Exhibition Sample IDs:</span>
-        {SAMPLE_IDS.map((sample) => (
-          <button
-            key={sample.id}
-            type="button"
-            onClick={() => void runLookup(sample.id)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-civic-border bg-civic-surface px-3 py-1 font-medium text-civic-navy transition-colors hover:border-civic-navy hover:bg-slate-50"
-          >
-            <span className="font-mono font-semibold">{sample.id}</span>
-            <span className="text-[11px] text-civic-subtle">({sample.label})</span>
-          </button>
-        ))}
+      <div className="mt-3 space-y-1.5 text-xs text-civic-subtle">
+        <span className="block font-medium">Try Exhibition Sample IDs:</span>
+        <div className="civic-thin-scroll flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+          {SAMPLE_IDS.map((sample) => (
+            <button
+              key={sample.id}
+              type="button"
+              onClick={() => void runLookup(sample.id)}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-civic-border bg-civic-surface px-3 py-1 font-medium text-civic-navy transition-colors hover:border-civic-navy hover:bg-slate-50"
+            >
+              <span className="font-mono font-semibold">{sample.id}</span>
+              <span className="text-[11px] text-civic-subtle">({sample.label})</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {searchedId && !loading && !result && (
