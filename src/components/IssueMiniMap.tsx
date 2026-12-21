@@ -121,19 +121,19 @@ export function IssueMiniMap({
   }, [publicLat, publicLng, locality, severity]);
 
   return (
-    <div className="relative isolate z-0 overflow-hidden rounded-xl border border-civic-border bg-civic-surface">
+    <div className="relative isolate z-0 overflow-hidden rounded-[16px] border border-slate-300/70 bg-white/60">
       <div
         ref={containerRef}
         className="civic-map-grid h-64 w-full sm:h-72"
         role="region"
         aria-label={`Generalized public map near ${locality}`}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-civic-border bg-civic-canvas px-3.5 py-2.5 text-xs text-civic-muted">
-        <span className="inline-flex items-center gap-1.5 font-medium text-civic-teal">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-300/70 bg-white/70 px-3.5 py-2.5 text-xs text-slate-700">
+        <span className="inline-flex items-center gap-1.5 font-medium text-teal-800">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Generalized ~200m zone — exact pin kept private</span>
         </span>
-        <span className="font-mono text-[11px] tabular-nums text-civic-subtle">
+        <span className="font-mono text-[11px] tabular-nums text-slate-600">
           {publicLat.toFixed(4)}° N, {publicLng.toFixed(4)}° E
         </span>
       </div>

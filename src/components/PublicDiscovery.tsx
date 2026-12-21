@@ -1,9 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   Building2,
   ChevronDown,
   ChevronUp,
@@ -13,13 +13,14 @@ import {
   List,
   Map as MapIcon,
   MapPin,
-  PlusCircle,
+  Plus,
   Search,
   ShieldCheck,
   SlidersHorizontal,
   SplitSquareHorizontal,
   X,
 } from 'lucide-react';
+import { CivicButton } from '@/components/CivicButton';
 import { IssueCard } from '@/components/IssueCard';
 import {
   confirmIssue,
@@ -186,34 +187,27 @@ export function PublicDiscovery() {
 
   const showMoreButton = hasOverflowReports && (
     <div className="pt-2 text-center">
-      <button
-        type="button"
+      <CivicButton
+        variant="slate"
+        size="md"
+        icon={showAllReports ? ChevronUp : ChevronDown}
         onClick={() => setShowAllReports((prev) => !prev)}
-        className="civic-neu-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-xs font-semibold"
       >
-        {showAllReports ? (
-          <>
-            <ChevronUp className="h-4 w-4" aria-hidden="true" />
-            <span>Show Less</span>
-          </>
-        ) : (
-          <>
-            <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            <span>Show More Reports ({hiddenCount} more)</span>
-          </>
-        )}
-      </button>
+        {showAllReports
+          ? 'Show Less'
+          : `Show More Reports (${hiddenCount})`}
+      </CivicButton>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
-      {/* Compact high-impact hero banner (tighter on mobile, preserved on desktop) */}
-      <section className="rounded-xl border border-civic-border bg-civic-surface p-4 sm:p-7">
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+      {/* Compact high-impact hero banner (neumorphic surface) */}
+      <section className="civic-neu-card p-5 sm:p-7">
         <div className="flex flex-col gap-4 md:gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-2 md:space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-civic-teal-border bg-civic-teal-bg px-2.5 py-0.5 text-[11px] font-semibold text-civic-teal md:px-3 md:py-1 md:text-xs">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800 md:text-xs">
+              <ShieldCheck className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
               <span>Evidence + Location + Community Awareness</span>
             </span>
 
@@ -221,7 +215,7 @@ export function PublicDiscovery() {
               Making Communities Visible. Making Civic Problems Matter.
             </h1>
 
-            <p className="text-xs leading-relaxed text-civic-muted sm:text-sm">
+            <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
               CivicLens combines{' '}
               <strong className="font-semibold text-civic-ink">
                 Evidence + Location + Community Awareness
@@ -232,29 +226,34 @@ export function PublicDiscovery() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row md:gap-2.5 lg:min-w-[230px] lg:flex-col">
-            <Link
+          <div className="flex flex-col gap-2.5 sm:flex-row lg:min-w-[260px] lg:flex-col">
+            <CivicButton
               href="/report"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-civic-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2"
+              variant="emerald"
+              size="lg"
+              icon={Plus}
+              className="w-full"
             >
-              <PlusCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Report a Civic Problem</span>
-            </Link>
-            <Link
+              Report a Civic Problem
+            </CivicButton>
+            <CivicButton
               href="/track"
-              className="hidden min-h-[44px] items-center justify-center gap-2 rounded-lg border border-civic-border bg-civic-surface px-5 py-2.5 text-sm font-semibold text-civic-ink transition-colors hover:bg-slate-50 sm:inline-flex"
+              variant="navy"
+              size="md"
+              icon={ArrowUpRight}
+              iconRotate
+              className="hidden w-full sm:inline-flex"
             >
-              <Search className="h-4 w-4 text-civic-muted" aria-hidden="true" />
-              <span>Track a Submission</span>
-            </Link>
+              Track a Submission
+            </CivicButton>
           </div>
         </div>
 
         {/* Live stat strip (compact 2x2 on mobile, 4-col on desktop) */}
-        <dl className="mt-4 grid grid-cols-2 gap-2.5 border-t border-civic-border pt-4 md:mt-6 md:gap-3 md:pt-5 lg:grid-cols-4">
-          <div className="rounded-lg border border-civic-border bg-civic-canvas px-3 py-2.5 md:px-3.5 md:py-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-civic-subtle md:text-xs">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-civic-teal" aria-hidden="true" />
+        <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-400/30 pt-5 md:mt-6 md:gap-4 lg:grid-cols-4">
+          <div className="civic-neu-card-sm px-3.5 py-3">
+            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 md:text-xs">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
               <span>Verified Issues</span>
             </dt>
             <dd className="mt-0.5 text-lg font-bold tabular-nums text-civic-ink md:mt-1 md:text-xl">
@@ -262,8 +261,8 @@ export function PublicDiscovery() {
             </dd>
           </div>
 
-          <div className="rounded-lg border border-civic-border bg-civic-canvas px-3 py-2.5 md:px-3.5 md:py-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-civic-subtle md:text-xs">
+          <div className="civic-neu-card-sm px-3.5 py-3">
+            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 md:text-xs">
               <Building2 className="h-3.5 w-3.5 shrink-0 text-civic-navy" aria-hidden="true" />
               <span>Cities Covered</span>
             </dt>
@@ -272,23 +271,23 @@ export function PublicDiscovery() {
             </dd>
           </div>
 
-          <div className="rounded-lg border border-civic-border bg-civic-canvas px-3 py-2.5 md:px-3.5 md:py-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-civic-subtle md:text-xs">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-civic-amber" aria-hidden="true" />
+          <div className="civic-neu-card-sm px-3.5 py-3">
+            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 md:text-xs">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
               <span>Pending Review</span>
             </dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-1 md:mt-1 md:gap-1.5">
               <span className="text-lg font-bold tabular-nums text-civic-ink md:text-xl">
                 {pendingCount === null ? '—' : pendingCount}
               </span>
-              <span className="text-[10px] font-medium text-civic-subtle md:text-[11px]">
+              <span className="text-[10px] font-medium text-slate-600 md:text-[11px]">
                 held privately
               </span>
             </dd>
           </div>
 
-          <div className="rounded-lg border border-civic-teal-border bg-civic-teal-bg px-3 py-2.5 md:px-3.5 md:py-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-civic-teal md:text-xs">
+          <div className="civic-neu-card-sm px-3.5 py-3 ring-1 ring-teal-600/25">
+            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800 md:text-xs">
               <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Privacy Status</span>
             </dt>
@@ -300,14 +299,14 @@ export function PublicDiscovery() {
       </section>
 
       {/* Mobile Search + Collapsible Filters Drawer (< md only) */}
-      <section className="mt-4 space-y-2.5 rounded-xl border border-civic-border bg-civic-surface p-3.5 md:hidden">
+      <section className="civic-neu-card mt-5 space-y-2.5 p-4 md:hidden">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <label htmlFor="civic-mobile-search" className="sr-only">
               Search verified issues
             </label>
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-civic-subtle"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
               aria-hidden="true"
             />
             <input
@@ -316,34 +315,31 @@ export function PublicDiscovery() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search locality or issue…"
-              className="min-h-[44px] w-full rounded-lg border border-civic-border bg-civic-canvas pl-9 pr-3 text-sm text-civic-ink placeholder:text-civic-subtle focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+              className="civic-neu-inset min-h-[44px] w-full border-0 pl-10 pr-3 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
             />
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+          <CivicButton
+            variant="amber"
+            size="sm"
+            icon={SlidersHorizontal}
+            filled={mobileFiltersOpen || activeFilterChipCount > 0}
             aria-expanded={mobileFiltersOpen}
-            className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
-              mobileFiltersOpen || activeFilterChipCount > 0
-                ? 'border-civic-navy bg-civic-navy text-white'
-                : 'border-civic-border bg-civic-surface text-civic-ink'
-            }`}
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            className="shrink-0"
           >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span>
-              Filters
-              {activeFilterChipCount > 0 ? ` (${activeFilterChipCount})` : ''}
-            </span>
-          </button>
+            {activeFilterChipCount > 0
+              ? `Filters (${activeFilterChipCount})`
+              : 'Filters'}
+          </CivicButton>
         </div>
 
         {mobileFiltersOpen && (
-          <div className="space-y-3 border-t border-civic-border pt-3">
+          <div className="space-y-3 border-t border-slate-400/30 pt-3">
             <div>
               <label
                 htmlFor="mobile-severity-filter"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-civic-subtle"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-700"
               >
                 Severity
               </label>
@@ -353,7 +349,7 @@ export function PublicDiscovery() {
                 onChange={(e) =>
                   setSelectedSeverity(e.target.value as ReportSeverity | 'All')
                 }
-                className="min-h-[44px] w-full rounded-lg border border-civic-border bg-civic-canvas px-3 text-xs font-semibold text-civic-ink focus:border-civic-navy focus:outline-none"
+                className="civic-neu-inset min-h-[44px] w-full border-0 px-3 text-xs font-semibold text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
               >
                 <option value="All">All Severities</option>
                 {REPORT_SEVERITIES.map((sev) => (
@@ -365,7 +361,7 @@ export function PublicDiscovery() {
             </div>
 
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-civic-subtle">
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-700">
                 Category
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -377,10 +373,10 @@ export function PublicDiscovery() {
                       type="button"
                       onClick={() => setSelectedCategory(cat)}
                       aria-pressed={active}
-                      className={`min-h-[40px] rounded-full border px-3 text-xs font-medium transition-colors ${
+                      className={`min-h-[40px] rounded-full px-3 text-xs font-semibold transition-colors ${
                         active
-                          ? 'border-civic-navy bg-civic-navy text-white'
-                          : 'border-civic-border bg-civic-canvas text-civic-muted'
+                          ? 'bg-civic-navy text-white shadow-sm'
+                          : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60'
                       }`}
                     >
                       {cat}
@@ -391,28 +387,29 @@ export function PublicDiscovery() {
             </div>
 
             {hasActiveFilters && (
-              <button
-                type="button"
+              <CivicButton
+                variant="amber"
+                size="sm"
+                icon={X}
                 onClick={clearFilters}
-                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1 rounded-lg border border-civic-border bg-civic-canvas text-xs font-semibold text-civic-navy"
+                className="w-full"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Clear All Filters</span>
-              </button>
+                Clear All Filters
+              </CivicButton>
             )}
           </div>
         )}
       </section>
 
       {/* Desktop Inline Filter Bar (md+ — preserved strictly) */}
-      <section className="mt-6 hidden rounded-xl border border-civic-border bg-civic-surface p-5 md:block">
+      <section className="civic-neu-card mt-6 hidden p-5 md:block">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <label htmlFor="civic-search-input" className="sr-only">
               Search verified issues by keyword, title, or locality
             </label>
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-civic-subtle"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
               aria-hidden="true"
             />
             <input
@@ -421,7 +418,7 @@ export function PublicDiscovery() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search title, locality, city, or Tracking ID…"
-              className="min-h-[44px] w-full rounded-lg border border-civic-border bg-civic-canvas pl-10 pr-4 text-sm text-civic-ink placeholder:text-civic-subtle focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+              className="civic-neu-inset min-h-[44px] w-full border-0 pl-10 pr-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
             />
           </div>
 
@@ -429,7 +426,7 @@ export function PublicDiscovery() {
             <div className="flex items-center gap-2">
               <label
                 htmlFor="severity-filter"
-                className="text-xs font-semibold text-civic-subtle"
+                className="text-xs font-semibold text-slate-700"
               >
                 Severity
               </label>
@@ -439,7 +436,7 @@ export function PublicDiscovery() {
                 onChange={(e) =>
                   setSelectedSeverity(e.target.value as ReportSeverity | 'All')
                 }
-                className="min-h-[44px] rounded-lg border border-civic-border bg-civic-surface px-3 text-xs font-semibold text-civic-ink focus:border-civic-navy focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+                className="civic-neu-inset min-h-[44px] border-0 px-3 text-xs font-semibold text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
               >
                 <option value="All">All Severities</option>
                 {REPORT_SEVERITIES.map((sev) => (
@@ -451,7 +448,7 @@ export function PublicDiscovery() {
             </div>
 
             <div
-              className="hidden rounded-lg border border-civic-border bg-civic-canvas p-1 lg:inline-flex"
+              className="civic-neu-inset hidden p-1 lg:inline-flex"
               role="group"
               aria-label="Choose discovery view layout"
             >
@@ -470,10 +467,10 @@ export function PublicDiscovery() {
                     type="button"
                     onClick={() => setViewMode(option.id)}
                     aria-pressed={active}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl px-3 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-civic-navy text-white'
-                        : 'text-civic-muted hover:text-civic-ink'
+                        ? 'bg-civic-navy text-white shadow-sm'
+                        : 'text-slate-700 hover:text-civic-ink'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -485,7 +482,7 @@ export function PublicDiscovery() {
           </div>
         </div>
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-civic-border pt-3.5">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-400/30 pt-3.5">
           <div
             className="flex flex-wrap gap-1.5"
             role="group"
@@ -499,10 +496,10 @@ export function PublicDiscovery() {
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
                   aria-pressed={active}
-                  className={`min-h-[40px] rounded-full border px-3 text-xs font-medium transition-colors ${
+                  className={`min-h-[40px] rounded-full px-3 text-xs font-semibold transition-colors ${
                     active
-                      ? 'border-civic-navy bg-civic-navy text-white'
-                      : 'border-civic-border bg-civic-surface text-civic-muted hover:border-slate-300 hover:text-civic-ink'
+                      ? 'bg-civic-navy text-white shadow-sm'
+                      : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60'
                   }`}
                 >
                   {cat}
@@ -512,34 +509,35 @@ export function PublicDiscovery() {
           </div>
 
           {hasActiveFilters && (
-            <button
-              type="button"
+            <CivicButton
+              variant="amber"
+              size="sm"
+              icon={X}
               onClick={clearFilters}
-              className="ml-auto inline-flex min-h-[40px] items-center gap-1 rounded-full px-3 text-xs font-semibold text-civic-navy hover:bg-slate-100"
+              className="ml-auto"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Clear Filters</span>
-            </button>
+              Clear Filters
+            </CivicButton>
           )}
         </div>
       </section>
 
       {/* Results header + Mobile/Tablet (< lg) Feed | Map 2-Tab Switcher */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 md:mt-6">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold tracking-tight text-civic-ink">
             Verified Public Issues{' '}
-            <span className="ml-1 font-mono text-sm font-medium tabular-nums text-civic-subtle">
+            <span className="ml-1 font-mono text-sm font-semibold tabular-nums text-civic-navy">
               ({loading ? '…' : filteredReports.length})
             </span>
           </h2>
-          <p className="text-xs text-civic-subtle">
+          <p className="text-xs text-slate-700">
             Approved reports only · exact pins remain private to moderators
           </p>
         </div>
 
         <div
-          className="inline-flex w-full rounded-xl border border-civic-border bg-civic-surface p-1 lg:hidden"
+          className="civic-neu-inset inline-flex w-full p-1 lg:hidden"
           role="tablist"
           aria-label="Mobile view switcher"
         >
@@ -548,10 +546,10 @@ export function PublicDiscovery() {
             role="tab"
             aria-selected={mobileTab === 'feed'}
             onClick={() => setMobileTab('feed')}
-            className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl text-xs font-semibold transition-colors ${
               mobileTab === 'feed'
-                ? 'bg-civic-navy text-white'
-                : 'text-civic-muted hover:text-civic-ink'
+                ? 'bg-civic-navy text-white shadow-sm'
+                : 'text-slate-700 hover:text-civic-ink'
             }`}
           >
             <List className="h-4 w-4" aria-hidden="true" />
@@ -562,10 +560,10 @@ export function PublicDiscovery() {
             role="tab"
             aria-selected={mobileTab === 'map'}
             onClick={() => setMobileTab('map')}
-            className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl text-xs font-semibold transition-colors ${
               mobileTab === 'map'
-                ? 'bg-civic-navy text-white'
-                : 'text-civic-muted hover:text-civic-ink'
+                ? 'bg-civic-navy text-white shadow-sm'
+                : 'text-slate-700 hover:text-civic-ink'
             }`}
           >
             <MapIcon className="h-4 w-4" aria-hidden="true" />
@@ -575,43 +573,47 @@ export function PublicDiscovery() {
       </div>
 
       {/* Discovery Views */}
-      <section className="mt-4">
+      <section className="mt-5">
         {loading || isLgScreen === null ? (
-          <div className="civic-neu-stage p-6 sm:p-8">
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="civic-neu-card h-80 animate-pulse"
-                />
-              ))}
-            </div>
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="civic-neu-card h-80 animate-pulse"
+              />
+            ))}
           </div>
         ) : !isLgScreen ? (
           /* Mobile & Tablet (< 1024px): clean single-pane Feed or Map */
           mobileTab === 'map' ? (
-            <CivicMap
-              reports={filteredReports}
-              className="h-[440px] sm:h-[520px]"
-            />
+            <div className="civic-neu-card p-3 sm:p-4">
+              <CivicMap
+                reports={filteredReports}
+                outerClassName="border-0 shadow-none rounded-[22px]"
+                className="h-[420px] sm:h-[500px]"
+              />
+            </div>
           ) : filteredReports.length === 0 ? (
-            <div className="rounded-2xl border border-civic-border bg-civic-surface p-8 text-center">
+            <div className="civic-neu-card p-8 text-center">
               <p className="text-sm font-semibold text-civic-ink">
                 No verified issues match your current search or filters.
               </p>
-              <p className="mt-1 text-xs text-civic-subtle">
+              <p className="mt-1 text-xs text-slate-700">
                 Try clearing a filter or broadening your keyword search.
               </p>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-civic-navy px-4 text-xs font-semibold text-white hover:bg-civic-navy-hover"
-              >
-                Reset All Filters
-              </button>
+              <div className="mt-4 flex justify-center">
+                <CivicButton
+                  variant="amber"
+                  size="md"
+                  icon={X}
+                  onClick={clearFilters}
+                >
+                  Reset All Filters
+                </CivicButton>
+              </div>
             </div>
           ) : (
-            <div className="civic-neu-stage space-y-8 px-6 py-7 sm:p-8">
+            <div className="space-y-8 py-2">
               <div className="grid gap-8 sm:grid-cols-2">
                 {visibleReports.map((report) => (
                   <IssueCard
@@ -627,41 +629,48 @@ export function PublicDiscovery() {
             </div>
           )
         ) : viewMode === 'map' ? (
-          /* Desktop Map Only */
-          <CivicMap
-            reports={filteredReports}
-            outerClassName="h-[640px]"
-            className="min-h-0 flex-1"
-          />
+          /* Desktop Map Only inside Neumorphic frame */
+          <div className="civic-neu-card h-[640px] p-3">
+            <CivicMap
+              reports={filteredReports}
+              outerClassName="h-full border-0 shadow-none rounded-[22px]"
+              className="min-h-0 flex-1"
+            />
+          </div>
         ) : filteredReports.length === 0 ? (
           /* Desktop Empty State */
-          <div className="space-y-4">
+          <div className="space-y-6">
             {viewMode === 'split' && (
-              <CivicMap
-                reports={[]}
-                outerClassName="h-[340px]"
-                className="min-h-0 flex-1"
-              />
+              <div className="civic-neu-card h-[340px] p-3">
+                <CivicMap
+                  reports={[]}
+                  outerClassName="h-full border-0 shadow-none rounded-[22px]"
+                  className="min-h-0 flex-1"
+                />
+              </div>
             )}
-            <div className="rounded-xl border border-civic-border bg-civic-surface p-10 text-center">
+            <div className="civic-neu-card p-10 text-center">
               <p className="text-sm font-semibold text-civic-ink">
                 No verified issues match your current search or filters.
               </p>
-              <p className="mt-1 text-xs text-civic-subtle">
+              <p className="mt-1 text-xs text-slate-700">
                 Try clearing a filter or broadening your keyword search.
               </p>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-civic-navy px-4 text-xs font-semibold text-white hover:bg-civic-navy-hover"
-              >
-                Reset All Filters
-              </button>
+              <div className="mt-5 flex justify-center">
+                <CivicButton
+                  variant="amber"
+                  size="md"
+                  icon={X}
+                  onClick={clearFilters}
+                >
+                  Reset All Filters
+                </CivicButton>
+              </div>
             </div>
           </div>
         ) : viewMode === 'grid' ? (
-          /* Desktop Grid View inside generous Neumorphic stage */
-          <div className="civic-neu-stage space-y-8 p-8">
+          /* Desktop Grid View directly on soft neutral canvas */
+          <div className="space-y-8 py-2">
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {visibleReports.map((report) => (
                 <IssueCard
@@ -677,18 +686,20 @@ export function PublicDiscovery() {
           </div>
         ) : (
           /* Desktop Split View: Map and List STRICTLY height-locked to 640px */
-          <div className="grid items-stretch gap-6 lg:grid-cols-12">
+          <div className="grid items-stretch gap-7 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <CivicMap
-                reports={filteredReports}
-                outerClassName="h-[640px]"
-                className="min-h-0 flex-1"
-              />
+              <div className="civic-neu-card h-[640px] p-3">
+                <CivicMap
+                  reports={filteredReports}
+                  outerClassName="h-full border-0 shadow-none rounded-[22px]"
+                  className="min-h-0 flex-1"
+                />
+              </div>
             </div>
 
-            <div className="civic-neu-stage flex h-[640px] flex-col overflow-hidden lg:col-span-5">
+            <div className="civic-neu-card flex h-[640px] flex-col overflow-hidden lg:col-span-5">
               {/* Pinned top mini-header */}
-              <div className="flex shrink-0 items-center justify-between border-b border-slate-300/70 px-6 py-4">
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-400/30 px-6 py-4">
                 <h3 className="text-sm font-bold text-civic-ink">
                   Verified Reports{' '}
                   <span className="font-mono text-xs font-semibold tabular-nums text-civic-navy">
@@ -700,7 +711,7 @@ export function PublicDiscovery() {
                 </span>
               </div>
 
-              {/* Independently scrollable viewport with generous padding for unclipped 15px shadows */}
+              {/* Independently scrollable viewport with generous padding for unclipped shadows */}
               <div className="civic-thin-scroll flex-1 space-y-8 overflow-y-auto px-8 py-8">
                 {visibleReports.map((report) => (
                   <IssueCard

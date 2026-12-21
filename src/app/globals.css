@@ -5,13 +5,13 @@
 @layer base {
   html,
   body {
-    background-color: #f8fafc;
+    background-color: #e6e8ec;
     color: #0f172a;
     overflow-x: hidden;
   }
 
   * {
-    border-color: #e2e8f0;
+    border-color: #d5d9df;
   }
 }
 
@@ -19,7 +19,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Uiverse Neumorphic Civic Card System */
+/* ============================================================================
+   Site-Wide Uiverse Neumorphic Surface & Card System
+   ============================================================================ */
 .civic-neu-stage {
   background: #e6e8ec;
   border-radius: 32px;
@@ -39,8 +41,20 @@
     box-shadow 220ms ease;
 }
 
+.civic-neu-card-interactive {
+  width: 100%;
+  border-radius: 30px;
+  background: #e0e0e0;
+  box-shadow:
+    15px 15px 30px #bebebe,
+    -15px -15px 30px #ffffff;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .civic-neu-card:hover {
+  .civic-neu-card-interactive:hover {
     transform: translateY(-2px);
     box-shadow:
       18px 18px 36px #b8b8b8,
@@ -48,11 +62,27 @@
   }
 }
 
-.civic-neu-card:active {
+.civic-neu-card-interactive:active {
   transform: scale(0.992);
   box-shadow:
     8px 8px 18px #bebebe,
     -8px -8px 18px #ffffff;
+}
+
+.civic-neu-card-sm {
+  border-radius: 22px;
+  background: #e0e0e0;
+  box-shadow:
+    8px 8px 18px #bebebe,
+    -8px -8px 18px #ffffff;
+}
+
+.civic-neu-inset {
+  border-radius: 20px;
+  background: #e4e6ea;
+  box-shadow:
+    inset 5px 5px 10px #c5c7cb,
+    inset -5px -5px 10px #ffffff;
 }
 
 .civic-neu-pill {
@@ -63,64 +93,10 @@
     inset -3px -3px 6px #ffffff;
 }
 
-.civic-neu-btn {
-  background: #e0e0e0;
-  color: #0f172a;
-  box-shadow:
-    5px 5px 10px #bebebe,
-    -5px -5px 10px #ffffff;
-  transition:
-    box-shadow 180ms ease,
-    transform 150ms ease,
-    background-color 180ms ease,
-    color 180ms ease;
-}
-
-.civic-neu-btn:hover:not(:disabled) {
-  background: #e8e8e8;
-  box-shadow:
-    6px 6px 12px #b6b6b6,
-    -6px -6px 12px #ffffff;
-}
-
-.civic-neu-btn:active:not(:disabled) {
-  box-shadow:
-    inset 4px 4px 8px #bebebe,
-    inset -4px -4px 8px #ffffff;
-}
-
-.civic-neu-btn-confirmed {
-  background: #e0e0e0;
-  color: #0f766e;
-  box-shadow:
-    inset 4px 4px 8px #bebebe,
-    inset -4px -4px 8px #ffffff;
-}
-
-.civic-neu-btn-primary {
-  background: #1e3a5f;
-  color: #ffffff;
-  box-shadow:
-    5px 5px 10px #bebebe,
-    -4px -4px 8px #ffffff;
-  transition:
-    background-color 180ms ease,
-    transform 150ms ease,
-    box-shadow 180ms ease;
-}
-
-.civic-neu-btn-primary:hover {
-  background: #162d4b;
-}
-
-.civic-neu-btn-primary:active {
-  transform: scale(0.98);
-}
-
 /* Sleek thin scrollbar for bounded report panels and horizontal chips */
 .civic-thin-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #b4bcc7 transparent;
+  scrollbar-color: #aeb6c2 transparent;
 }
 
 .civic-thin-scroll::-webkit-scrollbar {
@@ -134,12 +110,12 @@
 }
 
 .civic-thin-scroll::-webkit-scrollbar-thumb {
-  background-color: #b4bcc7;
+  background-color: #aeb6c2;
   border-radius: 999px;
 }
 
 .civic-thin-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #94a3b8;
+  background-color: #8f98a6;
 }
 
 /* Subtle architectural grid fallback if OpenStreetMap tiles fail offline */

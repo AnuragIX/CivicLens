@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
@@ -20,7 +19,10 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  Unlock,
+  X,
 } from 'lucide-react';
+import { CivicButton } from '@/components/CivicButton';
 import {
   formatTimestamp,
   getProgressBadgeClasses,
@@ -100,36 +102,36 @@ function getAiVerdictMeta(verdict: AiVerdict): {
 
 function AuditTrailDrawer({ entries }: { entries: AuditLogEntry[] }) {
   return (
-    <details className="group border-t border-civic-border pt-3">
-      <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between rounded-lg px-2 text-xs font-semibold text-civic-navy hover:bg-slate-50">
+    <details className="group border-t border-slate-400/30 pt-3">
+      <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between rounded-2xl px-2.5 text-xs font-semibold text-civic-navy hover:bg-slate-300/40">
         <span className="inline-flex items-center gap-1.5">
-          <History className="h-3.5 w-3.5 text-civic-muted" aria-hidden="true" />
+          <History className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
           <span>Audit Trail ({entries.length})</span>
         </span>
         <ChevronDown
-          className="h-4 w-4 text-civic-subtle transition-transform group-open:rotate-180"
+          className="h-4 w-4 text-slate-600 transition-transform group-open:rotate-180"
           aria-hidden="true"
         />
       </summary>
-      <ol className="mt-2 space-y-2 rounded-lg border border-civic-border bg-civic-canvas p-3">
+      <ol className="civic-neu-inset mt-2 space-y-2 p-3.5">
         {entries.map((entry, idx) => (
           <li
             key={`${entry.timestamp}-${idx}`}
-            className="flex flex-col gap-0.5 border-b border-civic-border pb-2 text-xs last:border-b-0 last:pb-0"
+            className="flex flex-col gap-0.5 border-b border-slate-400/25 pb-2 text-xs last:border-b-0 last:pb-0"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold text-civic-ink">
                 {entry.action}{' '}
-                <span className="rounded bg-civic-surface px-1.5 py-0.5 text-[10px] font-medium text-civic-subtle border border-civic-border">
+                <span className="rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
                   {entry.actor}
                 </span>
               </span>
-              <span className="font-mono text-[10px] tabular-nums text-civic-subtle">
+              <span className="font-mono text-[10px] tabular-nums text-slate-600">
                 {formatTimestamp(entry.timestamp)}
               </span>
             </div>
             {entry.note && (
-              <p className="text-[11px] leading-relaxed text-civic-muted">
+              <p className="text-[11px] leading-relaxed text-slate-700">
                 {entry.note}
               </p>
             )}
@@ -177,13 +179,13 @@ function PendingReviewCard({
   };
 
   return (
-    <article className="rounded-xl border border-civic-border bg-civic-surface p-4 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-civic-border pb-3">
+    <article className="civic-neu-card p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/30 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs font-bold tabular-nums text-civic-navy">
             {report.tracking_id}
           </span>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-civic-navy">
+          <span className="civic-neu-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-civic-navy">
             {report.category}
           </span>
           <span
@@ -192,7 +194,7 @@ function PendingReviewCard({
             {report.severity} Priority
           </span>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg px-2.5 py-0.5 text-[11px] font-semibold text-civic-amber">
+        <span className="inline-flex items-center gap-1 rounded-full border border-civic-amber-border bg-civic-amber-bg px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
           <Clock className="h-3 w-3" aria-hidden="true" />
           <span>Pending Human Review</span>
         </span>
@@ -201,7 +203,7 @@ function PendingReviewCard({
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Private Evidence + Comparison Map */}
         <div className="space-y-4 lg:col-span-6">
-          <div className="relative overflow-hidden rounded-xl border border-civic-border bg-slate-100">
+          <div className="relative overflow-hidden rounded-[22px] bg-slate-200 shadow-inner">
             {report.image_data ? (
               <img
                 src={report.image_data}
@@ -209,11 +211,11 @@ function PendingReviewCard({
                 className="max-h-72 w-full object-cover"
               />
             ) : (
-              <div className="flex h-48 items-center justify-center text-xs text-civic-subtle">
+              <div className="flex h-48 items-center justify-center text-xs text-slate-600">
                 No photographic evidence attached
               </div>
             )}
-            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-2.5 py-0.5 text-[11px] font-semibold text-civic-teal">
+            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-civic-teal-border bg-civic-teal-bg/95 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" />
               <span>EXIF Stripped on Device</span>
             </span>
@@ -221,19 +223,19 @@ function PendingReviewCard({
 
           <div className="space-y-1.5">
             <h3 className="text-lg font-bold text-civic-ink">{report.title}</h3>
-            <p className="text-sm leading-relaxed text-civic-muted">
+            <p className="text-sm leading-relaxed text-slate-700">
               {report.description}
             </p>
-            <p className="flex items-center gap-1.5 pt-1 text-xs text-civic-subtle">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-civic-teal" aria-hidden="true" />
+            <p className="flex items-center gap-1.5 pt-1 text-xs text-slate-600">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
               <span>
                 {report.locality} ({report.city}, {report.state})
               </span>
             </p>
           </div>
 
-          <div>
-            <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-civic-subtle">
+          <div className="civic-neu-inset p-3.5">
+            <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-700">
               Exact vs. Public Privacy Comparison
             </h4>
             <AdminComparisonMap
@@ -248,13 +250,13 @@ function PendingReviewCard({
 
         {/* Right: Advisory AI Screening + Human Decision Controls */}
         <div className="flex flex-col gap-4 lg:col-span-6">
-          <div className="rounded-xl border border-civic-border bg-civic-canvas p-4">
+          <div className="civic-neu-inset p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-civic-ink">
                 <Sparkles className="h-3.5 w-3.5 text-civic-navy" aria-hidden="true" />
                 <span>Advisory AI Pre-Screening</span>
               </span>
-              <span className="rounded-full border border-civic-border bg-civic-surface px-2.5 py-0.5 text-[10px] font-semibold text-civic-muted">
+              <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">
                 {modeLabel}
               </span>
             </div>
@@ -266,17 +268,17 @@ function PendingReviewCard({
                 <VerdictIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{aiMeta.label}</span>
               </span>
-              <span className="rounded-full border border-civic-border bg-civic-surface px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-civic-ink">
+              <span className="rounded-full bg-white/75 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-civic-ink">
                 Confidence: {confidenceText}
               </span>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-civic-muted">
+            <p className="mt-3 text-xs leading-relaxed text-slate-700">
               {report.ai_screening.summary}
             </p>
 
             {report.ai_screening.flags.length > 0 ? (
-              <ul className="mt-3 space-y-1 rounded-lg border border-civic-border bg-civic-surface p-3 text-xs text-civic-ink">
+              <ul className="mt-3 space-y-1 rounded-2xl border border-slate-300/70 bg-white/60 p-3 text-xs text-civic-ink">
                 {report.ai_screening.flags.map((flag, i) => (
                   <li key={`${flag}-${i}`} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-civic-crimson" aria-hidden="true" />
@@ -285,12 +287,12 @@ function PendingReviewCard({
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 rounded-lg border border-civic-teal-border/60 bg-civic-teal-bg/60 px-3 py-2 text-xs font-medium text-civic-teal">
+              <p className="mt-3 rounded-2xl border border-civic-teal-border/70 bg-civic-teal-bg/80 px-3 py-2 text-xs font-medium text-teal-800">
                 No automated warning flags raised.
               </p>
             )}
 
-            <div className="mt-3 flex items-start gap-2 rounded-lg border border-civic-amber-border bg-civic-amber-bg px-3 py-2 text-[11px] leading-relaxed text-civic-ink">
+            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-civic-amber-border bg-civic-amber-bg px-3 py-2 text-[11px] leading-relaxed text-civic-ink">
               <AlertTriangle
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-civic-amber"
                 aria-hidden="true"
@@ -303,10 +305,10 @@ function PendingReviewCard({
           </div>
 
           {/* Approve & Publish box */}
-          <div className="rounded-xl border border-civic-teal-border bg-civic-teal-bg/40 p-4">
+          <div className="civic-neu-inset p-4 ring-1 ring-emerald-600/25">
             <label
               htmlFor={`note-${report.id}`}
-              className="block text-xs font-semibold text-civic-ink"
+              className="block text-xs font-bold text-civic-ink"
             >
               Moderator Approval Note (Optional)
             </label>
@@ -316,42 +318,39 @@ function PendingReviewCard({
               value={adminNote}
               onChange={(e) => setAdminNote(e.target.value)}
               placeholder="e.g. Visible road hazard confirmed; safe for public map"
-              className="mt-1.5 min-h-[42px] w-full rounded-lg border border-civic-border bg-civic-surface px-3 text-xs text-civic-ink placeholder:text-civic-subtle focus:border-civic-teal focus:outline-none focus:ring-2 focus:ring-civic-teal/20"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300/80 bg-white/85 px-3 text-xs text-civic-ink placeholder:text-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
-            <button
-              type="button"
-              disabled={busy}
+            <CivicButton
+              variant="emerald"
+              size="md"
+              icon={CheckCircle2}
+              loading={busy}
               onClick={() => void onApprove(report.id, adminNote)}
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-civic-teal px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-700 disabled:opacity-60"
+              className="mt-3 w-full"
             >
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>{busy ? 'Processing…' : 'Approve & Publish'}</span>
-            </button>
+              {busy ? 'Processing…' : 'Approve & Publish'}
+            </CivicButton>
           </div>
 
           {/* Expandable Reject & Purge panel */}
-          <div className="rounded-xl border border-civic-crimson-border/80 bg-civic-crimson-bg/40 p-4">
-            <button
-              type="button"
+          <div className="civic-neu-inset p-4 ring-1 ring-red-600/25">
+            <CivicButton
+              variant="crimson"
+              size="md"
+              icon={Trash2}
+              filled={rejectOpen}
+              aria-expanded={rejectOpen}
               onClick={() => {
                 setRejectOpen((prev) => !prev);
                 setRejectError(null);
               }}
-              aria-expanded={rejectOpen}
-              className="inline-flex min-h-[40px] w-full items-center justify-between text-sm font-semibold text-civic-crimson"
+              className="w-full"
             >
-              <span className="inline-flex items-center gap-2">
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                <span>Reject &amp; Purge Evidence</span>
-              </span>
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${rejectOpen ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
-            </button>
+              Reject &amp; Purge Evidence
+            </CivicButton>
 
             {rejectOpen && (
-              <div className="mt-3 space-y-3 border-t border-civic-crimson-border/60 pt-3">
+              <div className="mt-3 space-y-3 border-t border-slate-400/30 pt-3">
                 <p className="text-[11px] font-medium text-civic-ink">
                   Select a quick-pick reason or write your own. Rejecting{' '}
                   <strong>permanently deletes the photo</strong> (
@@ -372,7 +371,7 @@ function PendingReviewCard({
                         className={`rounded-full border px-2.5 py-1 text-left text-[11px] font-medium transition-colors ${
                           active
                             ? 'border-civic-crimson bg-civic-crimson text-white'
-                            : 'border-civic-crimson-border bg-civic-surface text-civic-crimson hover:bg-red-50'
+                            : 'border-civic-crimson-border bg-white/80 text-civic-crimson hover:bg-red-50'
                         }`}
                       >
                         {chip}
@@ -397,7 +396,7 @@ function PendingReviewCard({
                       setRejectError(null);
                     }}
                     placeholder="Enter reason for rejection & evidence purge…"
-                    className="min-h-[42px] w-full rounded-lg border border-civic-crimson-border bg-civic-surface px-3 text-xs text-civic-ink placeholder:text-civic-subtle focus:border-civic-crimson focus:outline-none focus:ring-2 focus:ring-civic-crimson/20"
+                    className="min-h-[44px] w-full rounded-xl border border-civic-crimson-border bg-white/85 px-3 text-xs text-civic-ink placeholder:text-slate-500 focus:border-civic-crimson focus:outline-none focus:ring-2 focus:ring-civic-crimson/20"
                   />
                 </div>
 
@@ -407,17 +406,30 @@ function PendingReviewCard({
                   </p>
                 )}
 
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleRejectSubmit()}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-civic-crimson px-4 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {busy ? 'Purging…' : 'Confirm Reject & Permanently Purge'}
-                  </span>
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <CivicButton
+                    variant="crimson"
+                    size="md"
+                    icon={Trash2}
+                    loading={busy}
+                    onClick={() => void handleRejectSubmit()}
+                    className="flex-1"
+                  >
+                    {busy ? 'Purging…' : 'Confirm Purge'}
+                  </CivicButton>
+                  <CivicButton
+                    variant="slate"
+                    size="md"
+                    icon={X}
+                    disabled={busy}
+                    onClick={() => {
+                      setRejectOpen(false);
+                      setRejectError(null);
+                    }}
+                  >
+                    Cancel
+                  </CivicButton>
+                </div>
               </div>
             )}
           </div>
@@ -597,7 +609,7 @@ export function AdminConsole() {
   if (!hydrated) {
     return (
       <div className="mx-auto max-w-md px-4 py-20">
-        <div className="h-72 animate-pulse rounded-xl border border-civic-border bg-civic-surface" />
+        <div className="civic-neu-card h-72 animate-pulse" />
       </div>
     );
   }
@@ -606,15 +618,15 @@ export function AdminConsole() {
   if (!unlocked) {
     return (
       <div className="mx-auto max-w-md px-4 py-14 sm:py-20">
-        <section className="rounded-xl border border-civic-border bg-civic-surface p-6 text-center sm:p-8">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-civic-border bg-civic-canvas text-civic-navy">
+        <section className="civic-neu-card p-6 text-center sm:p-8">
+          <div className="civic-neu-inset mx-auto flex h-12 w-12 items-center justify-center rounded-full text-civic-navy">
             <KeyRound className="h-6 w-6" aria-hidden="true" />
           </div>
 
           <h1 className="mt-4 text-xl font-bold text-civic-ink">
             Admin Verification Console
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-civic-muted">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
             Private moderation queue showing exact coordinates and unapproved
             photographic evidence.
           </p>
@@ -640,7 +652,7 @@ export function AdminConsole() {
                   setPinError(null);
                 }}
                 placeholder={IS_FOUR_DIGIT_PIN ? '••••' : 'Enter team passcode'}
-                className={`min-h-[52px] w-full rounded-lg border border-civic-border bg-civic-canvas px-4 text-center font-mono text-civic-ink placeholder:text-slate-300 focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15 ${
+                className={`civic-neu-inset min-h-[52px] w-full border-0 px-4 text-center font-mono text-civic-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-civic-navy/25 ${
                   IS_FOUR_DIGIT_PIN ? 'text-2xl tracking-[0.5em]' : 'text-sm tracking-normal'
                 }`}
               />
@@ -649,22 +661,24 @@ export function AdminConsole() {
             {pinError && (
               <p
                 role="alert"
-                className="rounded-lg border border-civic-crimson-border bg-civic-crimson-bg px-3 py-2 text-xs font-medium text-civic-crimson"
+                className="rounded-2xl border border-civic-crimson-border bg-civic-crimson-bg px-3 py-2 text-xs font-medium text-civic-crimson"
               >
                 {pinError}
               </p>
             )}
 
-            <button
+            <CivicButton
               type="submit"
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-civic-navy px-4 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover"
+              variant="navy"
+              size="md"
+              icon={Unlock}
+              className="w-full"
             >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Unlock Console</span>
-            </button>
+              Unlock Console
+            </CivicButton>
           </form>
 
-          <p className="mt-4 text-xs text-civic-subtle">
+          <p className="mt-4 text-xs text-slate-600">
             Exhibition Moderator Access — Enter 4-digit team PIN.
           </p>
         </section>
@@ -675,69 +689,72 @@ export function AdminConsole() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Header & Utility Bar */}
-      <header className="flex flex-col gap-4 rounded-xl border border-civic-border bg-civic-surface p-5 lg:flex-row lg:items-center lg:justify-between">
+      <header className="civic-neu-card flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-civic-teal-border bg-civic-teal-bg px-2.5 py-0.5 text-[11px] font-semibold text-civic-teal">
+          <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-teal-800">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Human Verification Console · Unlocked</span>
           </span>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-civic-ink">
+          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-civic-ink">
             Moderation &amp; Privacy Review Queue
           </h1>
-          <p className="mt-0.5 text-xs text-civic-muted">
+          <p className="mt-0.5 text-xs text-slate-700">
             Inspect evidence, compare exact vs. generalized coordinates, and
             approve or permanently purge submissions.
           </p>
         </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-          <Link
+        <div className="flex flex-wrap items-center gap-2.5">
+          <CivicButton
             href="/admin/qr-sheet"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-navy bg-civic-navy px-3.5 text-xs font-semibold text-white transition-colors hover:bg-civic-navy-hover"
+            variant="navy"
+            size="sm"
+            icon={Printer}
           >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Print Diorama QR Sheet</span>
-          </Link>
+            Print Diorama QR Sheet
+          </CivicButton>
 
           {!resetConfirmOpen ? (
-            <button
-              type="button"
+            <CivicButton
+              variant="amber"
+              size="sm"
+              icon={RotateCcw}
               onClick={() => setResetConfirmOpen(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-ink transition-colors hover:bg-slate-50"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset Exhibition Demo Data</span>
-            </button>
+              Reset Exhibition Demo Data
+            </CivicButton>
           ) : (
-            <div className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-civic-amber-border bg-civic-amber-bg px-2.5 py-1.5">
-              <span className="text-[11px] font-semibold text-civic-ink">
+            <div className="civic-neu-inset inline-flex flex-wrap items-center gap-2 px-3 py-2">
+              <span className="text-[11px] font-bold text-civic-ink">
                 Restore 8 seeds?
               </span>
-              <button
-                type="button"
+              <CivicButton
+                variant="crimson"
+                size="sm"
+                icon={RotateCcw}
                 onClick={() => void handleConfirmReset()}
-                className="min-h-[36px] rounded-md bg-civic-crimson px-2.5 text-[11px] font-semibold text-white hover:bg-red-700"
               >
                 Confirm Reset
-              </button>
-              <button
-                type="button"
+              </CivicButton>
+              <CivicButton
+                variant="slate"
+                size="sm"
+                icon={X}
                 onClick={() => setResetConfirmOpen(false)}
-                className="min-h-[36px] rounded-md border border-civic-border bg-civic-surface px-2.5 text-[11px] font-medium text-civic-ink hover:bg-slate-50"
               >
                 Cancel
-              </button>
+              </CivicButton>
             </div>
           )}
 
-          <button
-            type="button"
+          <CivicButton
+            variant="crimson"
+            size="sm"
+            icon={Lock}
             onClick={handleLock}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-canvas px-3.5 text-xs font-semibold text-civic-muted transition-colors hover:bg-slate-100 hover:text-civic-ink"
           >
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Lock Console</span>
-          </button>
+            Lock Console
+          </CivicButton>
         </div>
       </header>
 
@@ -745,10 +762,10 @@ export function AdminConsole() {
       {toast && (
         <div
           role="status"
-          className={`mt-4 flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-xs font-semibold ${
+          className={`mt-5 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-semibold ${
             toast.kind === 'danger'
               ? 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson'
-              : 'border-civic-teal-border bg-civic-teal-bg text-civic-teal'
+              : 'border-civic-teal-border bg-civic-teal-bg text-teal-800'
           }`}
         >
           <span>{toast.text}</span>
@@ -763,24 +780,24 @@ export function AdminConsole() {
       )}
 
       {/* Live Summary Strip */}
-      <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-civic-amber-border bg-civic-amber-bg p-4">
-          <dt className="text-xs font-semibold text-civic-amber">
+      <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="civic-neu-card-sm p-4 ring-1 ring-amber-600/25">
+          <dt className="text-xs font-semibold text-amber-800">
             Pending Review
           </dt>
           <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink">
             {loading ? '—' : pendingReports.length}
           </dd>
         </div>
-        <div className="rounded-xl border border-civic-teal-border bg-civic-teal-bg p-4">
-          <dt className="text-xs font-semibold text-civic-teal">
+        <div className="civic-neu-card-sm p-4 ring-1 ring-teal-600/25">
+          <dt className="text-xs font-semibold text-teal-800">
             Approved &amp; Live
           </dt>
           <dd className="mt-1 text-2xl font-bold tabular-nums text-civic-ink">
             {loading ? '—' : approvedReports.length}
           </dd>
         </div>
-        <div className="rounded-xl border border-civic-crimson-border bg-civic-crimson-bg p-4">
+        <div className="civic-neu-card-sm p-4 ring-1 ring-red-600/25">
           <dt className="text-xs font-semibold text-civic-crimson">
             Rejected &amp; Purged
           </dt>
@@ -788,13 +805,13 @@ export function AdminConsole() {
             {loading ? '—' : rejectedReports.length}
           </dd>
         </div>
-        <div className="rounded-xl border border-civic-border bg-civic-surface p-4">
+        <div className="civic-neu-card-sm p-4">
           <dt className="text-xs font-semibold text-civic-navy">AI-Flagged</dt>
           <dd className="mt-1 flex items-baseline gap-2">
             <span className="text-2xl font-bold tabular-nums text-civic-ink">
               {loading ? '—' : aiFlaggedCount}
             </span>
-            <span className="text-[11px] text-civic-subtle">advisory flags</span>
+            <span className="text-[11px] text-slate-600">advisory flags</span>
           </dd>
         </div>
       </dl>
@@ -803,7 +820,7 @@ export function AdminConsole() {
       <div
         role="tablist"
         aria-label="Moderation queue tabs"
-        className="mt-6 flex flex-wrap gap-2 border-b border-civic-border pb-3"
+        className="civic-neu-inset mt-6 flex flex-wrap gap-2 p-1.5"
       >
         {(
           [
@@ -832,10 +849,10 @@ export function AdminConsole() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-4 text-xs font-semibold transition-colors ${
                 active
-                  ? 'border-civic-navy bg-civic-navy text-white'
-                  : 'border-civic-border bg-civic-surface text-civic-muted hover:border-slate-300 hover:text-civic-ink'
+                  ? 'bg-civic-navy text-white shadow-sm'
+                  : 'text-slate-700 hover:text-civic-ink'
               }`}
             >
               <span>{tab.label}</span>
@@ -843,7 +860,7 @@ export function AdminConsole() {
                 className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${
                   active
                     ? 'bg-white/20 text-white'
-                    : 'bg-slate-100 text-civic-ink'
+                    : 'bg-white/75 text-civic-ink'
                 }`}
               >
                 {tab.count}
@@ -854,17 +871,17 @@ export function AdminConsole() {
       </div>
 
       {/* Tab Content */}
-      <section className="mt-5 space-y-5">
+      <section className="mt-6 space-y-6">
         {loading ? (
-          <div className="h-64 animate-pulse rounded-xl border border-civic-border bg-civic-surface" />
+          <div className="civic-neu-card h-64 animate-pulse" />
         ) : activeTab === 'pending' ? (
           pendingReports.length === 0 ? (
-            <div className="rounded-xl border border-civic-border bg-civic-surface p-10 text-center">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-civic-teal" aria-hidden="true" />
+            <div className="civic-neu-card p-10 text-center">
+              <CheckCircle2 className="mx-auto h-8 w-8 text-teal-700" aria-hidden="true" />
               <p className="mt-2 text-sm font-semibold text-civic-ink">
                 Queue is completely clear!
               </p>
-              <p className="mt-1 text-xs text-civic-subtle">
+              <p className="mt-1 text-xs text-slate-700">
                 Every pending citizen submission has been reviewed by a human
                 moderator. Submit a test report on /report or reset demo data.
               </p>
@@ -882,14 +899,14 @@ export function AdminConsole() {
           )
         ) : activeTab === 'approved' ? (
           approvedReports.length === 0 ? (
-            <div className="rounded-xl border border-civic-border bg-civic-surface p-10 text-center text-sm text-civic-subtle">
+            <div className="civic-neu-card p-10 text-center text-sm text-slate-700">
               No approved reports are live yet.
             </div>
           ) : (
             approvedReports.map((report) => (
               <article
                 key={report.id}
-                className="rounded-xl border border-civic-border bg-civic-surface p-5"
+                className="civic-neu-card p-5 sm:p-6"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="flex flex-col gap-4 sm:flex-row">
@@ -897,7 +914,7 @@ export function AdminConsole() {
                       <img
                         src={report.image_data}
                         alt={report.title}
-                        className="h-24 w-full shrink-0 rounded-lg border border-civic-border object-cover sm:w-36"
+                        className="h-24 w-full shrink-0 rounded-[16px] object-cover sm:w-36"
                       />
                     )}
                     <div className="space-y-1.5">
@@ -914,10 +931,10 @@ export function AdminConsole() {
                       <h3 className="text-base font-bold text-civic-ink">
                         {report.title}
                       </h3>
-                      <p className="text-xs text-civic-muted">
+                      <p className="text-xs text-slate-700">
                         {report.category} · {report.locality}
                       </p>
-                      <p className="font-mono text-[11px] tabular-nums text-civic-subtle">
+                      <p className="font-mono text-[11px] tabular-nums text-slate-600">
                         Confirmations: {report.upvotes} · Public Pin:{' '}
                         {report.public_lat.toFixed(4)}°,{' '}
                         {report.public_lng.toFixed(4)}°
@@ -925,7 +942,7 @@ export function AdminConsole() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-2.5 lg:items-end">
+                  <div className="flex flex-col gap-3 lg:items-end">
                     <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Update progress for ${report.tracking_id}`}>
                       {PUBLIC_PROGRESS_OPTIONS.map((option) => {
                         const active = report.public_progress === option;
@@ -938,10 +955,10 @@ export function AdminConsole() {
                               void handleProgressChange(report.id, option)
                             }
                             aria-pressed={active}
-                            className={`min-h-[36px] rounded-lg border px-2.5 text-[11px] font-semibold transition-colors ${
+                            className={`min-h-[38px] rounded-full px-3 text-[11px] font-semibold transition-colors ${
                               active
-                                ? 'border-civic-teal bg-civic-teal text-white'
-                                : 'border-civic-border bg-civic-canvas text-civic-muted hover:border-civic-navy hover:text-civic-ink'
+                                ? 'bg-teal-700 text-white shadow-sm'
+                                : 'civic-neu-pill text-civic-ink hover:bg-slate-300/60'
                             }`}
                           >
                             {option}
@@ -950,13 +967,14 @@ export function AdminConsole() {
                       })}
                     </div>
 
-                    <Link
+                    <CivicButton
                       href={`/issue/${encodeURIComponent(report.tracking_id)}`}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-navy hover:bg-slate-50"
+                      variant="teal"
+                      size="sm"
+                      icon={ExternalLink}
                     >
-                      <span>Open Public QR Page</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
+                      Open Public QR Page
+                    </CivicButton>
                   </div>
                 </div>
 
@@ -967,14 +985,14 @@ export function AdminConsole() {
             ))
           )
         ) : rejectedReports.length === 0 ? (
-          <div className="rounded-xl border border-civic-border bg-civic-surface p-10 text-center text-sm text-civic-subtle">
+          <div className="civic-neu-card p-10 text-center text-sm text-slate-700">
             No rejected reports recorded yet.
           </div>
         ) : (
           rejectedReports.map((report) => (
             <article
               key={report.id}
-              className="rounded-xl border border-civic-border bg-civic-surface p-5"
+              className="civic-neu-card p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
@@ -990,7 +1008,7 @@ export function AdminConsole() {
                   <h3 className="text-base font-bold text-civic-ink">
                     {report.title}
                   </h3>
-                  <p className="text-xs text-civic-muted">
+                  <p className="text-xs text-slate-700">
                     {report.category} · {report.locality}
                   </p>
                 </div>
@@ -998,7 +1016,7 @@ export function AdminConsole() {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${
                     report.image_data === null
-                      ? 'border-civic-teal-border bg-civic-teal-bg text-civic-teal'
+                      ? 'border-civic-teal-border bg-civic-teal-bg text-teal-800'
                       : 'border-civic-crimson-border bg-civic-crimson-bg text-civic-crimson'
                   }`}
                 >
@@ -1011,7 +1029,7 @@ export function AdminConsole() {
                 </span>
               </div>
 
-              <div className="mt-3 rounded-lg border border-civic-border bg-civic-canvas px-3.5 py-2.5 text-xs text-civic-muted">
+              <div className="civic-neu-inset mt-3 px-4 py-3 text-xs text-slate-700">
                 <strong className="font-semibold text-civic-ink">
                   Rejection Reason:
                 </strong>{' '}

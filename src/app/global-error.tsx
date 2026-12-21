@@ -15,18 +15,21 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-slate-900">
-        <div className="max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center">
-          <h1 className="text-lg font-bold text-slate-900">
+      <body className="flex min-h-screen items-center justify-center bg-[#e6e8ec] px-4 text-[#0f172a]">
+        <div
+          className="max-w-md rounded-[30px] bg-[#e0e0e0] p-8 text-center"
+          style={{ boxShadow: '15px 15px 30px #bebebe, -15px -15px 30px #ffffff' }}
+        >
+          <h1 className="text-lg font-bold text-[#0f172a]">
             CivicLens recovered from a critical error
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-[#334155]">
             Your browser data remains safe. Reload this screen to continue.
           </p>
           <button
             type="button"
             onClick={reset}
-            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#1E3A5F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#162D4B]"
+            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border-2 border-gray-50 bg-gray-50 px-6 py-2.5 text-sm font-semibold text-[#0f172a] shadow-md transition-colors hover:bg-[#1e3a5f] hover:text-white"
           >
             Reload App
           </button>

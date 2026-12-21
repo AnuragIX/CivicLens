@@ -173,8 +173,8 @@ export function AdminComparisonMap({
   }, [exactLat, exactLng, publicLat, publicLng, trackingId]);
 
   return (
-    <div className="space-y-2">
-      <div className="relative isolate z-0 overflow-hidden rounded-xl border border-civic-border bg-civic-surface">
+    <div className="space-y-2.5">
+      <div className="relative isolate z-0 overflow-hidden rounded-[16px] border border-slate-300/70 bg-white/60">
         <div
           ref={containerRef}
           className="civic-map-grid h-56 w-full"

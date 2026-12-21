@@ -2,7 +2,8 @@
 
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Crosshair, Loader2, ShieldCheck, WifiOff } from 'lucide-react';
+import { Crosshair, ShieldCheck, WifiOff } from 'lucide-react';
+import { CivicButton } from '@/components/CivicButton';
 import { buildPinSvgMarkup, DEFAULT_RANGIA_COORDS } from '@/lib/format';
 import { generalizeCoordinates } from '@/lib/privacy';
 
@@ -236,58 +237,54 @@ export function LocationPicker({
         <p className="text-xs text-civic-muted">
           Click anywhere on the map or drag the red pin to mark the issue site.
         </p>
-        <button
-          type="button"
+        <CivicButton
+          variant="teal"
+          size="sm"
+          icon={Crosshair}
+          loading={locating}
           onClick={handleUseCurrentLocation}
-          disabled={locating}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-3.5 text-xs font-semibold text-civic-navy transition-colors hover:border-civic-navy hover:bg-slate-50 disabled:opacity-60"
         >
-          {locating ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          ) : (
-            <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          <span>{locating ? 'Locating…' : 'Use My Current Location'}</span>
-        </button>
+          {locating ? 'Locating…' : 'Use My Current Location'}
+        </CivicButton>
       </div>
 
       {geoNotice && (
         <div
           role="status"
-          className="rounded-lg border border-civic-border bg-civic-canvas px-3 py-2 text-xs text-civic-muted"
+          className="civic-neu-inset px-3.5 py-2.5 text-xs text-slate-700"
         >
           {geoNotice}
         </div>
       )}
 
-      <div className="relative isolate z-0 overflow-hidden rounded-xl border border-civic-border bg-civic-surface">
+      <div className="civic-neu-inset relative isolate z-0 overflow-hidden p-2">
         <div
           ref={containerRef}
-          className="civic-map-grid h-[340px] w-full sm:h-[380px]"
+          className="civic-map-grid h-[340px] w-full rounded-[16px] sm:h-[380px]"
           role="application"
           aria-label="Interactive location picker with private exact pin and public ~200m privacy zone"
         />
 
         {tilesOffline && (
-          <div className="pointer-events-none absolute right-3 top-3 z-[500] inline-flex items-center gap-1.5 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-1 text-[11px] font-semibold text-civic-amber">
+          <div className="pointer-events-none absolute right-5 top-5 z-[500] inline-flex items-center gap-1.5 rounded-full border border-civic-amber-border bg-civic-amber-bg/95 px-2.5 py-1 text-[11px] font-semibold text-civic-amber">
             <WifiOff className="h-3 w-3" aria-hidden="true" />
             <span>Offline grid active</span>
           </div>
         )}
 
-        <div className="space-y-2 border-t border-civic-border bg-civic-canvas px-3.5 py-3 text-xs">
+        <div className="space-y-2 px-2 pb-1 pt-3 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span className="inline-flex items-center gap-1.5 font-semibold text-civic-crimson">
               <span className="h-2.5 w-2.5 rounded-full bg-civic-crimson" aria-hidden="true" />
               <span>Private — Moderators Only</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-civic-teal">
-              <span className="h-2.5 w-2.5 rounded-full border border-civic-teal bg-civic-teal/30" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-teal-800">
+              <span className="h-2.5 w-2.5 rounded-full border border-teal-700 bg-teal-600/30" aria-hidden="true" />
               <span>Public View — Generalized ~200m Zone</span>
             </span>
           </div>
-          <p className="flex items-start gap-1.5 text-civic-muted">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-civic-teal" aria-hidden="true" />
+          <p className="flex items-start gap-1.5 text-slate-700">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
             <span>
               Red pin stays private to moderators. Only the teal ~200m
               neighborhood zone is ever shown publicly after approval.

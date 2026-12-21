@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import {
   useRef,
   useState,
@@ -22,7 +21,8 @@ import {
   Lightbulb,
   Loader2,
   MapPin,
-  PlusCircle,
+  Pencil,
+  Plus,
   Search,
   ShieldCheck,
   Sparkles,
@@ -30,6 +30,7 @@ import {
   Upload,
   Waves,
 } from 'lucide-react';
+import { CivicButton } from '@/components/CivicButton';
 import {
   DEFAULT_RANGIA_COORDS,
   getSeverityBadgeClasses,
@@ -364,46 +365,40 @@ export function ReportWizard() {
   if (receipt) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-        <section className="rounded-xl border border-civic-border bg-civic-surface p-6 text-center sm:p-10">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-civic-teal">
+        <section className="civic-neu-card p-6 text-center sm:p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-civic-teal-border bg-civic-teal-bg text-teal-800">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
 
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-civic-ink">
             Report Submitted Privately
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-civic-muted">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-700">
             Queued for Human Verification. Your report and photo remain private
             until reviewed by a moderator.
           </p>
 
-          <div className="mx-auto mt-6 max-w-sm rounded-xl border border-civic-border bg-civic-canvas p-5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-civic-subtle">
+          <div className="civic-neu-inset mx-auto mt-6 max-w-sm p-5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               Your Anonymous Tracking ID
             </span>
             <div className="mt-2 font-mono text-3xl font-bold tracking-wider tabular-nums text-civic-navy">
               {receipt.tracking_id}
             </div>
-            <button
-              type="button"
-              onClick={() => void handleCopyTrackingId()}
-              className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-4 text-xs font-semibold text-civic-ink transition-colors hover:bg-slate-50"
-            >
-              {copiedId ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-civic-teal" aria-hidden="true" />
-                  <span className="text-civic-teal">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 text-civic-muted" aria-hidden="true" />
-                  <span>Copy Tracking ID</span>
-                </>
-              )}
-            </button>
+            <div className="mt-4 flex justify-center">
+              <CivicButton
+                variant="slate"
+                size="sm"
+                icon={copiedId ? Check : Copy}
+                filled={copiedId}
+                onClick={() => void handleCopyTrackingId()}
+              >
+                {copiedId ? 'Copied!' : 'Copy Tracking ID'}
+              </CivicButton>
+            </div>
           </div>
 
-          <div className="mx-auto mt-5 flex max-w-md items-start gap-2.5 rounded-lg border border-civic-teal-border bg-civic-teal-bg p-3.5 text-left text-xs text-civic-teal">
+          <div className="civic-neu-inset mx-auto mt-5 flex max-w-md items-start gap-2.5 p-3.5 text-left text-xs text-teal-800">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               Zero account details were collected, EXIF metadata was stripped
@@ -413,21 +408,24 @@ export function ReportWizard() {
           </div>
 
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
+            <CivicButton
               href={`/track?id=${encodeURIComponent(receipt.tracking_id)}`}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover"
+              variant="teal"
+              size="md"
+              icon={Search}
+              className="w-full sm:w-auto"
             >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <span>Track This Submission</span>
-            </Link>
-            <button
-              type="button"
+              Track This Submission
+            </CivicButton>
+            <CivicButton
+              variant="emerald"
+              size="md"
+              icon={Plus}
               onClick={resetWizard}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-civic-border bg-civic-surface px-5 text-sm font-semibold text-civic-ink transition-colors hover:bg-slate-50"
+              className="w-full sm:w-auto"
             >
-              <PlusCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Submit Another Report</span>
-            </button>
+              Submit Another Report
+            </CivicButton>
           </div>
         </section>
       </div>
@@ -437,14 +435,10 @@ export function ReportWizard() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href="/"
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-civic-muted hover:text-civic-ink"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Explore</span>
-        </Link>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-civic-teal-border bg-civic-teal-bg px-3 py-1 text-xs font-semibold text-civic-teal">
+        <CivicButton href="/" variant="slate" size="sm" icon={ArrowLeft}>
+          Back to Explore
+        </CivicButton>
+        <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Zero Sign-In · Anonymous</span>
         </span>
@@ -479,19 +473,19 @@ export function ReportWizard() {
       </div>
 
       <nav aria-label="Reporting steps" className="mt-6 hidden md:block">
-        <ol className="grid grid-cols-4 gap-2">
+        <ol className="grid grid-cols-4 gap-3">
           {STEPS.map((item) => {
             const isCurrent = step === item.num;
             const isDone = step > item.num;
             return (
               <li
                 key={item.num}
-                className={`rounded-lg border px-3 py-2.5 text-center transition-colors ${
+                className={`px-3 py-2.5 text-center transition-colors ${
                   isCurrent
-                    ? 'border-civic-navy bg-civic-navy text-white'
+                    ? 'civic-neu-card-sm bg-civic-navy text-white ring-2 ring-civic-navy'
                     : isDone
-                      ? 'border-civic-teal-border bg-civic-teal-bg text-civic-teal'
-                      : 'border-civic-border bg-civic-surface text-civic-subtle'
+                      ? 'civic-neu-inset text-teal-800'
+                      : 'civic-neu-card-sm text-slate-600'
                 }`}
               >
                 <div className="flex items-center justify-center gap-1.5 text-xs font-bold">
@@ -509,7 +503,7 @@ export function ReportWizard() {
       </nav>
 
       {/* Active Step Card */}
-      <section className="mt-5 rounded-xl border border-civic-border bg-civic-surface p-5 sm:p-7">
+      <section className="civic-neu-card mt-6 p-5 sm:p-7">
         {errorMsg && (
           <div
             role="alert"
@@ -543,7 +537,7 @@ export function ReportWizard() {
               <legend className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-civic-subtle">
                 Category
               </legend>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
                 {REPORT_CATEGORIES.map((cat) => {
                   const Icon = CATEGORY_ICONS[cat];
                   const active = category === cat;
@@ -553,14 +547,14 @@ export function ReportWizard() {
                       type="button"
                       onClick={() => setCategory(cat)}
                       aria-pressed={active}
-                      className={`flex min-h-[76px] flex-col items-start justify-between rounded-xl border p-3 text-left transition-colors ${
+                      className={`flex min-h-[82px] flex-col items-start justify-between p-3.5 text-left transition-all ${
                         active
-                          ? 'border-civic-navy bg-slate-50 text-civic-navy ring-1 ring-civic-navy'
-                          : 'border-civic-border bg-civic-surface text-civic-muted hover:border-slate-300 hover:text-civic-ink'
+                          ? 'civic-neu-inset text-teal-900 ring-2 ring-teal-600'
+                          : 'civic-neu-card-sm text-slate-700 hover:text-civic-ink'
                       }`}
                     >
                       <Icon
-                        className={`h-5 w-5 ${active ? 'text-civic-teal' : 'text-civic-subtle'}`}
+                        className={`h-5 w-5 ${active ? 'text-teal-700' : 'text-slate-600'}`}
                         aria-hidden="true"
                       />
                       <span className="mt-2 text-xs font-semibold leading-snug">
@@ -591,7 +585,7 @@ export function ReportWizard() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Deep potholes near school crossing gate"
-                className="min-h-[44px] w-full rounded-lg border border-civic-border bg-civic-canvas px-3.5 text-sm text-civic-ink placeholder:text-civic-subtle focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+                className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
               />
             </div>
 
@@ -599,11 +593,11 @@ export function ReportWizard() {
               <div className="mb-1.5 flex items-center justify-between">
                 <label
                   htmlFor="issue-description"
-                  className="text-xs font-semibold uppercase tracking-wide text-civic-subtle"
+                  className="text-xs font-semibold uppercase tracking-wide text-slate-700"
                 >
                   Detailed Description *
                 </label>
-                <span className="font-mono text-[11px] tabular-nums text-civic-subtle">
+                <span className="font-mono text-[11px] tabular-nums text-slate-600">
                   {description.length}/600
                 </span>
               </div>
@@ -614,15 +608,15 @@ export function ReportWizard() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe the condition, approximate scale, and a nearby public landmark (no personal names or phone numbers)."
-                className="w-full rounded-lg border border-civic-border bg-civic-canvas px-3.5 py-2.5 text-sm leading-relaxed text-civic-ink placeholder:text-civic-subtle focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+                className="civic-neu-inset w-full border-0 px-4 py-3 text-sm leading-relaxed text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
               />
             </div>
 
             <fieldset>
-              <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-civic-subtle">
+              <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-700">
                 Severity Level
               </legend>
-              <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-3">
                 {REPORT_SEVERITIES.map((sev) => {
                   const active = severity === sev;
                   return (
@@ -631,10 +625,10 @@ export function ReportWizard() {
                       type="button"
                       onClick={() => setSeverity(sev)}
                       aria-pressed={active}
-                      className={`rounded-xl border p-3 text-left transition-colors ${
+                      className={`p-3.5 text-left transition-all ${
                         active
-                          ? 'border-civic-navy bg-slate-50 ring-1 ring-civic-navy'
-                          : 'border-civic-border bg-civic-surface hover:border-slate-300'
+                          ? 'civic-neu-inset ring-2 ring-civic-navy'
+                          : 'civic-neu-card-sm'
                       }`}
                     >
                       <span
@@ -642,7 +636,7 @@ export function ReportWizard() {
                       >
                         {sev}
                       </span>
-                      <p className="mt-2 text-[11px] leading-snug text-civic-muted">
+                      <p className="mt-2 text-[11px] leading-snug text-slate-700">
                         {SEVERITY_DESCRIPTIONS[sev]}
                       </p>
                     </button>
@@ -683,13 +677,13 @@ export function ReportWizard() {
                 }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={onDrop}
-                className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
+                className={`civic-neu-inset flex flex-col items-center justify-center border-2 border-dashed px-6 py-12 text-center transition-colors ${
                   dragging
                     ? 'border-civic-teal bg-civic-teal-bg/60'
-                    : 'border-slate-300 bg-civic-canvas hover:border-civic-navy'
+                    : 'border-slate-400/70'
                 }`}
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-civic-border bg-civic-surface text-civic-navy">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-civic-navy">
                   {processingImage ? (
                     <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
                   ) : (
@@ -702,21 +696,25 @@ export function ReportWizard() {
                     ? 'Stripping EXIF metadata on your device…'
                     : 'Drag & drop a photo, or tap to capture/upload'}
                 </p>
-                <p className="mt-1 text-xs text-civic-subtle">
+                <p className="mt-1 text-xs text-slate-600">
                   Supports JPG, PNG, or WebP (max 10 MB). Resized to max 1200px.
                 </p>
 
-                <label
-                  htmlFor="civic-photo-upload"
-                  className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover"
-                >
-                  <Upload className="h-4 w-4" aria-hidden="true" />
-                  <span>Choose Photo / Camera</span>
-                </label>
+                <div className="mt-5">
+                  <CivicButton
+                    variant="teal"
+                    size="md"
+                    icon={Upload}
+                    loading={processingImage}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Choose Photo / Camera
+                  </CivicButton>
+                </div>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="overflow-hidden rounded-xl border border-civic-border bg-slate-100">
+                <div className="overflow-hidden rounded-[22px] bg-slate-200 shadow-inner">
                   <img
                     src={imageResult.dataUrl}
                     alt="EXIF-stripped civic evidence preview"
@@ -724,10 +722,10 @@ export function ReportWizard() {
                   />
                 </div>
 
-                {/* Live Privacy Shield Confirmation Card */}
-                <div className="rounded-xl border border-civic-teal-border bg-civic-teal-bg p-4">
+                {/* Live Privacy Shield Confirmation Card (recessed well) */}
+                <div className="civic-neu-inset p-4 ring-1 ring-teal-600/30">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-civic-teal text-white">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-600 text-white">
                       <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
@@ -735,7 +733,7 @@ export function ReportWizard() {
                         EXIF Metadata Stripped on Your Device — GPS, Camera
                         Model &amp; Timestamps Removed Before Upload
                       </p>
-                      <p className="font-mono text-xs tabular-nums text-civic-teal">
+                      <p className="font-mono text-xs tabular-nums text-teal-800">
                         Original Size → Cleaned Size:{' '}
                         <strong>{formatKB(imageResult.originalSizeKB)}</strong>{' '}
                         →{' '}
@@ -745,22 +743,23 @@ export function ReportWizard() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2.5">
-                  <label
-                    htmlFor="civic-photo-upload"
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-4 text-xs font-semibold text-civic-ink hover:bg-slate-50"
+                <div className="flex flex-wrap gap-3">
+                  <CivicButton
+                    variant="teal"
+                    size="sm"
+                    icon={Camera}
+                    onClick={() => fileInputRef.current?.click()}
                   >
-                    <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Retake / Replace Photo</span>
-                  </label>
-                  <button
-                    type="button"
+                    Retake / Replace Photo
+                  </CivicButton>
+                  <CivicButton
+                    variant="crimson"
+                    size="sm"
+                    icon={Trash2}
                     onClick={() => setImageResult(null)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-civic-crimson-border bg-civic-crimson-bg px-4 text-xs font-semibold text-civic-crimson hover:bg-red-100"
                   >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Remove Photo</span>
-                  </button>
+                    Remove Photo
+                  </CivicButton>
                 </div>
               </div>
             )}
@@ -801,14 +800,14 @@ export function ReportWizard() {
                   value={locality}
                   onChange={(e) => setLocality(e.target.value)}
                   placeholder="e.g. Near Station Road Crossing"
-                  className="min-h-[44px] w-full rounded-lg border border-civic-border bg-civic-canvas px-3.5 text-sm text-civic-ink placeholder:text-civic-subtle focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="issue-city"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-civic-subtle"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
                 >
                   City / Town *
                 </label>
@@ -818,14 +817,14 @@ export function ReportWizard() {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Rangia"
-                  className="min-h-[44px] w-full rounded-lg border border-civic-border bg-civic-canvas px-3.5 text-sm text-civic-ink placeholder:text-civic-subtle focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="issue-state"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-civic-subtle"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
                 >
                   State *
                 </label>
@@ -835,7 +834,7 @@ export function ReportWizard() {
                   value={stateName}
                   onChange={(e) => setStateName(e.target.value)}
                   placeholder="Assam"
-                  className="min-h-[44px] w-full rounded-lg border border-civic-border bg-civic-canvas px-3.5 text-sm text-civic-ink placeholder:text-civic-subtle focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+                  className="civic-neu-inset min-h-[44px] w-full border-0 px-4 text-sm text-civic-ink placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
                 />
               </div>
             </div>
@@ -855,18 +854,18 @@ export function ReportWizard() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-civic-border bg-civic-canvas p-4 sm:p-5">
+            <div className="civic-neu-inset p-4 sm:p-5">
               <div className="flex flex-col gap-4 sm:flex-row">
                 {imageResult && (
                   <img
                     src={imageResult.dataUrl}
                     alt="Cleaned report thumbnail"
-                    className="h-32 w-full shrink-0 rounded-lg border border-civic-border object-cover sm:h-28 sm:w-40"
+                    className="h-32 w-full shrink-0 rounded-[16px] object-cover sm:h-28 sm:w-40"
                   />
                 )}
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-civic-surface px-2 py-0.5 text-[11px] font-semibold text-civic-navy border border-civic-border">
+                    <span className="civic-neu-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-civic-navy">
                       {category}
                     </span>
                     <span
@@ -876,11 +875,11 @@ export function ReportWizard() {
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-civic-ink">{title}</h3>
-                  <p className="text-xs leading-relaxed text-civic-muted">
+                  <p className="text-xs leading-relaxed text-slate-700">
                     {description}
                   </p>
-                  <p className="flex items-center gap-1.5 text-xs text-civic-subtle">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-civic-teal" aria-hidden="true" />
+                  <p className="flex items-center gap-1.5 text-xs text-slate-600">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
                     <span>
                       {locality}, {city}, {stateName}
                     </span>
@@ -888,35 +887,38 @@ export function ReportWizard() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-civic-border pt-3 text-[11px] font-semibold text-civic-navy">
-                <button
-                  type="button"
+              <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-slate-400/30 pt-3.5">
+                <CivicButton
+                  variant="amber"
+                  size="sm"
+                  icon={Pencil}
                   disabled={submitting}
                   onClick={() => setStep(1)}
-                  className="hover:underline"
                 >
                   Edit details
-                </button>
-                <button
-                  type="button"
+                </CivicButton>
+                <CivicButton
+                  variant="amber"
+                  size="sm"
+                  icon={Camera}
                   disabled={submitting}
                   onClick={() => setStep(2)}
-                  className="hover:underline"
                 >
                   Edit photo
-                </button>
-                <button
-                  type="button"
+                </CivicButton>
+                <CivicButton
+                  variant="amber"
+                  size="sm"
+                  icon={MapPin}
                   disabled={submitting}
                   onClick={() => setStep(3)}
-                  className="hover:underline"
                 >
                   Edit location
-                </button>
+                </CivicButton>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-lg border border-civic-teal-border bg-civic-teal-bg p-3.5 text-xs text-civic-teal">
+            <div className="civic-neu-inset flex items-start gap-2.5 p-3.5 text-xs text-teal-800">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 No account required; exact coordinates hidden from public. Your
@@ -930,7 +932,7 @@ export function ReportWizard() {
               <div
                 role="status"
                 aria-live="polite"
-                className="rounded-xl border border-civic-border bg-civic-surface p-4"
+                className="civic-neu-inset p-4"
               >
                 <div className="flex items-center gap-2 text-xs font-semibold text-civic-navy">
                   <Sparkles className="h-4 w-4 text-civic-teal" aria-hidden="true" />
@@ -969,49 +971,43 @@ export function ReportWizard() {
         )}
 
         {/* Navigation footer (comfortable full-width buttons on mobile) */}
-        <div className="mt-7 flex items-center justify-between gap-3 border-t border-civic-border pt-5">
+        <div className="mt-7 flex items-center justify-between gap-3 border-t border-slate-400/30 pt-5">
           {step > 1 ? (
-            <button
-              type="button"
+            <CivicButton
+              variant="slate"
+              size="md"
+              icon={ArrowLeft}
               disabled={submitting}
               onClick={goBack}
-              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-civic-border bg-civic-surface px-4 text-sm font-semibold text-civic-ink transition-colors hover:bg-slate-50 disabled:opacity-50 sm:min-h-[44px] sm:flex-none"
+              className="flex-1 sm:flex-none"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back</span>
-            </button>
+              Back
+            </CivicButton>
           ) : (
             <span className="hidden sm:inline" />
           )}
 
           {step < 4 ? (
-            <button
-              type="button"
+            <CivicButton
+              variant="navy"
+              size="md"
+              icon={ArrowRight}
               onClick={goNext}
-              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover sm:min-h-[44px] sm:flex-none"
+              className="flex-1 sm:flex-none"
             >
-              <span>Next Step</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+              Next Step
+            </CivicButton>
           ) : (
-            <button
-              type="button"
-              disabled={submitting}
+            <CivicButton
+              variant="emerald"
+              size="lg"
+              icon={ShieldCheck}
+              loading={submitting}
               onClick={() => void runFinalSubmit()}
-              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover disabled:opacity-60 sm:min-h-[44px] sm:flex-none"
+              className="flex-1 sm:flex-none"
             >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>Submitting…</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  <span>Submit Report for Verification</span>
-                </>
-              )}
-            </button>
+              {submitting ? 'Submitting…' : 'Submit Report'}
+            </CivicButton>
           )}
         </div>
       </section>

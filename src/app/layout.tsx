@@ -35,7 +35,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-civic-canvas font-sans text-civic-ink antialiased">
+      <body className="flex min-h-screen flex-col bg-[#e6e8ec] font-sans text-civic-ink antialiased print:bg-white">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

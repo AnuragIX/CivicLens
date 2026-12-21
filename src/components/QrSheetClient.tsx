@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Globe, MapPin, Printer, ShieldCheck } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { CivicButton } from '@/components/CivicButton';
 import { getPublicApprovedReports } from '@/lib/store';
 import type { PublicCivicReport } from '@/lib/types';
 
@@ -55,32 +55,28 @@ export function QrSheetClient() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
-      {/* Screen-only toolbar */}
-      <div className="mb-6 space-y-4 rounded-xl border border-civic-border bg-civic-surface p-5 print:hidden">
+      {/* Screen-only toolbar (neumorphic on screen, hidden when printing) */}
+      <div className="civic-neu-card mb-6 space-y-4 p-5 sm:p-6 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/admin"
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-civic-muted hover:text-civic-ink"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Admin Console</span>
-          </Link>
+          <CivicButton href="/admin" variant="slate" size="sm" icon={ArrowLeft}>
+            Back to Admin Console
+          </CivicButton>
 
-          <button
-            type="button"
+          <CivicButton
+            variant="navy"
+            size="md"
+            icon={Printer}
             onClick={() => window.print()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-civic-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover"
           >
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            <span>Print QR Cards (Ctrl+P)</span>
-          </button>
+            Print QR Cards (Ctrl+P)
+          </CivicButton>
         </div>
 
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-civic-ink">
             Printable Exhibition Diorama QR Sheet
           </h1>
-          <p className="text-xs leading-relaxed text-civic-muted">
+          <p className="text-xs leading-relaxed text-slate-700">
             Pure SVG QR codes generated locally (zero external network needed)
             for every currently <strong>APPROVED</strong> public issue. Cut
             along dashed borders to attach onto the 3D neighbourhood diorama.
@@ -90,9 +86,9 @@ export function QrSheetClient() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label
             htmlFor="qr-base-url"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-civic-ink whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-civic-ink"
           >
-            <Globe className="h-4 w-4 text-civic-teal" aria-hidden="true" />
+            <Globe className="h-4 w-4 text-teal-700" aria-hidden="true" />
             <span>Base URL</span>
           </label>
           <input
@@ -101,10 +97,10 @@ export function QrSheetClient() {
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
             placeholder="https://your-civiclens-app.vercel.app"
-            className="min-h-[44px] flex-1 rounded-lg border border-civic-border bg-civic-canvas px-3.5 font-mono text-xs text-civic-ink focus:border-civic-navy focus:bg-civic-surface focus:outline-none focus:ring-2 focus:ring-civic-navy/15"
+            className="civic-neu-inset min-h-[44px] flex-1 border-0 px-4 font-mono text-xs text-civic-ink focus:outline-none focus:ring-2 focus:ring-civic-navy/25"
           />
         </div>
-        <p className="text-[11px] text-civic-subtle">
+        <p className="text-[11px] text-slate-600">
           Tip: Paste your deployed Vercel URL above before printing from
           localhost so judges&apos; phones open the live web app directly.
         </p>
@@ -119,21 +115,18 @@ export function QrSheetClient() {
       </div>
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="h-72 animate-pulse rounded-xl border border-civic-border bg-civic-surface"
-            />
+            <div key={n} className="civic-neu-card h-72 animate-pulse" />
           ))}
         </div>
       ) : reports.length === 0 ? (
-        <div className="rounded-xl border border-civic-border bg-civic-surface p-10 text-center text-sm text-civic-subtle">
+        <div className="civic-neu-card p-10 text-center text-sm text-slate-700">
           No approved public issues available to generate QR cards. Approve a
           report in the Admin Console first.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 print:gap-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 print:gap-4">
           {reports.map((report) => {
             const targetUrl = `${cleanBaseUrl}/issue/${encodeURIComponent(
               report.tracking_id
@@ -141,7 +134,7 @@ export function QrSheetClient() {
             return (
               <article
                 key={report.id}
-                className="flex break-inside-avoid flex-col items-center rounded-xl border-2 border-dashed border-slate-400 bg-white p-5 text-center print:rounded-lg print:p-4"
+                className="flex break-inside-avoid flex-col items-center rounded-2xl border-2 border-dashed border-slate-400 bg-white p-5 text-center shadow-sm print:rounded-lg print:bg-white print:p-4 print:shadow-none"
               >
                 <div className="flex w-full items-center justify-between border-b border-slate-200 pb-2.5">
                   <div className="flex items-center gap-1.5">

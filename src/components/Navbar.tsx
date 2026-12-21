@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, PlusCircle, ShieldCheck, X } from 'lucide-react';
+import { Menu, Plus, ShieldCheck, X } from 'lucide-react';
+import { CivicButton } from '@/components/CivicButton';
 
 const NAV_LINKS = [
   { href: '/', label: 'Explore Issues' },
@@ -99,13 +100,15 @@ export function Navbar() {
             <span>Admin Review</span>
           </Link>
 
-          <Link
+          <CivicButton
             href="/report"
-            className="ml-2 inline-flex items-center gap-1.5 rounded-lg bg-civic-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2"
+            variant="emerald"
+            size="sm"
+            icon={Plus}
+            className="ml-2"
           >
-            <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Report an Issue</span>
-          </Link>
+            Report an Issue
+          </CivicButton>
         </nav>
 
         {/* Mobile quick admin shield + menu trigger */}
@@ -179,14 +182,16 @@ export function Navbar() {
               <span>Admin Review</span>
             </Link>
 
-            <Link
+            <CivicButton
               href="/report"
+              variant="emerald"
+              size="md"
+              icon={Plus}
               onClick={() => setMobileOpen(false)}
-              className="mt-2 flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-civic-navy px-4 text-sm font-semibold text-white transition-colors hover:bg-civic-navy-hover"
+              className="mt-2 w-full"
             >
-              <PlusCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Report an Issue</span>
-            </Link>
+              Report an Issue
+            </CivicButton>
           </div>
         </nav>
       )}

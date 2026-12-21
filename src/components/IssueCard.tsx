@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import {
-  ArrowRight,
+  ArrowUpRight,
+  Check,
   CheckCircle2,
   MapPin,
   ShieldCheck,
   ThumbsUp,
 } from 'lucide-react';
+import { CivicButton } from '@/components/CivicButton';
 import {
   formatRelativeDate,
   formatReportDate,
@@ -38,7 +40,7 @@ export function IssueCard({
   const issueHref = `/issue/${encodeURIComponent(report.tracking_id)}`;
 
   return (
-    <article className="civic-neu-card group flex flex-col justify-between p-4 sm:p-5">
+    <article className="civic-neu-card-interactive group/card flex flex-col justify-between p-4 sm:p-5">
       <div>
         <Link
           href={issueHref}
@@ -51,7 +53,7 @@ export function IssueCard({
               src={report.image_data}
               alt={report.title}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-[1.03]"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-xs font-medium text-slate-600">
@@ -85,7 +87,7 @@ export function IssueCard({
         </div>
 
         <Link href={issueHref} className="mt-2.5 block">
-          <h3 className="line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover:text-civic-navy">
+          <h3 className="line-clamp-2 text-base font-bold leading-snug text-civic-ink transition-colors group-hover/card:text-civic-navy">
             {report.title}
           </h3>
         </Link>
@@ -109,34 +111,40 @@ export function IssueCard({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-400/25 pt-3.5">
-        <button
-          type="button"
-          disabled={isConfirmed || isConfirming}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-400/30 pt-3.5">
+        <CivicButton
+          variant="teal"
+          size="sm"
+          icon={isConfirmed ? Check : ThumbsUp}
+          disabled={isConfirmed}
+          loading={isConfirming}
+          filled={isConfirmed}
           onClick={() => onConfirm(report.id)}
           aria-pressed={isConfirmed}
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ${
-            isConfirmed
-              ? 'civic-neu-btn-confirmed cursor-default'
-              : 'civic-neu-btn'
-          }`}
         >
-          <ThumbsUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{isConfirmed ? 'Confirmed' : 'Also Affected'}</span>
-          <span className="rounded-full bg-slate-900/10 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-civic-ink">
+          <span
+            className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+              isConfirmed
+                ? 'bg-white/25 text-white'
+                : 'bg-slate-900/10 text-slate-900 group-hover:bg-white/25 group-hover:text-white'
+            }`}
+          >
             {report.upvotes}
           </span>
-        </button>
+        </CivicButton>
 
-        <Link
+        <CivicButton
           href={issueHref}
-          className="civic-neu-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold"
+          variant="teal"
+          size="sm"
+          icon={ArrowUpRight}
+          iconRotate
         >
           <span>
             Inspect<span className="hidden sm:inline"> Report</span>
           </span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        </Link>
+        </CivicButton>
       </div>
     </article>
   );
