@@ -64,6 +64,8 @@ export function CivicDioramaThree({
       renderer.toneMappingExposure = 1.08;
 
       const canvas = renderer.domElement;
+      canvas.style.position = 'absolute';
+      canvas.style.inset = '0';
       canvas.style.display = 'block';
       canvas.style.width = '100%';
       canvas.style.height = '100%';
@@ -73,20 +75,25 @@ export function CivicDioramaThree({
       host.innerHTML = '';
       host.appendChild(canvas);
 
+      const getIsDark = () =>
+        typeof document !== 'undefined' &&
+        document.documentElement.classList.contains('dark');
+
       const scene = new THREE.Scene();
       scene.background = null;
 
-      const width = Math.max(host.clientWidth, 1);
-      const height = Math.max(host.clientHeight, 1);
+      const initRect = host.getBoundingClientRect();
+      const width = Math.max(initRect.width, 1);
+      const height = Math.max(initRect.height, 1);
       renderer.setSize(width, height, false);
 
-      const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 60);
+      const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 80);
 
       // Soft matte architectural studio lighting (warm key + hemisphere + cool rim)
-      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.95);
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.05);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.45);
+      const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.5);
       keyLight.position.set(7.5, 11.5, 6.5);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
@@ -100,7 +107,7 @@ export function CivicDioramaThree({
       keyLight.shadow.bias = -0.0008;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x5eead4, 0.48);
+      const rimLight = new THREE.DirectionalLight(0x5eead4, 0.42);
       rimLight.position.set(-7, 5, -6);
       scene.add(rimLight);
 
@@ -108,14 +115,14 @@ export function CivicDioramaThree({
       const world = new THREE.Group();
       scene.add(world);
 
-      // Shared matte architectural materials
+      // Shared matte architectural materials tuned for pure white Light & slate Dark modes
       const stoneMat = new THREE.MeshStandardMaterial({
-        color: 0xdbe2ec,
-        roughness: 0.85,
+        color: 0xe2e8f0,
+        roughness: 0.86,
         metalness: 0.02,
       });
       const plinthLowerMat = new THREE.MeshStandardMaterial({
-        color: 0x1e2d45,
+        color: getIsDark() ? 0x1e293b : 0x475569,
         roughness: 0.78,
         metalness: 0.08,
       });
@@ -125,7 +132,7 @@ export function CivicDioramaThree({
         metalness: 0.15,
       });
       const roadMat = new THREE.MeshStandardMaterial({
-        color: 0x2b3b55,
+        color: 0x334155,
         roughness: 0.92,
         metalness: 0.02,
       });
@@ -205,7 +212,21 @@ export function CivicDioramaThree({
       );
       baseSkirt.position.y = -0.52;
       baseSkirt.receiveShadow = true;
+      baseSkirt.castShadow = true;
       world.add(baseSkirt);
+
+      // Subtle neutral ground shadow plane catching soft shadow on pure white Light Mode
+      const shadowPlaneMat = new THREE.ShadowMaterial({
+        opacity: getIsDark() ? 0.28 : 0.14,
+      });
+      const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 18),
+        shadowPlaneMat
+      );
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.y = -0.68;
+      shadowPlane.receiveShadow = true;
+      scene.add(shadowPlane);
 
       // 2. Intersecting Crossroads + Crisp White Center Dashes
       const roadNS = new THREE.Mesh(
@@ -532,10 +553,27 @@ export function CivicDioramaThree({
 
       world.add(beaconGroup);
 
+      // Compute real enclosing bounding sphere across plinth + buildings + dome + beacon
+      const fullBox = new THREE.Box3().setFromObject(world);
+      const boundingSphere = new THREE.Sphere();
+      fullBox.getBoundingSphere(boundingSphere);
+      const sphereCenter = boundingSphere.center.clone();
+      const boundingRadius = Math.max(boundingSphere.radius, 4.5);
+
+      const computeSafeDistance = (aspect: number): number => {
+        const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+        const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * Math.max(aspect, 0.5));
+        const minFov = Math.min(vFovRad, hFovRad);
+        const padding = stateRef.current.mode === 'hero-mobile' ? 1.06 : 1.18;
+        return (boundingRadius / Math.sin(minFov / 2)) * padding;
+      };
+
+      let safeDist = computeSafeDistance(width / height);
+
       // Pointer & Touch Orbit State (horizontal-only on mobile for scroll safety!)
-      let targetYaw = -0.58;
+      let targetYaw = Math.PI * 0.25;
       let currentYaw = targetYaw;
-      let targetPitch = stateRef.current.mode === 'hero-mobile' ? 0.62 : 0.58;
+      let targetPitch = Math.atan2(0.82, Math.SQRT2);
       let currentPitch = targetPitch;
       let dragging = false;
       let lastX = 0;
@@ -586,17 +624,28 @@ export function CivicDioramaThree({
         window.removeEventListener('pointercancel', onPointerUp);
       };
 
-      // Responsive ResizeObserver
-      resizeObserver = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        const w = Math.max(entry.contentRect.width, 1);
-        const h = Math.max(entry.contentRect.height, 1);
+      // Responsive ResizeObserver recomputing safe camera distance from BOTH vFOV & hFOV
+      resizeObserver = new ResizeObserver(() => {
+        const rect = host.getBoundingClientRect();
+        const w = Math.max(rect.width, 1);
+        const h = Math.max(rect.height, 1);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
+        safeDist = computeSafeDistance(camera.aspect);
       });
       resizeObserver.observe(host);
+
+      // Sync plinth skirt & ground shadow opacity with Light/Dark mode toggle
+      const themeObserver = new MutationObserver(() => {
+        const dark = getIsDark();
+        plinthLowerMat.color.setHex(dark ? 0x1e293b : 0x475569);
+        shadowPlaneMat.opacity = dark ? 0.28 : 0.14;
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
 
       // Smooth frame-interpolated animation loop
       let pinScale = 0.1;
@@ -624,20 +673,12 @@ export function CivicDioramaThree({
         currentYaw += (targetYaw - currentYaw) * 0.09;
         currentPitch += (targetPitch - currentPitch) * 0.09;
 
-        const radius =
-          m === 'hero-mobile'
-            ? camera.aspect < 1.05
-              ? 15.2
-              : 13.8
-            : m === 'hero-desktop'
-              ? 11.2
-              : 11.4;
         camera.position.set(
-          Math.sin(currentYaw) * Math.cos(currentPitch) * radius,
-          Math.sin(currentPitch) * radius + 0.35,
-          Math.cos(currentYaw) * Math.cos(currentPitch) * radius
+          sphereCenter.x + Math.sin(currentYaw) * Math.cos(currentPitch) * safeDist,
+          sphereCenter.y + Math.sin(currentPitch) * safeDist,
+          sphereCenter.z + Math.cos(currentYaw) * Math.cos(currentPitch) * safeDist
         );
-        camera.lookAt(0, 0.35, 0.15);
+        camera.lookAt(sphereCenter.x, sphereCenter.y, sphereCenter.z);
 
         // Compute target object states per mode
         const showExactPin = m === 'hero-mobile' ? !shield : layer === 1;
@@ -704,6 +745,7 @@ export function CivicDioramaThree({
       rafId = requestAnimationFrame(animate);
 
       disposeThree = () => {
+        themeObserver.disconnect();
         scene.traverse((obj) => {
           const mesh = obj as import('three').Mesh;
           if (mesh.geometry) {
@@ -738,9 +780,9 @@ export function CivicDioramaThree({
   if (webglError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-2 bg-transparent px-6 text-center text-white ${className}`}
+        className={`flex flex-col items-center justify-center gap-2 bg-transparent px-6 text-center text-slate-800 dark:text-white ${className}`}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-600/20 text-teal-300">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-600/15 text-teal-700 dark:text-teal-300">
           {shieldActive ? (
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           ) : (
@@ -748,7 +790,7 @@ export function CivicDioramaThree({
           )}
         </div>
         <p className="text-sm font-bold">3D Neighborhood Privacy Model</p>
-        <p className="max-w-xs text-xs text-slate-300">
+        <p className="max-w-xs text-xs text-slate-600 dark:text-slate-300">
           WebGL is unavailable on this browser — CivicLens EXIF stripping and
           ~200m coordinate protection remain active.
         </p>

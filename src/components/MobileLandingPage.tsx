@@ -141,70 +141,74 @@ export function MobileLandingPage({
 
   return (
     <div className="w-full bg-[#eef1f5] dark:bg-[#111620]">
-      {/* SECTION 1 — True Full-Bleed, Full-Viewport Three.js 3D Hero */}
-      <section className="flex min-h-[calc(100svh-104px)] w-full flex-col justify-between bg-[#132238] text-white dark:bg-[#0d1422]">
-        {/* Edge-to-edge transparent Three.js 3D Canvas */}
-        <div className="relative flex-1 min-h-[340px] w-full">
+      {/* SECTION 1 — Full-Bleed Light/Dark Three.js 3D Hero */}
+      <section className="flex min-h-[calc(100svh-104px)] w-full flex-col bg-white text-slate-900 dark:bg-[#151922] dark:text-white">
+        {/* Top bar */}
+        <div className="flex items-center justify-between px-4 pt-3">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Drag to spin 3D
+          </span>
+
+          <div
+            role="tablist"
+            aria-label="Toggle exact pin vs ~200m privacy shield"
+            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold dark:border-slate-700 dark:bg-slate-800/90"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!shieldActive}
+              onClick={() => setShieldActive(false)}
+              className={`min-h-[30px] rounded-full px-2.5 transition-colors ${
+                !shieldActive
+                  ? 'bg-red-600 text-white shadow-sm'
+                  : 'text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              Exact
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={shieldActive}
+              onClick={() => setShieldActive(true)}
+              className={`min-h-[30px] rounded-full px-2.5 transition-colors ${
+                shieldActive
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              ~200m Shield
+            </button>
+          </div>
+        </div>
+
+        {/* Center 3D Stage filling all remaining height cleanly */}
+        <div className="relative min-h-[340px] w-full flex-1">
           <CivicDioramaThree
             mode="hero-mobile"
             shieldActive={shieldActive}
           />
-
-          {/* Floating top controls */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-3">
-            <span className="text-[11px] font-medium text-slate-300/90">
-              Drag to Spin 3D
-            </span>
-
-            <div
-              role="tablist"
-              aria-label="Toggle exact pin vs ~200m privacy shield"
-              className="pointer-events-auto inline-flex items-center rounded-full border border-white/15 bg-slate-950/60 p-0.5 text-[11px] font-semibold backdrop-blur-sm"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={!shieldActive}
-                onClick={() => setShieldActive(false)}
-                className={`min-h-[30px] rounded-full px-2.5 transition-colors ${
-                  !shieldActive ? 'bg-red-600 text-white' : 'text-slate-300'
-                }`}
-              >
-                Exact
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={shieldActive}
-                onClick={() => setShieldActive(true)}
-                className={`min-h-[30px] rounded-full px-2.5 transition-colors ${
-                  shieldActive ? 'bg-teal-600 text-white' : 'text-slate-300'
-                }`}
-              >
-                ~200m Shield
-              </button>
-            </div>
-          </div>
         </div>
 
-        {/* Seamless bottom typography & action band directly on #132238 */}
-        <div className="space-y-4 px-5 pb-7 pt-2">
-          <div className="space-y-2">
-            <h1 className="text-[1.42rem] font-bold leading-[1.12] tracking-tight text-white min-[390px]:text-[1.52rem]">
+        {/* Bottom Copy & Actions directly on white / dark surface */}
+        <div className="space-y-3 px-5 pb-6 pt-1">
+          <div className="space-y-1.5">
+            <h1 className="text-[1.45rem] font-bold leading-[1.12] tracking-tight text-slate-900 dark:text-white min-[390px]:text-[1.52rem]">
               <span className="block whitespace-nowrap">
                 Making Communities Visible.
               </span>
-              <span className="block whitespace-nowrap text-teal-400">
+              <span className="block whitespace-nowrap text-teal-700 dark:text-teal-400">
                 Making Civic Issues Matter.
               </span>
             </h1>
 
-            <p className="text-xs text-slate-300">
-              <span className="font-mono font-semibold tabular-nums text-white">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
                 {loading ? '—' : reports.length}
               </span>{' '}
-              verified {reports.length === 1 ? 'issue' : 'issues'} ·{' '}
-              <span className="font-mono font-semibold tabular-nums text-white">
+              verified ·{' '}
+              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
                 {loading ? '—' : citiesCount}
               </span>{' '}
               {citiesCount === 1 ? 'locality' : 'localities'} · EXIF-stripped · 0 accounts
@@ -214,21 +218,21 @@ export function MobileLandingPage({
           <div className="grid grid-cols-12 gap-2.5">
             <Link
               href="/explore"
-              className="col-span-7 flex h-12 items-center justify-center gap-1.5 rounded-full bg-emerald-500 text-sm font-bold text-slate-950 transition-transform active:scale-[0.98]"
+              className="col-span-7 flex h-12 items-center justify-center gap-1.5 rounded-full bg-emerald-600 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 active:scale-[0.98]"
             >
               <span>Explore Live Map</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
             <Link
               href="/report"
-              className="col-span-5 flex h-12 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 text-sm font-semibold text-white transition-transform active:scale-[0.98]"
+              className="col-span-5 flex h-12 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-200 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
             >
               <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Report</span>
             </Link>
           </div>
 
-          <p className="flex items-center justify-center gap-1 pt-1 text-[11px] text-slate-400">
+          <p className="flex items-center justify-center gap-1 pt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
             <span>Scroll to inspect live map</span>
             <ArrowDown className="h-3 w-3" aria-hidden="true" />
           </p>

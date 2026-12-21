@@ -375,19 +375,21 @@ export function LandingPage() {
 
   return (
     <div className="w-full">
-      {/* SECTION 1 — True Full-Bleed, Full-Viewport Three.js 3D Hero */}
-      <section className="w-full bg-[#132238] text-white dark:bg-[#0d1422]">
-        <div className="mx-auto grid min-h-[calc(100svh-72px)] max-w-[1440px] items-center gap-8 px-6 lg:grid-cols-12 lg:gap-6 lg:px-12">
-          {/* Left Hero Copy */}
-          <div className="relative z-10 space-y-6 py-10 lg:col-span-5">
-            <h1 className="text-4xl font-bold leading-[1.06] tracking-tight text-white xl:text-[3.1rem]">
-              <span className="block">Making Communities Visible.</span>
-              <span className="block text-teal-400">
+      {/* SECTION 1 — True Full-Bleed Light/Dark White Hero */}
+      <section className="w-full bg-white text-slate-900 dark:bg-[#151922] dark:text-white">
+        <div className="mx-auto grid min-h-[calc(100svh-72px)] max-w-[1440px] items-center gap-8 px-6 py-8 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:py-6">
+          {/* Left Hero Copy (6 cols so headline strictly stays 2 crisp lines at every desktop width) */}
+          <div className="relative z-10 space-y-6 lg:col-span-6">
+            <h1 className="text-3xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-[2.1rem] xl:text-[2.45rem]">
+              <span className="block lg:whitespace-nowrap">
+                Making Communities Visible.
+              </span>
+              <span className="block text-teal-700 dark:text-teal-400 lg:whitespace-nowrap">
                 Making Civic Problems Matter.
               </span>
             </h1>
 
-            <p className="max-w-md text-base leading-relaxed text-slate-300">
+            <p className="max-w-md text-base leading-relaxed text-slate-600 dark:text-slate-300">
               Report local infrastructure problems anonymously with EXIF-stripped
               evidence, generalized ~200m privacy zones, and mandatory human
               verification.
@@ -396,52 +398,54 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/explore"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-emerald-500 px-6 text-sm font-bold text-slate-950 transition-colors hover:bg-emerald-400"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-emerald-600 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
               >
                 <span>Explore Live Map</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/report"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-slate-300 bg-slate-100 px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Report a Problem</span>
               </Link>
             </div>
 
-            <p className="text-xs text-slate-400">
-              <span className="font-mono font-semibold tabular-nums text-white">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
                 {loading ? '—' : reports.length}
               </span>{' '}
               Verified {reports.length === 1 ? 'Issue' : 'Issues'} ·{' '}
-              <span className="font-mono font-semibold tabular-nums text-white">
+              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
                 {loading ? '—' : citiesCount}
               </span>{' '}
               {citiesCount === 1 ? 'Locality' : 'Localities'} · 0 Accounts Required
             </p>
           </div>
 
-          {/* Right Borderless Transparent Three.js 3D Neighborhood Canvas */}
-          <div className="relative h-[480px] w-full sm:h-[520px] xl:h-[600px] lg:col-span-7">
-            {isMobile === false ? (
-              <CivicDioramaThree
-                mode="hero-desktop"
-                activeLayer={heroLayer}
-                simulating={heroSimulating}
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-xs font-medium text-slate-300">
-                Loading interactive 3D neighborhood diorama…
-              </div>
-            )}
+          {/* Right Unobstructed 3D Stage + Controls Cleanly Below */}
+          <div className="flex flex-col items-center lg:col-span-6">
+            <div className="relative h-[440px] w-full sm:h-[460px] xl:h-[520px]">
+              {isMobile === false ? (
+                <CivicDioramaThree
+                  mode="hero-desktop"
+                  activeLayer={heroLayer}
+                  simulating={heroSimulating}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Loading interactive 3D neighborhood diorama…
+                </div>
+              )}
+            </div>
 
-            {/* Minimal floating controls docked cleanly at bottom of open 3D space */}
-            <div className="absolute bottom-5 left-1/2 z-10 flex w-max max-w-full -translate-x-1/2 flex-wrap items-center justify-center gap-2">
+            {/* Interactive layer switcher & Simulate pill strictly BELOW the 3D canvas */}
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
               <div
                 role="tablist"
                 aria-label="Inspect 3D privacy layer"
-                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-slate-950/65 p-1 backdrop-blur-sm"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800/90"
               >
                 {PRIVACY_LAYERS.map((layer) => {
                   const active = heroLayer === layer.id;
@@ -454,8 +458,8 @@ export function LandingPage() {
                       onClick={() => setHeroLayer(layer.id)}
                       className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
                         active
-                          ? `${layer.accentBg} text-white`
-                          : 'text-slate-200 hover:bg-white/10'
+                          ? `${layer.accentBg} text-white shadow-sm`
+                          : 'text-slate-700 hover:bg-slate-200/80 dark:text-slate-200 dark:hover:bg-slate-700'
                       }`}
                     >
                       {layer.dockLabel}
@@ -468,7 +472,7 @@ export function LandingPage() {
                 type="button"
                 onClick={handleSimulateHero}
                 disabled={heroSimulating}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-teal-600 px-3.5 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-teal-500 disabled:opacity-70"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-teal-600 px-3.5 py-2 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-700 disabled:opacity-70"
               >
                 <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                 <span>{heroSimulating ? 'Simulating…' : 'Simulate Upload'}</span>

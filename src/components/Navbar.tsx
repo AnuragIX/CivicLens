@@ -117,28 +117,18 @@ export function Navbar() {
 
   return (
     <>
-      {/* Mobile slim non-sticky brand strip (seamless dark navy on /, soft grey on all other routes) */}
+      {/* Mobile slim non-sticky brand strip (clean white/dark on /, soft grey on all other routes) */}
       <div
         className={`flex items-center justify-between px-4 pb-1.5 pt-3 md:hidden print:hidden ${
-          isLanding ? 'bg-[#132238] dark:bg-[#0d1422]' : ''
+          isLanding ? 'bg-white dark:bg-[#151922]' : ''
         }`}
       >
         <Link
           href="/"
-          className={`flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${
-            isLanding
-              ? 'focus-visible:ring-offset-[#132238]'
-              : 'dark:focus-visible:ring-offset-slate-900'
-          }`}
+          className="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
         >
           <CivicLensLogo className="h-7 w-7 shrink-0" />
-          <span
-            className={`text-sm font-bold tracking-tight ${
-              isLanding
-                ? 'text-white'
-                : 'text-civic-ink dark:text-slate-100'
-            }`}
-          >
+          <span className="text-sm font-bold tracking-tight text-civic-ink dark:text-slate-100">
             CivicLens
           </span>
         </Link>
@@ -150,15 +140,15 @@ export function Navbar() {
               <span>CBSE 2026–27</span>
             </span>
           )}
-          <ThemeToggle compact onDarkSurface={isLanding} />
+          <ThemeToggle compact />
         </div>
       </div>
 
-      {/* Floating sticky dock (seamless dark navy bar on /, unchanged translucent bar on all other routes) */}
+      {/* Floating sticky dock (clean white/dark on /, unchanged translucent bar on all other routes) */}
       <header
         className={`sticky z-40 print:hidden ${
           isLanding
-            ? 'top-0 border-b border-white/10 bg-[#132238]/90 px-3 py-2 backdrop-blur-md dark:bg-[#0d1422]/90 md:px-0 md:py-0'
+            ? 'top-0 border-b border-slate-200/70 bg-white/90 px-3 py-2 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#151922]/90 md:px-0 md:py-0'
             : 'top-2.5 px-3 pb-2 pt-1 md:top-0 md:bg-[#e6e8ec]/85 md:px-0 md:py-0 md:backdrop-blur-md md:dark:bg-[#151922]/85'
         }`}
       >
@@ -166,20 +156,10 @@ export function Navbar() {
           {/* Desktop Left: Clean Logo & Wordmark */}
           <Link
             href="/"
-            className={`hidden min-h-[40px] items-center gap-2.5 justify-self-start rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 md:inline-flex ${
-              isLanding
-                ? 'focus-visible:ring-offset-[#132238]'
-                : 'dark:focus-visible:ring-offset-slate-900'
-            }`}
+            className="hidden min-h-[40px] items-center gap-2.5 justify-self-start rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 md:inline-flex"
           >
             <CivicLensLogo className="h-8 w-8 shrink-0" />
-            <span
-              className={`text-base font-bold tracking-tight ${
-                isLanding
-                  ? 'text-white'
-                  : 'text-civic-ink dark:text-slate-100'
-              }`}
-            >
+            <span className="text-base font-bold tracking-tight text-civic-ink dark:text-slate-100">
               CivicLens
             </span>
           </Link>
@@ -189,11 +169,7 @@ export function Navbar() {
             aria-label="Primary navigation"
             className="w-full md:w-auto md:justify-self-center"
           >
-            <div
-              className={`civic-glider-tabs ${
-                isLanding ? 'civic-glider-tabs-hero' : ''
-              }`}
-            >
+            <div className="civic-glider-tabs">
               {NAV_TABS.map((tab, idx) => {
                 const checked = hasActiveTab && matchedIndex === idx;
                 return (
@@ -241,20 +217,14 @@ export function Navbar() {
 
           {/* Desktop Right: Balancing Subtle Status Pill + Theme Toggle */}
           <div className="hidden items-center gap-2 justify-self-end md:flex">
-            <span
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm ${
-                isLanding
-                  ? 'border-white/15 bg-white/10 text-slate-200'
-                  : 'border-white/80 bg-white/75 text-slate-700 shadow-sm dark:border-slate-700/80 dark:bg-slate-800/85 dark:text-slate-200'
-              }`}
-            >
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur-sm dark:border-slate-700/80 dark:bg-slate-800/85 dark:text-slate-200">
               <span className="relative flex h-2 w-2" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
               <span>Privacy-First Civic Map</span>
             </span>
-            <ThemeToggle onDarkSurface={isLanding} />
+            <ThemeToggle />
           </div>
         </div>
       </header>
