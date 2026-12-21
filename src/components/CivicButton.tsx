@@ -15,9 +15,9 @@ export type CivicButtonSize = 'sm' | 'md' | 'lg';
 const VARIANT_SWEEP_CLASSES: Record<CivicButtonVariant, string> = {
   emerald: 'before:bg-emerald-600 focus-visible:ring-emerald-600',
   teal: 'before:bg-teal-600 focus-visible:ring-teal-600',
-  navy: 'before:bg-blue-600 focus-visible:ring-blue-600',
+  navy: 'before:bg-[#1E3A5F] dark:before:bg-blue-600 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-blue-500',
   amber: 'before:bg-amber-600 focus-visible:ring-amber-500',
-  crimson: 'before:bg-rose-600 focus-visible:ring-rose-600',
+  crimson: 'before:bg-red-600 focus-visible:ring-red-600',
   slate: 'before:bg-slate-600 focus-visible:ring-slate-600',
 };
 
@@ -27,11 +27,11 @@ const VARIANT_FILLED_CLASSES: Record<CivicButtonVariant, string> = {
   teal:
     'border-teal-500/80 bg-teal-600 text-white shadow-teal-900/15 hover:text-white focus-visible:text-white dark:border-teal-400/70 dark:bg-teal-600 dark:text-white dark:hover:text-white before:bg-teal-700 focus-visible:ring-teal-600 dark:focus-visible:ring-teal-400',
   navy:
-    'border-blue-500/80 bg-blue-600 text-white shadow-blue-900/15 hover:text-white focus-visible:text-white dark:border-blue-400/70 dark:bg-blue-600 dark:text-white dark:hover:text-white before:bg-indigo-700 focus-visible:ring-blue-600 dark:focus-visible:ring-blue-400',
+    'border-[#1E3A5F] bg-[#1E3A5F] text-white shadow-slate-900/15 hover:text-white focus-visible:text-white dark:border-blue-500/80 dark:bg-blue-600 dark:text-white dark:hover:text-white before:bg-slate-900 dark:before:bg-blue-700 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-blue-400',
   amber:
     'border-amber-400/90 bg-amber-500 text-slate-950 shadow-amber-900/15 hover:text-white focus-visible:text-white dark:border-amber-400/70 dark:bg-amber-500 dark:text-slate-950 dark:hover:text-white before:bg-amber-600 focus-visible:ring-amber-500',
   crimson:
-    'border-rose-500/80 bg-rose-600 text-white shadow-rose-900/15 hover:text-white focus-visible:text-white dark:border-rose-400/70 dark:bg-rose-600 dark:text-white dark:hover:text-white before:bg-rose-700 focus-visible:ring-rose-600 dark:focus-visible:ring-rose-400',
+    'border-red-500/80 bg-red-600 text-white shadow-red-900/15 hover:text-white focus-visible:text-white dark:border-red-400/70 dark:bg-red-600 dark:text-white dark:hover:text-white before:bg-red-700 focus-visible:ring-red-600 dark:focus-visible:ring-red-400',
   slate:
     'border-slate-500/80 bg-slate-600 text-white shadow-slate-900/15 hover:text-white focus-visible:text-white dark:border-slate-400/70 dark:bg-slate-600 dark:text-white dark:hover:text-white before:bg-slate-700 focus-visible:ring-slate-600',
 };
@@ -42,11 +42,11 @@ const VARIANT_FILLED_BADGE_CLASSES: Record<CivicButtonVariant, string> = {
   teal:
     'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-teal-700',
   navy:
-    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-indigo-700',
+    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-[#1E3A5F] dark:group-hover:text-blue-700',
   amber:
     'border-slate-950/35 bg-white/40 text-slate-950 group-hover:border-white group-hover:bg-white group-hover:text-amber-700',
   crimson:
-    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-rose-700',
+    'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-red-700',
   slate:
     'border-white/90 bg-white/15 text-white group-hover:border-white group-hover:bg-white group-hover:text-slate-700',
 };

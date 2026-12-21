@@ -3,28 +3,27 @@
 @tailwind utilities;
 
 :root {
-  --neu-bg: #e8ecf2;
-  --neu-surface: #e4e8ef;
-  --neu-inset-bg: #e1e5ec;
-  --neu-shadow-dark: #bfc6d4;
+  --neu-bg: #e6e8ec;
+  --neu-surface: #e0e0e0;
+  --neu-inset-bg: #e4e6ea;
+  --neu-shadow-dark: #bebebe;
   --neu-shadow-light: #ffffff;
-  --neu-shadow-hover-dark: #b3bccb;
-  --neu-inset-dark: #c2c9d6;
+  --neu-shadow-hover-dark: #b8b8b8;
+  --neu-inset-dark: #c5c7cb;
   --neu-inset-light: #ffffff;
   --neu-ink: #0f172a;
   --neu-muted: #475569;
-  --neu-border: #d2d8e2;
+  --neu-border: #d5d9df;
   --neu-glider-bg: #ffffff;
-  --neu-glider-pill: linear-gradient(135deg, #dbeafe 0%, #ccfbf1 100%);
-  --neu-glider-ring: inset 0 0 0 1px rgba(37, 99, 235, 0.18), 0 2px 6px rgba(13, 148, 136, 0.14);
+  --neu-glider-pill: #e6eef9;
   --neu-glider-text: #334155;
   --neu-glider-hover: #0f172a;
-  --neu-glider-active: #0f4c81;
+  --neu-glider-active: #185ee0;
   --neu-glider-badge-bg: #e6eef9;
   --neu-glider-badge-text: #185ee0;
   --neu-glider-badge-active-bg: #185ee0;
   --neu-glider-badge-active-text: #ffffff;
-  --neu-glider-shadow: 0 2px 10px rgba(15, 23, 42, 0.08), 0 10px 24px -6px rgba(24, 94, 224, 0.18);
+  --neu-glider-shadow: 0 2px 10px rgba(15, 23, 42, 0.08), 0 10px 24px -6px rgba(24, 94, 224, 0.16);
   --neu-map-bg: #eef2f6;
   --neu-map-grid-line: rgba(148, 163, 184, 0.24);
   --neu-popup-bg: #ffffff;
@@ -36,31 +35,30 @@
 }
 
 html.dark {
-  --neu-bg: #121722;
-  --neu-surface: #1c2333;
-  --neu-inset-bg: #151b28;
-  --neu-shadow-dark: #0a0e16;
-  --neu-shadow-light: #283249;
-  --neu-shadow-hover-dark: #070a10;
-  --neu-inset-dark: #0c101a;
-  --neu-inset-light: #263046;
+  --neu-bg: #151922;
+  --neu-surface: #1d2331;
+  --neu-inset-bg: #171c28;
+  --neu-shadow-dark: #0c0f16;
+  --neu-shadow-light: #2a3347;
+  --neu-shadow-hover-dark: #090b10;
+  --neu-inset-dark: #0f131c;
+  --neu-inset-light: #273044;
   --neu-ink: #f1f5f9;
   --neu-muted: #cbd5e1;
   --neu-border: #2c3548;
-  --neu-glider-bg: #1c2333;
-  --neu-glider-pill: linear-gradient(135deg, rgba(37, 99, 235, 0.32) 0%, rgba(13, 148, 136, 0.32) 100%);
-  --neu-glider-ring: inset 0 0 0 1px rgba(96, 165, 250, 0.32), 0 2px 10px rgba(0, 0, 0, 0.35);
+  --neu-glider-bg: #1d2331;
+  --neu-glider-pill: #25324a;
   --neu-glider-text: #cbd5e1;
   --neu-glider-hover: #f8fafc;
-  --neu-glider-active: #7dd3fc;
+  --neu-glider-active: #60a5fa;
   --neu-glider-badge-bg: #25324a;
   --neu-glider-badge-text: #60a5fa;
   --neu-glider-badge-active-bg: #2563eb;
   --neu-glider-badge-active-text: #ffffff;
-  --neu-glider-shadow: 0 4px 16px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(148, 163, 184, 0.16);
+  --neu-glider-shadow: 0 4px 16px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(148, 163, 184, 0.14);
   --neu-map-bg: #111621;
   --neu-map-grid-line: rgba(71, 85, 105, 0.35);
-  --neu-popup-bg: #1c2333;
+  --neu-popup-bg: #1d2331;
   --neu-popup-border: rgba(71, 85, 105, 0.75);
   --neu-popup-text: #f1f5f9;
   --neu-popup-sub: #cbd5e1;
@@ -76,85 +74,9 @@ html.dark {
     overflow-x: hidden;
   }
 
-  body {
-    background-image:
-      radial-gradient(ellipse 60% 50% at 8% 6%, rgba(13, 148, 136, 0.1), transparent 60%),
-      radial-gradient(ellipse 55% 45% at 92% 8%, rgba(37, 99, 235, 0.09), transparent 58%),
-      radial-gradient(ellipse 50% 45% at 84% 92%, rgba(245, 158, 11, 0.07), transparent 60%),
-      radial-gradient(ellipse 50% 45% at 12% 88%, rgba(14, 165, 233, 0.06), transparent 60%);
-    background-attachment: fixed;
-  }
-
-  html.dark body {
-    background-image:
-      radial-gradient(ellipse 60% 50% at 8% 6%, rgba(20, 184, 166, 0.14), transparent 60%),
-      radial-gradient(ellipse 55% 45% at 92% 8%, rgba(59, 130, 246, 0.13), transparent 58%),
-      radial-gradient(ellipse 50% 45% at 84% 92%, rgba(139, 92, 246, 0.09), transparent 60%),
-      radial-gradient(ellipse 50% 45% at 12% 88%, rgba(245, 158, 11, 0.06), transparent 60%);
-    background-attachment: fixed;
-  }
-
   * {
     border-color: var(--neu-border);
   }
-}
-
-/* Vibrant Civic Accent Utilities */
-.civic-gradient-text {
-  background: linear-gradient(120deg, #1d4ed8 0%, #0d9488 60%, #059669 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-html.dark .civic-gradient-text {
-  background: linear-gradient(120deg, #38bdf8 0%, #2dd4bf 55%, #34d399 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.civic-accent-top-teal,
-.civic-accent-top-emerald,
-.civic-accent-top-blue,
-.civic-accent-top-amber,
-.civic-accent-top-rose {
-  position: relative;
-  overflow: hidden;
-}
-
-.civic-accent-top-teal::before,
-.civic-accent-top-emerald::before,
-.civic-accent-top-blue::before,
-.civic-accent-top-amber::before,
-.civic-accent-top-rose::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  pointer-events: none;
-}
-
-.civic-accent-top-teal::before {
-  background: linear-gradient(90deg, #0d9488, #06b6d4);
-}
-
-.civic-accent-top-emerald::before {
-  background: linear-gradient(90deg, #10b981, #0d9488);
-}
-
-.civic-accent-top-blue::before {
-  background: linear-gradient(90deg, #2563eb, #4f46e5);
-}
-
-.civic-accent-top-amber::before {
-  background: linear-gradient(90deg, #f59e0b, #f97316);
-}
-
-.civic-accent-top-rose::before {
-  background: linear-gradient(90deg, #f43f5e, #dc2626);
 }
 
 .tabular-nums {
@@ -355,13 +277,11 @@ html.dark .civic-gradient-text {
   z-index: 1;
   width: calc((100% - 0.75rem) / 5);
   border-radius: 99px;
-  background: var(--neu-glider-pill);
-  box-shadow: var(--neu-glider-ring);
+  background-color: var(--neu-glider-pill);
   pointer-events: none;
   transition:
     transform 0.25s ease-out,
-    background 220ms ease,
-    box-shadow 220ms ease;
+    background-color 220ms ease;
 }
 
 #civic-nav-1:checked + .civic-glider-tab,

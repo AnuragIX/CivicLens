@@ -27,32 +27,32 @@ const TRUST_PIPELINE = [
   {
     step: '01',
     icon: Camera,
-    tileClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
-    numClass: 'text-blue-700 dark:text-sky-400',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
+    numClass: 'text-[#1E3A5F] dark:text-sky-300',
     title: 'Observe',
     body: 'Citizens document public infrastructure issues with zero account or sign-up.',
   },
   {
     step: '02',
     icon: EyeOff,
-    tileClass: 'bg-gradient-to-br from-violet-500 to-indigo-600',
-    numClass: 'text-violet-700 dark:text-violet-400',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
+    numClass: 'text-[#1E3A5F] dark:text-sky-300',
     title: 'EXIF Strip & Pre-Screen',
     body: 'Canvas strips GPS and device metadata locally; advisory AI flags blur or spam.',
   },
   {
     step: '03',
     icon: ShieldCheck,
-    tileClass: 'bg-gradient-to-br from-emerald-500 to-teal-600',
-    numClass: 'text-emerald-700 dark:text-emerald-400',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
+    numClass: 'text-[#1E3A5F] dark:text-sky-300',
     title: 'Human Verification',
     body: 'Reports stay private until reviewed. Rejected photos are permanently deleted.',
   },
   {
     step: '04',
     icon: Compass,
-    tileClass: 'bg-gradient-to-br from-teal-500 to-cyan-600',
-    numClass: 'text-teal-700 dark:text-teal-300',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
+    numClass: 'text-[#1E3A5F] dark:text-sky-300',
     title: 'Public Discovery',
     body: 'Approved reports appear on the map inside generalized ~200m neighborhood zones.',
   },
@@ -90,36 +90,36 @@ const STEM_PILLARS = [
   {
     tag: 'Science',
     icon: FlaskConical,
-    tileClass: 'bg-gradient-to-br from-sky-500 to-cyan-600',
-    accentClass: 'text-sky-700 dark:text-sky-300',
+    tileClass: 'bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-blue-400/15 dark:text-blue-300',
+    accentClass: 'text-[#1E3A5F] dark:text-sky-300',
     detail: 'Structured field observation and evidence-backed urban awareness.',
   },
   {
     tag: 'Technology',
     icon: Cpu,
-    tileClass: 'bg-gradient-to-br from-indigo-500 to-violet-600',
-    accentClass: 'text-indigo-700 dark:text-indigo-300',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
+    accentClass: 'text-teal-800 dark:text-teal-300',
     detail: 'Local Canvas EXIF removal, spatial fuzzing, and offline-safe storage.',
   },
   {
     tag: 'Engineering',
     icon: Wrench,
-    tileClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
-    accentClass: 'text-blue-700 dark:text-sky-300',
+    tileClass: 'bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-blue-400/15 dark:text-blue-300',
+    accentClass: 'text-[#1E3A5F] dark:text-sky-300',
     detail: 'Dual-mode Supabase + localStorage architecture built for weak Wi-Fi.',
   },
   {
     tag: 'Innovation',
     icon: Lightbulb,
-    tileClass: 'bg-gradient-to-br from-amber-500 to-orange-500',
-    accentClass: 'text-amber-700 dark:text-amber-300',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
+    accentClass: 'text-teal-800 dark:text-teal-300',
     detail: 'QR-to-map transparency linking physical diorama models to live data.',
   },
   {
     tag: 'Sustainability',
     icon: Leaf,
-    tileClass: 'bg-gradient-to-br from-emerald-500 to-teal-600',
-    accentClass: 'text-emerald-700 dark:text-emerald-300',
+    tileClass: 'bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300',
+    accentClass: 'text-emerald-800 dark:text-emerald-300',
     detail: 'Cleaner streets, safer commutes, and participatory Viksit Bharat 2047 towns.',
   },
 ] as const;
@@ -130,45 +130,45 @@ const TEAM_MEMBERS = [
     role: 'Lead Developer & Planner',
     badge: 'Lead Developer',
     icon: Cpu,
-    tileClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
+    tileClass: 'bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-blue-400/15 dark:text-blue-300',
     pillClass:
-      'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-500/40 dark:bg-blue-950/60 dark:text-blue-300',
+      'border-slate-300/90 bg-slate-200/80 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
   },
   {
     name: 'Parismita Mazumdar',
     role: 'Team Leader: Artist, Model Maker, Writer & Presenter',
     badge: 'Team Leader',
     icon: Crown,
-    tileClass: 'bg-gradient-to-br from-violet-500 to-purple-600',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
     pillClass:
-      'border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-500/40 dark:bg-violet-950/60 dark:text-violet-300',
+      'border-teal-300/90 bg-teal-50 text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300',
   },
   {
     name: 'Richa Boro',
     role: 'Artist, Model Maker, Writer & Presenter',
     badge: 'Artist & Model',
     icon: Palette,
-    tileClass: 'bg-gradient-to-br from-rose-500 to-pink-600',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
     pillClass:
-      'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/60 dark:text-rose-300',
+      'border-slate-300/90 bg-slate-200/80 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
   },
   {
     name: 'Solomon Haokip',
     role: 'Bug Tester, Writer & Presenter',
     badge: 'QA & Writer',
     icon: Bug,
-    tileClass: 'bg-gradient-to-br from-amber-500 to-orange-500',
+    tileClass: 'bg-[#1E3A5F]/10 text-[#1E3A5F] dark:bg-blue-400/15 dark:text-blue-300',
     pillClass:
-      'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300',
+      'border-slate-300/90 bg-slate-200/80 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
   },
   {
     name: 'Jugami Narzary',
     role: 'Researcher, Website Tester & Presenter',
     badge: 'Researcher',
     icon: Search,
-    tileClass: 'bg-gradient-to-br from-teal-500 to-cyan-600',
+    tileClass: 'bg-teal-600/15 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
     pillClass:
-      'border-teal-300 bg-teal-50 text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300',
+      'border-slate-300/90 bg-slate-200/80 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
   },
 ] as const;
 
@@ -178,16 +178,22 @@ export default function AboutPage() {
       {/* Intro */}
       <header className="civic-neu-card overflow-hidden p-4 sm:p-7">
         <div
-          className="mb-4 h-1.5 w-full rounded-full bg-gradient-to-r from-amber-500 via-sky-500 to-emerald-500"
+          className="mb-4 grid h-1 w-28 grid-cols-3 gap-1"
           aria-hidden="true"
-        />
+        >
+          <span className="rounded-full bg-amber-500" />
+          <span className="rounded-full bg-[#1E3A5F] dark:bg-blue-500" />
+          <span className="rounded-full bg-emerald-600" />
+        </div>
         <span className="civic-neu-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           <span>CBSE Class 9 Science Exhibition 2026–27</span>
         </span>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100 sm:text-4xl">
           How It Works, Privacy &amp;{' '}
-          <span className="civic-gradient-text">Viksit Bharat 2047</span>
+          <span className="text-teal-700 dark:text-teal-400">
+            Viksit Bharat 2047
+          </span>
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
           CivicLens turns everyday observation into verifiable civic awareness —
@@ -218,7 +224,7 @@ export default function AboutPage() {
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm ${stage.tileClass}`}
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${stage.tileClass}`}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
@@ -317,7 +323,7 @@ export default function AboutPage() {
                 className="civic-neu-card-sm flex items-start gap-3 p-4"
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${item.tileClass}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.tileClass}`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -349,7 +355,7 @@ export default function AboutPage() {
       {/* Team Credits */}
       <section className="civic-neu-card mt-10 p-4 sm:p-7">
         <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-blue-600 dark:text-sky-400" aria-hidden="true" />
+          <Users className="h-5 w-5 text-[#1E3A5F] dark:text-sky-400" aria-hidden="true" />
           <h2 className="text-xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
             Exhibition Team Credits
           </h2>
@@ -367,7 +373,7 @@ export default function AboutPage() {
                 className="civic-neu-card-sm flex items-start gap-3 p-4"
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${member.tileClass}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${member.tileClass}`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>

@@ -50,29 +50,27 @@ const NAV_TABS: readonly NavTab[] = [
 
 function CivicLensLogo({ className = 'h-8 w-8 shrink-0' }: { className?: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-blue-500 via-teal-400 to-emerald-500 p-[1.5px] shadow-sm">
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect width="32" height="32" rx="8" fill="#1E3A5F" />
+      <circle cx="16" cy="14" r="7.5" stroke="#FFFFFF" strokeWidth="2" />
+      <path
+        d="M16 25.5C16 25.5 22 20.4 22 14.2C22 10.7758 19.3137 8 16 8C12.6863 8 10 10.7758 10 14.2C10 20.4 16 25.5 16 25.5Z"
+        stroke="#99F6E4"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
         fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className={`${className} rounded-[8.5px]`}
-      >
-        <rect width="32" height="32" rx="8" fill="#1E3A5F" />
-        <circle cx="16" cy="14" r="7.5" stroke="#FFFFFF" strokeWidth="2" />
-        <path
-          d="M16 25.5C16 25.5 22 20.4 22 14.2C22 10.7758 19.3137 8 16 8C12.6863 8 10 10.7758 10 14.2C10 20.4 16 25.5 16 25.5Z"
-          stroke="#99F6E4"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          fill="none"
-          opacity="0.7"
-        />
-        <circle cx="16" cy="14" r="3" fill="#0D9488" />
-      </svg>
-    </span>
+        opacity="0.7"
+      />
+      <circle cx="16" cy="14" r="3" fill="#0D9488" />
+    </svg>
   );
 }
 
@@ -140,7 +138,7 @@ export function Navbar() {
       </div>
 
       {/* Floating sticky dock (mobile: pill only; desktop: translucent symmetrical 3-col bar) */}
-      <header className="sticky top-2.5 z-40 px-3 pb-2 pt-1 md:top-0 md:bg-[#e8ecf2]/80 md:px-0 md:py-0 md:backdrop-blur-md md:dark:bg-[#121722]/80 print:hidden">
+      <header className="sticky top-2.5 z-40 px-3 pb-2 pt-1 md:top-0 md:bg-[#e6e8ec]/85 md:px-0 md:py-0 md:backdrop-blur-md md:dark:bg-[#151922]/85 print:hidden">
         <div className="mx-auto max-w-7xl md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 md:px-6 md:py-3 lg:px-8">
           {/* Desktop Left: Clean Logo & Wordmark */}
           <Link

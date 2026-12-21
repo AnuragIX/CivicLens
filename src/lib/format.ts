@@ -4,62 +4,24 @@ export interface CategoryAccent {
   badgeClasses: string;
   dotClass: string;
   iconTileClasses: string;
+  selectedIconTileClasses: string;
   selectedClasses: string;
 }
 
-const CATEGORY_ACCENTS: Record<ReportCategory, CategoryAccent> = {
-  'Damaged Roads': {
-    badgeClasses:
-      'border-amber-300/90 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300',
-    dotClass: 'bg-amber-500',
-    iconTileClasses: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm',
-    selectedClasses:
-      'ring-2 ring-amber-500 bg-amber-50/70 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-400',
-  },
-  'Sanitation & Garbage': {
-    badgeClasses:
-      'border-emerald-300/90 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300',
-    dotClass: 'bg-emerald-500',
-    iconTileClasses: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm',
-    selectedClasses:
-      'ring-2 ring-emerald-500 bg-emerald-50/70 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-400',
-  },
-  'Drainage & Waterlogging': {
-    badgeClasses:
-      'border-sky-300/90 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-950/60 dark:text-sky-300',
-    dotClass: 'bg-sky-500',
-    iconTileClasses: 'bg-gradient-to-br from-sky-500 to-cyan-600 text-white shadow-sm',
-    selectedClasses:
-      'ring-2 ring-sky-500 bg-sky-50/70 text-sky-900 dark:bg-sky-950/40 dark:text-sky-200 dark:ring-sky-400',
-  },
-  'Streetlights & Safety': {
-    badgeClasses:
-      'border-indigo-300/90 bg-indigo-50 text-indigo-800 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-300',
-    dotClass: 'bg-indigo-500',
-    iconTileClasses: 'bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-sm',
-    selectedClasses:
-      'ring-2 ring-indigo-500 bg-indigo-50/70 text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200 dark:ring-indigo-400',
-  },
-  'Water Supply': {
-    badgeClasses:
-      'border-blue-300/90 bg-blue-50 text-blue-800 dark:border-blue-500/40 dark:bg-blue-950/60 dark:text-blue-300',
-    dotClass: 'bg-blue-500',
-    iconTileClasses: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm',
-    selectedClasses:
-      'ring-2 ring-blue-500 bg-blue-50/70 text-blue-900 dark:bg-blue-950/40 dark:text-blue-200 dark:ring-blue-400',
-  },
-  'Public Facilities': {
-    badgeClasses:
-      'border-violet-300/90 bg-violet-50 text-violet-800 dark:border-violet-500/40 dark:bg-violet-950/60 dark:text-violet-300',
-    dotClass: 'bg-violet-500',
-    iconTileClasses: 'bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-sm',
-    selectedClasses:
-      'ring-2 ring-violet-500 bg-violet-50/70 text-violet-900 dark:bg-violet-950/40 dark:text-violet-200 dark:ring-violet-400',
-  },
+const UNIFIED_CATEGORY_ACCENT: CategoryAccent = {
+  badgeClasses:
+    'border-slate-300/80 bg-slate-200/80 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
+  dotClass: 'bg-teal-600 dark:bg-teal-400',
+  iconTileClasses:
+    'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  selectedIconTileClasses: 'bg-teal-600 text-white',
+  selectedClasses:
+    'ring-2 ring-teal-600 text-teal-900 dark:ring-teal-400 dark:text-teal-200',
 };
 
-export function getCategoryAccent(category: ReportCategory): CategoryAccent {
-  return CATEGORY_ACCENTS[category];
+export function getCategoryAccent(_category?: ReportCategory): CategoryAccent {
+  void _category;
+  return UNIFIED_CATEGORY_ACCENT;
 }
 
 export const DEFAULT_RANGIA_COORDS = {

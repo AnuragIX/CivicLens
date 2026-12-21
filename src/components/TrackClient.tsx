@@ -20,9 +20,9 @@ import { getReportByTrackingId } from '@/lib/store';
 import type { TrackingReportSummary } from '@/lib/types';
 
 const SAMPLE_IDS = [
-  { id: 'CL-2026-RN01', label: 'Approved', dotClass: 'bg-emerald-500' },
+  { id: 'CL-2026-RN01', label: 'Approved', dotClass: 'bg-emerald-600' },
   { id: 'CL-2026-RN06', label: 'Pending', dotClass: 'bg-amber-500' },
-  { id: 'CL-2026-RN08', label: 'Rejected', dotClass: 'bg-rose-500' },
+  { id: 'CL-2026-RN08', label: 'Rejected', dotClass: 'bg-red-600' },
 ] as const;
 
 export function TrackClient() {
@@ -84,7 +84,7 @@ export function TrackClient() {
 
       <form
         onSubmit={handleSubmit}
-        className="civic-neu-card civic-accent-top-blue mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:p-4"
+        className="civic-neu-card mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:p-4"
       >
         <label htmlFor="tracking-id-input" className="sr-only">
           Tracking ID
@@ -161,17 +161,17 @@ export function TrackClient() {
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
                   result.status === 'APPROVED'
-                    ? 'w-full bg-gradient-to-r from-emerald-500 to-teal-500'
+                    ? 'w-full bg-emerald-600'
                     : result.status === 'REJECTED'
-                      ? 'w-full bg-gradient-to-r from-emerald-500 via-amber-500 to-rose-600'
-                      : 'w-2/3 bg-gradient-to-r from-emerald-500 to-amber-500'
+                      ? 'w-full bg-red-600'
+                      : 'w-2/3 bg-amber-500'
                 }`}
               />
             </div>
             <ol className="grid gap-3 sm:grid-cols-3">
               {/* Step 1 */}
               <li className="civic-neu-inset flex items-start gap-2.5 p-3 ring-1 ring-emerald-500/25 sm:flex-col sm:gap-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -186,7 +186,7 @@ export function TrackClient() {
 
               {/* Step 2 */}
               <li className="civic-neu-inset flex items-start gap-2.5 p-3 ring-1 ring-emerald-500/25 sm:flex-col sm:gap-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -205,17 +205,17 @@ export function TrackClient() {
                   result.status === 'APPROVED'
                     ? 'ring-emerald-500/35'
                     : result.status === 'REJECTED'
-                      ? 'ring-rose-500/35'
+                      ? 'ring-red-500/35'
                       : 'ring-amber-500/40'
                 }`}
               >
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-sm ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${
                     result.status === 'APPROVED'
-                      ? 'bg-gradient-to-br from-emerald-500 to-teal-600'
+                      ? 'bg-emerald-600'
                       : result.status === 'REJECTED'
-                        ? 'bg-gradient-to-br from-rose-500 to-red-600'
-                        : 'animate-pulse bg-gradient-to-br from-amber-500 to-orange-500'
+                        ? 'bg-red-600'
+                        : 'animate-pulse bg-amber-500'
                   }`}
                 >
                   {result.status === 'APPROVED' ? (
@@ -235,7 +235,7 @@ export function TrackClient() {
                       result.status === 'APPROVED'
                         ? 'text-emerald-700 dark:text-emerald-400'
                         : result.status === 'REJECTED'
-                          ? 'text-rose-700 dark:text-rose-400'
+                          ? 'text-red-700 dark:text-red-400'
                           : 'text-amber-700 dark:text-amber-400'
                     }`}
                   >
@@ -251,15 +251,7 @@ export function TrackClient() {
           </section>
 
           {/* Report Summary / Purge Confirmation Card */}
-          <section
-            className={`civic-neu-card space-y-4 p-4 sm:p-6 ${
-              result.status === 'APPROVED'
-                ? 'civic-accent-top-emerald'
-                : result.status === 'REJECTED'
-                  ? 'civic-accent-top-rose'
-                  : 'civic-accent-top-amber'
-            }`}
-          >
+          <section className="civic-neu-card space-y-4 p-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <span className="font-mono text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-400">

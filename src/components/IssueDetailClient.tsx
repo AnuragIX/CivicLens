@@ -249,19 +249,19 @@ export function IssueDetailClient({ trackingId }: { trackingId: string }) {
       label: 'Submitted & EXIF Stripped',
       detail: 'Anonymous upload with GPS & device tags removed locally.',
       time: submittedAt,
-      dotClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
+      dotClass: 'bg-[#1E3A5F] dark:bg-blue-600',
     },
     {
       label: 'AI Pre-Screened (Advisory)',
       detail: 'Automated quality check queued for human review.',
       time: screenedAt,
-      dotClass: 'bg-gradient-to-br from-violet-500 to-indigo-600',
+      dotClass: 'bg-teal-600',
     },
     {
       label: 'Human Verified & Published',
       detail: 'Moderator approved with generalized ~200m public zone.',
       time: approvedAt,
-      dotClass: 'bg-gradient-to-br from-emerald-500 to-teal-600',
+      dotClass: 'bg-emerald-600',
     },
   ] as const;
 

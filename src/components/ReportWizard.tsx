@@ -454,10 +454,10 @@ export function ReportWizard() {
         </p>
       </header>
 
-      {/* 4-Step Progress Stepper: compact pill on mobile, gradient bar + pills on md+ */}
+      {/* 4-Step Progress Stepper: compact pill on mobile, solid bar + pills on md+ */}
       <div className="mt-5 space-y-2 md:hidden" aria-live="polite">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-teal-600 px-3 py-1 text-xs font-bold text-white shadow-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-1 text-xs font-bold text-white shadow-sm">
             Step {step} of {STEPS.length} — {STEPS[step - 1]?.label}
           </span>
           <span className="font-mono text-[11px] font-semibold tabular-nums text-civic-subtle dark:text-slate-400">
@@ -466,7 +466,7 @@ export function ReportWizard() {
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-slate-300/60 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-blue-600 via-teal-500 to-emerald-500 transition-all duration-300"
+            className="h-full rounded-full bg-teal-600 transition-all duration-300"
             style={{ width: `${(step / STEPS.length) * 100}%` }}
           />
         </div>
@@ -475,7 +475,7 @@ export function ReportWizard() {
       <nav aria-label="Reporting steps" className="mt-6 hidden md:block">
         <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-slate-300/60 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-blue-600 via-teal-500 to-emerald-500 transition-all duration-300"
+            className="h-full rounded-full bg-teal-600 transition-all duration-300"
             style={{ width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }}
           />
         </div>
@@ -486,9 +486,9 @@ export function ReportWizard() {
             return (
               <li
                 key={item.num}
-                className={`rounded-2xl px-3 py-2.5 text-center transition-all ${
+                className={`rounded-2xl px-3 py-2.5 text-center transition-colors ${
                   isCurrent
-                    ? 'bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-md shadow-blue-900/15'
+                    ? 'bg-teal-600 text-white shadow-sm'
                     : isDone
                       ? 'civic-neu-inset text-emerald-700 ring-1 ring-emerald-500/35 dark:text-emerald-300'
                       : 'civic-neu-card-sm text-slate-600 dark:text-slate-400'
@@ -519,7 +519,7 @@ export function ReportWizard() {
       </nav>
 
       {/* Active Step Card */}
-      <section className="civic-neu-card civic-accent-top-blue mt-5 p-4 sm:mt-6 sm:p-7">
+      <section className="civic-neu-card mt-5 p-4 sm:mt-6 sm:p-7">
         {errorMsg && (
           <div
             role="alert"
@@ -571,9 +571,9 @@ export function ReportWizard() {
                       }`}
                     >
                       <span
-                        className={`flex h-9 w-9 items-center justify-center rounded-xl transition-transform ${
-                          accent.iconTileClasses
-                        } ${active ? 'scale-105' : ''}`}
+                        className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+                          active ? accent.selectedIconTileClasses : accent.iconTileClasses
+                        }`}
                       >
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
@@ -742,9 +742,9 @@ export function ReportWizard() {
                 </div>
 
                 {/* Live Privacy Shield Confirmation Card */}
-                <div className="rounded-[20px] border-2 border-emerald-400/75 bg-emerald-50/75 p-4 shadow-sm dark:border-emerald-500/45 dark:bg-emerald-950/35">
+                <div className="rounded-[20px] border border-emerald-500/60 bg-emerald-50/75 p-4 dark:border-emerald-500/40 dark:bg-emerald-950/35">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
                       <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
