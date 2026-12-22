@@ -97,7 +97,7 @@ export function Footer() {
             <a
               href="https://openfreemap.org"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="underline decoration-slate-300 underline-offset-2 hover:text-civic-ink dark:decoration-slate-600 dark:hover:text-slate-200"
             >
               OpenFreeMap
@@ -106,7 +106,7 @@ export function Footer() {
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="underline decoration-slate-300 underline-offset-2 hover:text-civic-ink dark:decoration-slate-600 dark:hover:text-slate-200"
             >
               OpenStreetMap

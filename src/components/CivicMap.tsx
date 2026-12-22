@@ -74,6 +74,10 @@ export function CivicMap({
   const [mapStyle, setMapStyle] = useState<MapStyleId>(() =>
     theme === 'dark' ? 'dark' : 'street'
   );
+  const mapStyleRef = useRef<MapStyleId>(mapStyle);
+  useEffect(() => {
+    mapStyleRef.current = mapStyle;
+  }, [mapStyle]);
   const [is3D, setIs3D] = useState(false);
   const [tilesOffline, setTilesOffline] = useState(false);
 
@@ -220,10 +224,10 @@ export function CivicMap({
           return;
         }
         errorCount += 1;
-        // One-time fallback to OpenFreeMap Fiord if Dark style fails to load
+        // One-time fallback to OpenFreeMap Fiord if Dark vector style fails to load
         if (
           !triedDarkFallbackRef.current &&
-          prevThemeRef.current === 'dark' &&
+          mapStyleRef.current === 'dark' &&
           errorCount >= 3
         ) {
           triedDarkFallbackRef.current = true;

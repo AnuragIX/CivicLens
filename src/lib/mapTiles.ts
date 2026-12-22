@@ -1,4 +1,5 @@
 import type { StyleSpecification } from 'maplibre-gl';
+import { createSeedReports } from '@/lib/seedData';
 
 export type MapStyleId = 'street' | 'satellite' | 'dark';
 
@@ -162,6 +163,19 @@ export function createOffsetLineGeoJson(
   };
 }
 
+let cachedAllowedDemoSvgs: Set<string> | null = null;
+
+function getAllowedDemoSvgs(): Set<string> {
+  if (!cachedAllowedDemoSvgs) {
+    cachedAllowedDemoSvgs = new Set(
+      createSeedReports()
+        .map((r) => r.image_data?.trim())
+        .filter((val): val is string => Boolean(val && val.startsWith('data:image/svg+xml')))
+    );
+  }
+  return cachedAllowedDemoSvgs;
+}
+
 export function sanitizeImageSrcForPopup(raw: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
@@ -171,11 +185,13 @@ export function sanitizeImageSrcForPopup(raw: string | null): string | null {
     return trimmed;
   }
 
-  // Allow strictly the built-in offline exhibition demo SVG illustrations
-  if (
-    trimmed.startsWith('data:image/svg+xml;charset=utf-8,%3Csvg') &&
-    trimmed.includes('DEMO%20ILLUSTRATION')
-  ) {
+  // Allow strictly exact built-in offline demo SVG illustrations (blocks injected SVG payloads)
+  if (getAllowedDemoSvgs().has(trimmed)) {
+    return trimmed;
+  }
+
+  // Allow safe same-origin absolute paths (reject protocol-relative '//...')
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
     return trimmed;
   }
 

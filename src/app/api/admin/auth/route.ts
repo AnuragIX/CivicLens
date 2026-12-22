@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import {
   attachAdminSessionCookie,
   clearAdminSessionCookie,
+  isAdminAuthConfigured,
   verifyAdminPin,
   verifyAdminSessionFromRequest,
 } from '@/lib/adminAuth';
@@ -23,6 +24,13 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    if (!isAdminAuthConfigured()) {
+      return NextResponse.json(
+        { error: 'Admin credentials not configured on server' },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const ip = getClientIp(request);
     const limit = checkRateLimit(
       `admin-auth:${ip}`,
@@ -77,7 +85,12 @@ export async function POST(request: Request) {
       { authenticated: true },
       { status: 200, headers: NO_STORE_HEADERS }
     );
-    attachAdminSessionCookie(response);
+    if (!attachAdminSessionCookie(response)) {
+      return NextResponse.json(
+        { error: 'Admin credentials not configured on server' },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     return response;
   } catch {
     return NextResponse.json(

@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -35,6 +35,7 @@ import { formatConfidencePercent } from '@/lib/privacy';
 import {
   approveReport,
   getAllReportsForAdmin,
+  getLastAdminCloudError,
   rejectAndPurgeReport,
   resetDemoData,
   updatePublicProgress,
@@ -253,13 +254,19 @@ function PendingReviewCard({
             <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
               Exact vs. Public Privacy Comparison
             </h4>
-            <AdminComparisonMap
-              exactLat={report.exact_lat}
-              exactLng={report.exact_lng}
-              publicLat={report.public_lat}
-              publicLng={report.public_lng}
-              trackingId={report.tracking_id}
-            />
+            {report.exact_lat !== null && report.exact_lng !== null ? (
+              <AdminComparisonMap
+                exactLat={report.exact_lat}
+                exactLng={report.exact_lng}
+                publicLat={report.public_lat}
+                publicLng={report.public_lng}
+                trackingId={report.tracking_id}
+              />
+            ) : (
+              <p className="rounded-xl border border-civic-teal-border bg-civic-teal-bg px-3 py-4 text-center text-xs font-medium text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300">
+                Exact coordinates purged per data minimization policy.
+              </p>
+            )}
           </div>
         </div>
 
@@ -474,7 +481,17 @@ export function AdminConsole() {
   const [activeTab, setActiveTab] = useState<AdminTab>('pending');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: 'success' | 'danger'; text: string } | null>(null);
+  const [cloudWarning, setCloudWarning] = useState<string | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -502,6 +519,7 @@ export function AdminConsole() {
     try {
       const data = await getAllReportsForAdmin();
       setReports(data);
+      setCloudWarning(getLastAdminCloudError());
     } finally {
       setLoading(false);
     }
@@ -514,9 +532,13 @@ export function AdminConsole() {
   }, [unlocked, loadReports]);
 
   const showToast = (kind: 'success' | 'danger', text: string) => {
+    if (toastTimerRef.current !== null) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToast({ kind, text });
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToast((prev) => (prev?.text === text ? null : prev));
+      toastTimerRef.current = null;
     }, 5000);
   };
 
@@ -929,6 +951,17 @@ export function AdminConsole() {
         </div>
       </dl>
 
+      {/* Cloud fallback warning banner (non-401 error) */}
+      {cloudWarning && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2.5 rounded-2xl border border-civic-amber-border bg-civic-amber-bg px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-200"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{cloudWarning}</span>
+        </div>
+      )}
+
       {/* Queue Tabs */}
       <div
         role="tablist"
@@ -1142,7 +1175,9 @@ export function AdminConsole() {
                   <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     {report.image_data === null
-                      ? 'Photo Evidence Permanently Deleted — image_data: null'
+                      ? report.exact_lat === null && report.exact_lng === null
+                        ? 'Evidence & Exact Coords Purged (image_data: null)'
+                        : 'Photo Evidence Permanently Deleted — image_data: null'
                       : 'Warning: image_data still present'}
                   </span>
                 </span>

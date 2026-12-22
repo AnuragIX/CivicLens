@@ -142,7 +142,10 @@ function makeIllustration(options: {
 }
 
 function buildSeedReport(
-  partial: Omit<CivicReport, 'public_lat' | 'public_lng'>
+  partial: Omit<CivicReport, 'public_lat' | 'public_lng' | 'exact_lat' | 'exact_lng'> & {
+    exact_lat: number;
+    exact_lng: number;
+  }
 ): CivicReport {
   const { public_lat, public_lng } = generalizeCoordinates(
     partial.exact_lat,

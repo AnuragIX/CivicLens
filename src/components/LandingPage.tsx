@@ -311,6 +311,11 @@ export function LandingPage() {
   const previewReports = useMemo(() => reports.slice(0, 3), [reports]);
   const sampleTrackingId = previewReports[0]?.tracking_id ?? 'CL-2026-RN01';
 
+  // Avoid flashing desktop markup on phones before viewport detection resolves
+  if (isMobile === null) {
+    return <div className="min-h-[80vh]" />;
+  }
+
   // Mount dedicated native-app mobile 3D Landing Page exclusively below 768px
   if (isMobile === true) {
     return (

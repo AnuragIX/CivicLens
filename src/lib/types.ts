@@ -50,10 +50,10 @@ export interface CivicReport {
   locality: string;
   city: string;
   state: string;
-  /** PRIVATE — visible only inside the Admin Verification Console */
-  exact_lat: number;
-  /** PRIVATE — visible only inside the Admin Verification Console */
-  exact_lng: number;
+  /** PRIVATE — visible only inside the Admin Verification Console; null after rejection purge */
+  exact_lat: number | null;
+  /** PRIVATE — visible only inside the Admin Verification Console; null after rejection purge */
+  exact_lng: number | null;
   /** PUBLIC — deterministically generalized ~150-250m from exact location */
   public_lat: number;
   /** PUBLIC — deterministically generalized ~150-250m from exact location */

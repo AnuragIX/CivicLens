@@ -12,7 +12,7 @@ import {
 
 export const runtime = 'nodejs';
 
-const MAX_REQUEST_BYTES = 6 * 1024 * 1024; // 6 MB safety cap
+const MAX_REQUEST_BYTES = 2 * 1024 * 1024; // 2 MB safety cap
 const GEMINI_TIMEOUT_MS = 8000;
 const RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
@@ -119,6 +119,7 @@ function parseAndVerifyRasterImage(
   }
 
   const declaredMime = (match[1] ?? '').toLowerCase() as AllowedRasterMime;
+  void declaredMime;
   const base64 = (match[2] ?? '').replace(/\s+/g, '');
   if (!base64 || !/^[A-Za-z0-9+/=]+$/.test(base64)) {
     return {
@@ -143,7 +144,7 @@ function parseAndVerifyRasterImage(
 
   return {
     parsed: {
-      mimeType: detectedMime === declaredMime ? detectedMime : detectedMime,
+      mimeType: detectedMime,
       base64,
       approxBytes,
     },
@@ -298,12 +299,13 @@ async function callGeminiVision(params: {
     const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
 
     try {
-      const response = await fetch(
-        `${buildGeminiEndpoint(model)}?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
+      const response = await fetch(buildGeminiEndpoint(model), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        signal: controller.signal,
           body: JSON.stringify({
             systemInstruction: {
               parts: [{ text: systemInstructionText }],

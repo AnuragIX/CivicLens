@@ -16,9 +16,9 @@ function getStore(): Map<string, RateLimitBucket> {
 }
 
 export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const firstHop = forwarded.split(',')[0]?.trim();
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
+  if (vercelForwarded) {
+    const firstHop = vercelForwarded.split(',')[0]?.trim();
     if (firstHop && firstHop.length <= 64) {
       return firstHop;
     }
@@ -26,6 +26,18 @@ export function getClientIp(request: Request): string {
   const realIp = request.headers.get('x-real-ip')?.trim();
   if (realIp && realIp.length <= 64) {
     return realIp;
+  }
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    // Prefer the right-most proxy hop when upstream append-style proxies add it
+    const hops = forwarded
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0 && part.length <= 64);
+    const lastHop = hops[hops.length - 1];
+    if (lastHop) {
+      return lastHop;
+    }
   }
   return 'unknown';
 }

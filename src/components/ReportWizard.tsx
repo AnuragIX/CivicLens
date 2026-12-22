@@ -241,6 +241,7 @@ export function ReportWizard() {
   };
 
   const runFinalSubmit = async () => {
+    if (submitting) return;
     if (!validateStep(1)) {
       setStep(1);
       return;
@@ -716,7 +717,7 @@ export function ReportWizard() {
                     : 'Drag & drop a photo, or tap to capture/upload'}
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  Supports JPG, PNG, or WebP (max 10 MB). Resized to max 1200px.
+                  Supports JPG, PNG, or WebP (max 12 MB). Resized to max 1200px.
                 </p>
 
                 <div className="mt-5">
@@ -955,8 +956,8 @@ export function ReportWizard() {
                 aria-live="polite"
                 className="civic-neu-inset p-4"
               >
-                <div className="flex items-center gap-2 text-xs font-semibold text-civic-navy">
-                  <Sparkles className="h-4 w-4 text-civic-teal" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-civic-navy dark:text-sky-300">
+                  <Sparkles className="h-4 w-4 text-civic-teal dark:text-teal-300" aria-hidden="true" />
                   <span>Processing private submission…</span>
                 </div>
                 <ol className="mt-3 space-y-2">
@@ -968,18 +969,18 @@ export function ReportWizard() {
                         key={label}
                         className={`flex items-center gap-2 text-xs ${
                           done
-                            ? 'font-medium text-civic-teal'
+                            ? 'font-medium text-civic-teal dark:text-teal-300'
                             : active
-                              ? 'font-semibold text-civic-ink'
-                              : 'text-civic-subtle'
+                              ? 'font-semibold text-civic-ink dark:text-slate-100'
+                              : 'text-civic-subtle dark:text-slate-400'
                         }`}
                       >
                         {done ? (
                           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                         ) : active ? (
-                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-civic-navy" aria-hidden="true" />
+                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-civic-navy dark:text-sky-300" aria-hidden="true" />
                         ) : (
-                          <span className="h-2 w-2 rounded-full bg-slate-300" aria-hidden="true" />
+                          <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden="true" />
                         )}
                         <span>{label}</span>
                       </li>

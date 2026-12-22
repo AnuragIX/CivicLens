@@ -28,16 +28,24 @@ create table if not exists public.civic_reports (
   city text not null,
   state text not null,
 
-  -- PRIVATE coordinates (visible ONLY to server-side service_role Admin API)
-  exact_lat double precision not null check (exact_lat between -90 and 90),
-  exact_lng double precision not null check (exact_lng between -180 and 180),
+  -- PRIVATE coordinates (visible ONLY to server-side service_role Admin API; NULL when REJECTED)
+  exact_lat double precision check (exact_lat is null or exact_lat between -90 and 90),
+  exact_lng double precision check (exact_lng is null or exact_lng between -180 and 180),
 
-  -- PUBLIC coordinates (deterministically generalized ~150-250m)
+  -- PUBLIC coordinates (deterministically generalized ~90-160m inside ~200m circle)
   public_lat double precision not null check (public_lat between -90 and 90),
   public_lng double precision not null check (public_lng between -180 and 180),
 
   -- Photographic evidence (EXIF-stripped JPEG/PNG/WebP URL or data URL; NULL when REJECTED)
-  image_data text,
+  image_data text check (
+    image_data is null or (
+      char_length(image_data) <= 2000000
+      and (
+        image_data ~ '^data:image/(jpeg|png|webp);base64,'
+        or image_data ~ '^https://'
+      )
+    )
+  ),
   exif_stripped boolean not null default true,
 
   -- Verification & progress lifecycle
@@ -63,7 +71,9 @@ create table if not exists public.civic_reports (
   updated_at timestamptz not null default now(),
 
   constraint rejected_requires_purged_image
-    check (status <> 'REJECTED' or image_data is null)
+    check (status <> 'REJECTED' or image_data is null),
+  constraint active_requires_exact_coords
+    check (status = 'REJECTED' or (exact_lat is not null and exact_lng is not null))
 );
 
 create index if not exists idx_civic_reports_status on public.civic_reports (status, created_at desc);
@@ -219,6 +229,7 @@ create policy "Allow anonymous pending report submission"
   to anon, authenticated
   with check (
     status = 'PENDING_VERIFICATION'
+    and public_progress = 'Reported & Verified'
     and exif_stripped = true
     and upvotes = 0
     and rejection_reason is null
@@ -226,6 +237,12 @@ create policy "Allow anonymous pending report submission"
     and exact_lng between -180 and 180
     and public_lat between -90 and 90
     and public_lng between -180 and 180
+    and (
+      image_data is null or (
+        char_length(image_data) <= 2000000
+        and image_data ~ '^data:image/(jpeg|png|webp);base64,'
+      )
+    )
   );
 
 -- Remove legacy broad client-side policies if present
@@ -275,9 +292,12 @@ set
   file_size_limit = 2097152,
   allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
 
+-- Unapproved images are kept privately in civic_reports until human approval,
+-- then uploaded exclusively by server-side service_role using random UUID keys.
 drop policy if exists "Allow anonymous EXIF-stripped JPEG uploads" on storage.objects;
-create policy "Allow anonymous EXIF-stripped raster uploads"
-  on storage.objects for insert to anon, authenticated
+drop policy if exists "Allow anonymous EXIF-stripped raster uploads" on storage.objects;
+create policy "Allow server-side approved raster uploads"
+  on storage.objects for insert to service_role
   with check (
     bucket_id = 'civic-evidence'
     and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp')

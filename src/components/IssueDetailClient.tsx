@@ -54,8 +54,16 @@ type DetailState =
     }
   | { kind: 'restricted'; status: 'PENDING_VERIFICATION' | 'REJECTED' | 'NOT_FOUND' };
 
+function safeDecodeTrackingId(raw: string): string {
+  try {
+    return decodeURIComponent(raw).trim().toUpperCase();
+  } catch {
+    return raw.trim().toUpperCase();
+  }
+}
+
 export function IssueDetailClient({ trackingId }: { trackingId: string }) {
-  const normalizedId = decodeURIComponent(trackingId).trim().toUpperCase();
+  const normalizedId = safeDecodeTrackingId(trackingId);
   const [state, setState] = useState<DetailState>({ kind: 'loading' });
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [confirming, setConfirming] = useState(false);

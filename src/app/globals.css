@@ -71,7 +71,7 @@ html.dark {
   body {
     background-color: var(--neu-bg);
     color: var(--neu-ink);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   * {

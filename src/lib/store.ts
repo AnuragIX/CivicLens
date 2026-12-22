@@ -19,7 +19,6 @@ import {
 
 const LOCAL_REPORTS_KEY = 'civiclens_reports_v1';
 const SESSION_CONFIRMED_KEY = 'civiclens_confirmed_session_v1';
-const EVIDENCE_BUCKET = 'civic-evidence';
 
 // Static env reads so Next.js cleanly inlines public variables at build time
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? '';
@@ -45,7 +44,12 @@ const HAS_CLOUD_CONFIG =
 let supabaseClient: SupabaseClient | null = null;
 let fallbackActive = !HAS_CLOUD_CONFIG;
 let memoryReportsCache: CivicReport[] | null = null;
+let lastAdminCloudError: string | null = null;
 const modeListeners = new Set<() => void>();
+
+export function getLastAdminCloudError(): string | null {
+  return lastAdminCloudError;
+}
 
 function notifyModeListeners(): void {
   modeListeners.forEach((listener) => listener());
@@ -215,26 +219,6 @@ function sortByNewest<T extends { created_at: string }>(items: T[]): T[] {
   );
 }
 
-function dataUrlToBlob(dataUrl: string): Blob | null {
-  try {
-    const commaIdx = dataUrl.indexOf(',');
-    if (commaIdx === -1) return null;
-    const header = dataUrl.slice(0, commaIdx);
-    const body = dataUrl.slice(commaIdx + 1);
-    const mimeMatch = header.match(/data:([^;]+);base64/);
-    if (!mimeMatch) return null;
-    const mime = mimeMatch[1] ?? 'image/jpeg';
-    const binary = atob(body);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return new Blob([bytes], { type: mime });
-  } catch {
-    return null;
-  }
-}
-
 function normalizeRowToPublic(row: Record<string, unknown>): PublicCivicReport {
   return {
     id: String(row.id ?? ''),
@@ -328,6 +312,7 @@ export async function getPendingReviewCount(): Promise<number> {
  * httpOnly cookie) in Cloud Mode, falling back seamlessly to Local Safe Mode.
  */
 export async function getAllReportsForAdmin(): Promise<CivicReport[]> {
+  lastAdminCloudError = null;
   if (isBrowser()) {
     try {
       const response = await withTimeout(
@@ -339,13 +324,22 @@ export async function getAllReportsForAdmin(): Promise<CivicReport[]> {
       if (response.ok) {
         const data = (await response.json()) as {
           cloudConfigured?: boolean;
+          error?: string;
           reports?: CivicReport[];
         };
         if (data.cloudConfigured && Array.isArray(data.reports)) {
           return data.reports;
         }
+        if (data.error) {
+          lastAdminCloudError =
+            'Cloud admin query is currently unavailable — showing Local Safe Mode dataset.';
+        }
+      } else {
+        lastAdminCloudError = `Admin cloud endpoint returned HTTP ${response.status} — showing Local Safe Mode dataset.`;
       }
     } catch (err) {
+      lastAdminCloudError =
+        'Unable to reach cloud admin endpoint — showing Local Safe Mode dataset.';
       activateFallback(
         err instanceof Error ? err.message : 'Unable to load admin queue'
       );
@@ -437,35 +431,104 @@ export async function createReport(input: CreateReportInput): Promise<CivicRepor
     mode: 'FALLBACK_HEURISTIC' as const,
   };
 
-  let storedImageData: string | null = input.image_data;
-  const client = getSupabaseClient();
+  const storedImageData: string | null = input.image_data;
 
-  if (client && storedImageData && storedImageData.startsWith('data:image/')) {
+  // Route Cloud Mode submissions through the validated server-side API route
+  // so unapproved images never hit the public Storage bucket and coordinates are fuzzed server-side.
+  if (isBrowser() && HAS_CLOUD_CONFIG && !fallbackActive) {
     try {
-      const blob = dataUrlToBlob(storedImageData);
-      if (blob) {
-        const objectPath = `${tracking_id.toLowerCase()}-${Date.now()}.jpg`;
-        const { error: uploadError } = await withTimeout(
-          client.storage.from(EVIDENCE_BUCKET).upload(objectPath, blob, {
-            contentType: 'image/jpeg',
-            upsert: false,
-          })
+      const response = await withTimeout(
+        fetch('/api/reports', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: input.title.trim(),
+            description: input.description.trim(),
+            category: input.category,
+            severity: input.severity,
+            locality: input.locality.trim(),
+            city: input.city.trim(),
+            state: input.state.trim(),
+            exact_lat: input.exact_lat,
+            exact_lng: input.exact_lng,
+            image_data: storedImageData,
+            exif_stripped: input.exif_stripped,
+            ai_screening: aiScreening,
+          }),
+        })
+      );
+
+      if (response.status === 400 || response.status === 413 || response.status === 429) {
+        const errData = (await response.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(
+          errData.error || 'Submission rejected by server validation.'
         );
-        if (!uploadError) {
-          const { data: urlData } = client.storage
-            .from(EVIDENCE_BUCKET)
-            .getPublicUrl(objectPath);
-          storedImageData = urlData.publicUrl;
-        } else {
-          console.warn(
-            '[CivicLens] Storage bucket upload skipped; storing EXIF-stripped data URL.',
-            uploadError.message
+      }
+
+      if (response.ok) {
+        const data = (await response.json()) as {
+          cloudConfigured?: boolean;
+          tracking_id?: string;
+        };
+        if (data.cloudConfigured && data.tracking_id) {
+          const serverFuzzed = generalizeCoordinates(
+            input.exact_lat,
+            input.exact_lng,
+            data.tracking_id
           );
+          const cloudReceipt: CivicReport = {
+            id,
+            tracking_id: data.tracking_id,
+            title: input.title.trim(),
+            description: input.description.trim(),
+            category: input.category,
+            severity: input.severity,
+            locality: input.locality.trim(),
+            city: input.city.trim(),
+            state: input.state.trim(),
+            exact_lat: null,
+            exact_lng: null,
+            public_lat: serverFuzzed.public_lat,
+            public_lng: serverFuzzed.public_lng,
+            image_data: null,
+            exif_stripped: input.exif_stripped,
+            status: 'PENDING_VERIFICATION',
+            public_progress: 'Reported & Verified',
+            ai_screening: aiScreening,
+            rejection_reason: null,
+            upvotes: 0,
+            audit_log: [
+              {
+                timestamp: now,
+                action: 'Report submitted anonymously (EXIF stripped)',
+                actor: 'Citizen',
+                note: 'Held in private review queue; public coordinates generalized server-side.',
+              },
+            ],
+            created_at: now,
+            updated_at: now,
+          };
+          notifyReportsUpdated();
+          return cloudReceipt;
         }
+      } else {
+        activateFallback(`Server report endpoint returned HTTP ${response.status}`);
       }
     } catch (err) {
+      if (
+        err instanceof Error &&
+        (err.message.includes('limit') ||
+          err.message.includes('required') ||
+          err.message.includes('Invalid') ||
+          err.message.includes('Too many') ||
+          err.message.includes('server validation'))
+      ) {
+        throw err;
+      }
       activateFallback(
-        err instanceof Error ? err.message : 'Evidence upload timed out'
+        err instanceof Error ? err.message : 'Unable to save report to cloud'
       );
     }
   }
@@ -508,46 +571,6 @@ export async function createReport(input: CreateReportInput): Promise<CivicRepor
     created_at: now,
     updated_at: now,
   };
-
-  const activeClient = getSupabaseClient();
-  if (activeClient) {
-    try {
-      const { error } = await withTimeout(
-        activeClient.from('civic_reports').insert({
-          id: newReport.id,
-          tracking_id: newReport.tracking_id,
-          title: newReport.title,
-          description: newReport.description,
-          category: newReport.category,
-          severity: newReport.severity,
-          locality: newReport.locality,
-          city: newReport.city,
-          state: newReport.state,
-          exact_lat: newReport.exact_lat,
-          exact_lng: newReport.exact_lng,
-          public_lat: newReport.public_lat,
-          public_lng: newReport.public_lng,
-          image_data: newReport.image_data,
-          exif_stripped: newReport.exif_stripped,
-          status: 'PENDING_VERIFICATION',
-          public_progress: 'Reported & Verified',
-          ai_screening: newReport.ai_screening,
-          rejection_reason: null,
-          upvotes: 0,
-          audit_log: newReport.audit_log,
-          created_at: newReport.created_at,
-          updated_at: newReport.updated_at,
-        })
-      );
-      if (error) throw error;
-      notifyReportsUpdated();
-      return newReport;
-    } catch (err) {
-      activateFallback(
-        err instanceof Error ? err.message : 'Unable to save report to cloud'
-      );
-    }
-  }
 
   const current = readLocalReports();
   const updated = [newReport, ...current];
@@ -647,6 +670,7 @@ export async function updatePublicProgress(
           report?: CivicReport;
         };
         if (data.cloudConfigured && data.report) {
+          notifyReportsUpdated();
           return data.report;
         }
       }
@@ -684,6 +708,7 @@ export async function updatePublicProgress(
   };
   reports[index] = updatedReport;
   writeLocalReports(reports);
+  notifyReportsUpdated();
   return updatedReport;
 }
 
@@ -738,6 +763,8 @@ export async function rejectAndPurgeReport(
     ...target,
     status: 'REJECTED',
     image_data: null, // Permanent evidence purge
+    exact_lat: null, // Data minimization: purge exact doorstep coords on reject
+    exact_lng: null,
     rejection_reason: cleanReason,
     audit_log: [
       ...target.audit_log,

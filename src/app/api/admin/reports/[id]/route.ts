@@ -1,9 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import {
   createServerSupabaseAdmin,
   extractStoragePathFromUrl,
   verifyAdminSessionFromRequest,
 } from '@/lib/adminAuth';
+import { detectRasterMimeFromBytes } from '@/lib/imageValidation';
 import {
   PUBLIC_PROGRESS_OPTIONS,
   type CivicReport,
@@ -94,10 +96,63 @@ export async function PATCH(
     const now = new Date().toISOString();
 
     if (action === 'approve') {
+      if (current.status === 'REJECTED') {
+        return NextResponse.json(
+          {
+            error:
+              'Rejected reports have purged evidence and cannot be re-approved',
+          },
+          { status: 409, headers: NO_STORE_HEADERS }
+        );
+      }
+
       const cleanNote =
         typeof body.note === 'string' && body.note.trim().length > 0
           ? body.note.trim().slice(0, 500)
           : 'Verified by human moderator for public awareness.';
+
+      let publishedImageData = current.image_data;
+      if (
+        typeof publishedImageData === 'string' &&
+        publishedImageData.startsWith('data:image/')
+      ) {
+        try {
+          const match = /^data:(image\/(?:jpeg|png|webp));base64,([\s\S]+)$/i.exec(
+            publishedImageData.trim()
+          );
+          if (match && match[2]) {
+            const bytes = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+            const detectedMime = detectRasterMimeFromBytes(
+              new Uint8Array(bytes.subarray(0, 12))
+            );
+            if (detectedMime) {
+              const ext =
+                detectedMime === 'image/png'
+                  ? 'png'
+                  : detectedMime === 'image/webp'
+                    ? 'webp'
+                    : 'jpg';
+              const objectPath = `${randomUUID()}.${ext}`;
+              const { error: uploadError } = await supabase.storage
+                .from(EVIDENCE_BUCKET)
+                .upload(objectPath, bytes, {
+                  contentType: detectedMime,
+                  upsert: false,
+                });
+              if (!uploadError) {
+                const { data: urlData } = supabase.storage
+                  .from(EVIDENCE_BUCKET)
+                  .getPublicUrl(objectPath);
+                if (urlData?.publicUrl) {
+                  publishedImageData = urlData.publicUrl;
+                }
+              }
+            }
+          }
+        } catch {
+          // Fall back safely to existing EXIF-stripped image_data
+        }
+      }
 
       const nextLog = [
         ...current.audit_log,
@@ -113,6 +168,7 @@ export async function PATCH(
         .from('civic_reports')
         .update({
           status: 'APPROVED',
+          image_data: publishedImageData,
           rejection_reason: null,
           audit_log: nextLog,
           updated_at: now,
@@ -218,11 +274,13 @@ export async function PATCH(
       },
     ];
 
-    const { data: updated, error: updateError } = await supabase
+    let { data: updated, error: updateError } = await supabase
       .from('civic_reports')
       .update({
         status: 'REJECTED',
         image_data: null,
+        exact_lat: null,
+        exact_lng: null,
         rejection_reason: cleanReason,
         audit_log: nextLog,
         updated_at: now,
@@ -230,6 +288,27 @@ export async function PATCH(
       .eq('id', id)
       .select('*')
       .single();
+
+    // Backward-safe fallback if live Postgres DB hasn't applied nullable exact_lat/exact_lng migration yet
+    if (updateError && updateError.code === '23502') {
+      console.warn(
+        '[admin/reports] exact_lat/exact_lng NOT NULL constraint active; apply supabase/schema.sql migration to purge exact coordinates on reject.'
+      );
+      const retry = await supabase
+        .from('civic_reports')
+        .update({
+          status: 'REJECTED',
+          image_data: null,
+          rejection_reason: cleanReason,
+          audit_log: nextLog,
+          updated_at: now,
+        })
+        .eq('id', id)
+        .select('*')
+        .single();
+      updated = retry.data;
+      updateError = retry.error;
+    }
 
     if (updateError) {
       return NextResponse.json(
