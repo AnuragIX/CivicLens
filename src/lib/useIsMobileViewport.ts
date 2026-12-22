@@ -5,19 +5,21 @@ import { useEffect, useState } from 'react';
 const MOBILE_QUERY = '(max-width: 767px)';
 
 /**
- * SSR-safe viewport detector returning `null` during SSR/first paint so
- * server HTML matches initial client paint and only one WebGL tree mounts.
+ * SSR-safe media query hook returning `null` until mounted so server HTML
+ * matches first client render and only one WebGL MapLibre map mounts at once.
  */
 export function useIsMobileViewport(): boolean | null {
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     const mq = window.matchMedia(MOBILE_QUERY);
-    const sync = () => setIsMobile(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    setIsMobile(mq.matches);
+
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   return isMobile;
