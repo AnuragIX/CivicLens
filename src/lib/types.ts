@@ -146,5 +146,18 @@ export const PUBLIC_PROGRESS_OPTIONS: readonly PublicProgress[] = [
   'Marked Resolved',
 ] as const;
 
-/** Network timeout in milliseconds before falling back to Local Safe Mode */
-export const SUPABASE_TIMEOUT_MS = 4000;
+export interface CreateReportOptions {
+  /** Explicitly save only to browser localStorage (offline exhibition backup). */
+  allowLocalFallback?: boolean;
+}
+
+export interface CreateReportResult {
+  report: CivicReport;
+  syncedTo: StorageMode;
+}
+
+/** Network timeout in milliseconds for cloud reads */
+export const SUPABASE_TIMEOUT_MS = 8000;
+
+/** Network timeout in milliseconds for mobile photo submissions & admin mutations */
+export const SUPABASE_SUBMIT_TIMEOUT_MS = 15000;

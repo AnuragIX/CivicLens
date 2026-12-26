@@ -15,6 +15,7 @@ import {
   Lock,
   MapPin,
   Printer,
+  RefreshCw,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -478,12 +479,19 @@ export function AdminConsole() {
 
   const [reports, setReports] = useState<CivicReport[]>([]);
   const [loading, setLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('pending');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: 'success' | 'danger'; text: string } | null>(null);
   const [cloudWarning, setCloudWarning] = useState<string | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshingRef = useRef(false);
+  const busyIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    busyIdRef.current = busyId;
+  }, [busyId]);
 
   useEffect(() => {
     return () => {
@@ -514,21 +522,63 @@ export function AdminConsole() {
     };
   }, []);
 
-  const loadReports = useCallback(async () => {
-    setLoading(true);
+  const loadReports = useCallback(async (options?: { silent?: boolean }) => {
+    const silent = options?.silent === true;
+    if (silent && (refreshingRef.current || busyIdRef.current !== null)) {
+      return;
+    }
+    refreshingRef.current = true;
+    if (silent) {
+      setIsRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     try {
       const data = await getAllReportsForAdmin();
       setReports(data);
       setCloudWarning(getLastAdminCloudError());
     } finally {
-      setLoading(false);
+      refreshingRef.current = false;
+      if (silent) {
+        setIsRefreshing(false);
+      } else {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    if (unlocked) {
-      void loadReports();
-    }
+    if (!unlocked) return;
+    void loadReports();
+
+    const handleFocus = () => {
+      void loadReports({ silent: true });
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void loadReports({ silent: true });
+      }
+    };
+    const handleReportsUpdated = () => {
+      void loadReports({ silent: true });
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('civiclens:reports-updated', handleReportsUpdated);
+
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadReports({ silent: true });
+      }
+    }, 30_000);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('civiclens:reports-updated', handleReportsUpdated);
+      clearInterval(intervalId);
+    };
   }, [unlocked, loadReports]);
 
   const showToast = (kind: 'success' | 'danger', text: string) => {
@@ -794,6 +844,19 @@ export function AdminConsole() {
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+          <button
+            type="button"
+            disabled={loading || isRefreshing}
+            onClick={() => void loadReports()}
+            className="civic-neu-pill inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-civic-navy transition-colors hover:bg-slate-300/60 disabled:opacity-60 dark:text-sky-300 dark:hover:bg-slate-700/70 sm:w-auto"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loading || isRefreshing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{loading || isRefreshing ? 'Refreshing…' : 'Refresh Queue'}</span>
+          </button>
+
           <CivicButton
             href="/admin/qr-sheet"
             variant="navy"

@@ -8,9 +8,12 @@ import {
 } from '@/lib/privacy';
 import { createSeedReports } from '@/lib/seedData';
 import {
+  SUPABASE_SUBMIT_TIMEOUT_MS,
   SUPABASE_TIMEOUT_MS,
   type CivicReport,
   type CreateReportInput,
+  type CreateReportOptions,
+  type CreateReportResult,
   type PublicCivicReport,
   type PublicProgress,
   type StorageMode,
@@ -89,6 +92,32 @@ function activateFallback(reason: string): void {
     fallbackActive = true;
     console.warn(`[CivicLens] Switching to Local Safe Mode: ${reason}`);
     notifyModeListeners();
+  }
+}
+
+function restoreCloudMode(): void {
+  if (HAS_CLOUD_CONFIG && fallbackActive) {
+    fallbackActive = false;
+    notifyModeListeners();
+  }
+}
+
+async function fetchWithAbortTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs = SUPABASE_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, timeoutMs);
+  try {
+    return await fetch(input, {
+      ...init,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -263,6 +292,7 @@ export async function getPublicApprovedReports(): Promise<PublicCivicReport[]> {
       );
       if (error) throw error;
       if (Array.isArray(data)) {
+        restoreCloudMode();
         return data.map((row) =>
           normalizeRowToPublic(row as Record<string, unknown>)
         );
@@ -292,6 +322,7 @@ export async function getPendingReviewCount(): Promise<number> {
       );
       if (error) throw error;
       if (typeof data === 'number' && Number.isFinite(data)) {
+        restoreCloudMode();
         return Math.max(0, data);
       }
     } catch (err) {
@@ -315,8 +346,10 @@ export async function getAllReportsForAdmin(): Promise<CivicReport[]> {
   lastAdminCloudError = null;
   if (isBrowser()) {
     try {
-      const response = await withTimeout(
-        fetch('/api/admin/reports', { method: 'GET', cache: 'no-store' })
+      const response = await fetchWithAbortTimeout(
+        '/api/admin/reports',
+        { method: 'GET', cache: 'no-store' },
+        SUPABASE_TIMEOUT_MS
       );
       if (response.status === 401) {
         return [];
@@ -328,6 +361,7 @@ export async function getAllReportsForAdmin(): Promise<CivicReport[]> {
           reports?: CivicReport[];
         };
         if (data.cloudConfigured && Array.isArray(data.reports)) {
+          restoreCloudMode();
           return data.reports;
         }
         if (data.error) {
@@ -366,6 +400,7 @@ export async function getReportByTrackingId(
         client.rpc('get_report_by_tracking_id', { p_tracking_id: normalized })
       );
       if (error) throw error;
+      restoreCloudMode();
       const row = Array.isArray(data) ? data[0] : data;
       if (!row || typeof row !== 'object') return null;
       const record = row as Record<string, unknown>;
@@ -410,9 +445,13 @@ export async function getReportByTrackingId(
 
 /**
  * Creates a new anonymous civic report in PENDING_VERIFICATION state.
- * Always computes deterministic ~150-250m fuzzed public coordinates.
+ * Always attempts the server-side cloud endpoint when cloud credentials are configured,
+ * never silently falling back to localStorage unless allowLocalFallback is explicitly true.
  */
-export async function createReport(input: CreateReportInput): Promise<CivicReport> {
+export async function createReport(
+  input: CreateReportInput,
+  options?: CreateReportOptions
+): Promise<CreateReportResult> {
   const now = new Date().toISOString();
   const id = generateUuid();
   const tracking_id = generateTrackingId();
@@ -432,13 +471,15 @@ export async function createReport(input: CreateReportInput): Promise<CivicRepor
   };
 
   const storedImageData: string | null = input.image_data;
+  const allowLocalFallback = options?.allowLocalFallback === true;
 
-  // Route Cloud Mode submissions through the validated server-side API route
-  // so unapproved images never hit the public Storage bucket and coordinates are fuzzed server-side.
-  if (isBrowser() && HAS_CLOUD_CONFIG && !fallbackActive) {
+  // Always attempt server-side Cloud submission when configured (even if an earlier read fell back)
+  if (isBrowser() && HAS_CLOUD_CONFIG && !allowLocalFallback) {
+    let response: Response;
     try {
-      const response = await withTimeout(
-        fetch('/api/reports', {
+      response = await fetchWithAbortTimeout(
+        '/api/reports',
+        {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -455,82 +496,87 @@ export async function createReport(input: CreateReportInput): Promise<CivicRepor
             exif_stripped: input.exif_stripped,
             ai_screening: aiScreening,
           }),
-        })
+        },
+        SUPABASE_SUBMIT_TIMEOUT_MS
       );
-
-      if (response.status === 400 || response.status === 413 || response.status === 429) {
-        const errData = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
         throw new Error(
-          errData.error || 'Submission rejected by server validation.'
+          'Upload timed out on a slow connection. Tap Retry to send to the cloud review queue.'
         );
       }
-
-      if (response.ok) {
-        const data = (await response.json()) as {
-          cloudConfigured?: boolean;
-          tracking_id?: string;
-        };
-        if (data.cloudConfigured && data.tracking_id) {
-          const serverFuzzed = generalizeCoordinates(
-            input.exact_lat,
-            input.exact_lng,
-            data.tracking_id
-          );
-          const cloudReceipt: CivicReport = {
-            id,
-            tracking_id: data.tracking_id,
-            title: input.title.trim(),
-            description: input.description.trim(),
-            category: input.category,
-            severity: input.severity,
-            locality: input.locality.trim(),
-            city: input.city.trim(),
-            state: input.state.trim(),
-            exact_lat: null,
-            exact_lng: null,
-            public_lat: serverFuzzed.public_lat,
-            public_lng: serverFuzzed.public_lng,
-            image_data: null,
-            exif_stripped: input.exif_stripped,
-            status: 'PENDING_VERIFICATION',
-            public_progress: 'Reported & Verified',
-            ai_screening: aiScreening,
-            rejection_reason: null,
-            upvotes: 0,
-            audit_log: [
-              {
-                timestamp: now,
-                action: 'Report submitted anonymously (EXIF stripped)',
-                actor: 'Citizen',
-                note: 'Held in private review queue; public coordinates generalized server-side.',
-              },
-            ],
-            created_at: now,
-            updated_at: now,
-          };
-          notifyReportsUpdated();
-          return cloudReceipt;
-        }
-      } else {
-        activateFallback(`Server report endpoint returned HTTP ${response.status}`);
-      }
-    } catch (err) {
-      if (
-        err instanceof Error &&
-        (err.message.includes('limit') ||
-          err.message.includes('required') ||
-          err.message.includes('Invalid') ||
-          err.message.includes('Too many') ||
-          err.message.includes('server validation'))
-      ) {
-        throw err;
-      }
-      activateFallback(
-        err instanceof Error ? err.message : 'Unable to save report to cloud'
+      throw new Error(
+        'Could not reach the cloud review queue. Check your connection and tap Retry.'
       );
     }
+
+    if (!response.ok) {
+      const errData = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      throw new Error(
+        errData.error ||
+          `Cloud server returned HTTP ${response.status}. Please retry.`
+      );
+    }
+
+    const data = (await response.json().catch(() => ({}))) as {
+      cloudConfigured?: boolean;
+      tracking_id?: string;
+    };
+
+    if (!data.cloudConfigured) {
+      throw new Error(
+        'Cloud database sync is not configured on the server (missing SUPABASE_SERVICE_ROLE_KEY).'
+      );
+    }
+
+    if (!data.tracking_id) {
+      throw new Error(
+        'Cloud server did not return a Tracking ID. Please retry.'
+      );
+    }
+
+    restoreCloudMode();
+    const serverFuzzed = generalizeCoordinates(
+      input.exact_lat,
+      input.exact_lng,
+      data.tracking_id
+    );
+    const cloudReceipt: CivicReport = {
+      id,
+      tracking_id: data.tracking_id,
+      title: input.title.trim(),
+      description: input.description.trim(),
+      category: input.category,
+      severity: input.severity,
+      locality: input.locality.trim(),
+      city: input.city.trim(),
+      state: input.state.trim(),
+      exact_lat: null,
+      exact_lng: null,
+      public_lat: serverFuzzed.public_lat,
+      public_lng: serverFuzzed.public_lng,
+      image_data: null,
+      exif_stripped: input.exif_stripped,
+      status: 'PENDING_VERIFICATION',
+      public_progress: 'Reported & Verified',
+      ai_screening: aiScreening,
+      rejection_reason: null,
+      upvotes: 0,
+      audit_log: [
+        {
+          timestamp: now,
+          action: 'Report submitted anonymously (EXIF stripped)',
+          actor: 'Citizen',
+          note: 'Held in private review queue; public coordinates generalized server-side.',
+        },
+      ],
+      created_at: now,
+      updated_at: now,
+    };
+    notifyReportsUpdated();
+    return { report: cloudReceipt, syncedTo: 'CLOUD_SUPABASE' };
   }
 
   const newReport: CivicReport = {
@@ -576,7 +622,7 @@ export async function createReport(input: CreateReportInput): Promise<CivicRepor
   const updated = [newReport, ...current];
   writeLocalReports(updated);
   notifyReportsUpdated();
-  return newReport;
+  return { report: newReport, syncedTo: 'LOCAL_SAFE_MODE' };
 }
 
 /** Approves a report for public awareness map & feed with an Admin audit note. */
@@ -589,12 +635,14 @@ export async function approveReport(
 
   if (isBrowser()) {
     try {
-      const response = await withTimeout(
-        fetch(`/api/admin/reports/${encodeURIComponent(id)}`, {
+      const response = await fetchWithAbortTimeout(
+        `/api/admin/reports/${encodeURIComponent(id)}`,
+        {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'approve', note }),
-        })
+        },
+        SUPABASE_SUBMIT_TIMEOUT_MS
       );
       if (response.status === 401) return null;
       if (response.ok) {
@@ -603,6 +651,7 @@ export async function approveReport(
           report?: CivicReport;
         };
         if (data.cloudConfigured && data.report) {
+          restoreCloudMode();
           notifyReportsUpdated();
           return data.report;
         }
@@ -656,12 +705,14 @@ export async function updatePublicProgress(
 
   if (isBrowser()) {
     try {
-      const response = await withTimeout(
-        fetch(`/api/admin/reports/${encodeURIComponent(id)}`, {
+      const response = await fetchWithAbortTimeout(
+        `/api/admin/reports/${encodeURIComponent(id)}`,
+        {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'progress', progress, note: auditNote }),
-        })
+        },
+        SUPABASE_SUBMIT_TIMEOUT_MS
       );
       if (response.status === 401) return null;
       if (response.ok) {
@@ -670,6 +721,7 @@ export async function updatePublicProgress(
           report?: CivicReport;
         };
         if (data.cloudConfigured && data.report) {
+          restoreCloudMode();
           notifyReportsUpdated();
           return data.report;
         }
@@ -727,12 +779,14 @@ export async function rejectAndPurgeReport(
 
   if (isBrowser()) {
     try {
-      const response = await withTimeout(
-        fetch(`/api/admin/reports/${encodeURIComponent(id)}`, {
+      const response = await fetchWithAbortTimeout(
+        `/api/admin/reports/${encodeURIComponent(id)}`,
+        {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'reject', reason: cleanReason }),
-        })
+        },
+        SUPABASE_SUBMIT_TIMEOUT_MS
       );
       if (response.status === 401) return null;
       if (response.ok) {
@@ -741,6 +795,7 @@ export async function rejectAndPurgeReport(
           report?: CivicReport;
         };
         if (data.cloudConfigured && data.report) {
+          restoreCloudMode();
           notifyReportsUpdated();
           return data.report;
         }
@@ -820,6 +875,7 @@ export async function confirmIssue(
       );
       if (error) throw error;
       if (typeof data === 'number') {
+        restoreCloudMode();
         markSessionConfirmed(id);
         return { upvotes: data, alreadyConfirmed: false };
       }

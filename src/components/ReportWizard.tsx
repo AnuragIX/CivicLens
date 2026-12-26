@@ -41,7 +41,7 @@ import {
   stripImageExifAndCompress,
   type StrippedImageResult,
 } from '@/lib/privacy';
-import { createReport } from '@/lib/store';
+import { createReport, hasCloudCredentials } from '@/lib/store';
 import {
   REPORT_CATEGORIES,
   REPORT_SEVERITIES,
@@ -49,6 +49,7 @@ import {
   type CivicReport,
   type ReportCategory,
   type ReportSeverity,
+  type StorageMode,
 } from '@/lib/types';
 
 const LocationPicker = dynamic(
@@ -132,7 +133,10 @@ export function ReportWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [submitStage, setSubmitStage] = useState(0);
   const [receipt, setReceipt] = useState<CivicReport | null>(null);
+  const [syncDestination, setSyncDestination] = useState<StorageMode | null>(null);
+  const [cloudSubmitFailed, setCloudSubmitFailed] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
+  const lastScreeningRef = useRef<AiScreeningResult | null>(null);
 
   const handleImageFile = async (file: File | undefined) => {
     if (!file) return;
@@ -237,10 +241,11 @@ export function ReportWizard() {
 
   const goBack = () => {
     setErrorMsg(null);
+    setCloudSubmitFailed(false);
     setStep((prev) => (prev > 1 ? ((prev - 1) as 1 | 2 | 3 | 4) : 1));
   };
 
-  const runFinalSubmit = async () => {
+  const runFinalSubmit = async (allowLocalFallback = false) => {
     if (submitting) return;
     if (!validateStep(1)) {
       setStep(1);
@@ -258,15 +263,12 @@ export function ReportWizard() {
 
     setSubmitting(true);
     setErrorMsg(null);
+    if (allowLocalFallback) {
+      setCloudSubmitFailed(false);
+    }
 
     try {
-      // Stage 1: Confirm client-side EXIF-stripped output
-      setSubmitStage(0);
-      await new Promise((resolve) => setTimeout(resolve, 350));
-
-      // Stage 2: Call advisory pre-screening API route (never auto-publishes)
-      setSubmitStage(1);
-      let screening: AiScreeningResult = {
+      let screening: AiScreeningResult = lastScreeningRef.current ?? {
         verdict: 'NEEDS_REVIEW',
         confidence: 0.5,
         flags: ['Automated screening unreachable'],
@@ -275,44 +277,61 @@ export function ReportWizard() {
         mode: 'FALLBACK_HEURISTIC',
       };
 
-      try {
-        const response = await fetch('/api/screen-image', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            imageDataUrl: imageResult.dataUrl,
-            title: title.trim(),
-            category,
-            description: description.trim(),
-            locality: locality.trim(),
-          }),
-        });
-        if (response.ok) {
-          screening = (await response.json()) as AiScreeningResult;
+      if (!allowLocalFallback || !lastScreeningRef.current) {
+        // Stage 1: Confirm client-side EXIF-stripped output
+        setSubmitStage(0);
+        await new Promise((resolve) => setTimeout(resolve, 350));
+
+        // Stage 2: Call advisory pre-screening API route (never auto-publishes)
+        setSubmitStage(1);
+        try {
+          const response = await fetch('/api/screen-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageDataUrl: imageResult.dataUrl,
+              title: title.trim(),
+              category,
+              description: description.trim(),
+              locality: locality.trim(),
+            }),
+          });
+          if (response.ok) {
+            screening = (await response.json()) as AiScreeningResult;
+            lastScreeningRef.current = screening;
+          }
+        } catch {
+          // Keep safe fallback screening if browser is completely offline
         }
-      } catch {
-        // Keep safe fallback screening if browser is completely offline
       }
 
       // Stage 3: Save privately into PENDING_VERIFICATION queue
       setSubmitStage(2);
-      const saved = await createReport({
-        title: title.trim(),
-        description: description.trim(),
-        category,
-        severity,
-        locality: locality.trim(),
-        city: city.trim(),
-        state: stateName.trim(),
-        exact_lat: coords.lat,
-        exact_lng: coords.lng,
-        image_data: imageResult.dataUrl,
-        exif_stripped: imageResult.exifStripped,
-        ai_screening: screening,
-      });
+      const result = await createReport(
+        {
+          title: title.trim(),
+          description: description.trim(),
+          category,
+          severity,
+          locality: locality.trim(),
+          city: city.trim(),
+          state: stateName.trim(),
+          exact_lat: coords.lat,
+          exact_lng: coords.lng,
+          image_data: imageResult.dataUrl,
+          exif_stripped: imageResult.exifStripped,
+          ai_screening: screening,
+        },
+        { allowLocalFallback }
+      );
 
-      setReceipt(saved);
+      setCloudSubmitFailed(false);
+      setSyncDestination(result.syncedTo);
+      setReceipt(result.report);
     } catch (err) {
+      if (!allowLocalFallback && hasCloudCredentials()) {
+        setCloudSubmitFailed(true);
+      }
       setErrorMsg(
         err instanceof Error
           ? err.message
@@ -360,6 +379,9 @@ export function ReportWizard() {
     setCity('');
     setStateName('Assam');
     setReceipt(null);
+    setSyncDestination(null);
+    setCloudSubmitFailed(false);
+    lastScreeningRef.current = null;
     setCopiedId(false);
     setSubmitStage(0);
   };
@@ -375,6 +397,30 @@ export function ReportWizard() {
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-civic-ink dark:text-slate-100">
             Report Submitted Privately
           </h1>
+
+          <div className="mt-3 flex flex-col items-center gap-1.5">
+            {syncDestination === 'CLOUD_SUPABASE' ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1 text-xs font-semibold text-white">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Synced to Cloud Review Queue</span>
+                </span>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Moderators on any device can now review and verify this report.
+                </p>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-600 px-3.5 py-1 text-xs font-semibold text-white">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Saved on This Device Only (Local Safe Mode)</span>
+                </span>
+                <p className="text-[11px] text-amber-800 dark:text-amber-300">
+                  Stored in this browser&apos;s local storage — it will not appear on another device&apos;s Admin Console.
+                </p>
+              </>
+            )}
+          </div>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Queued for Human Verification. Your report and photo remain private
             until reviewed by a moderator.
@@ -524,9 +570,29 @@ export function ReportWizard() {
         {errorMsg && (
           <div
             role="alert"
-            className="mb-5 rounded-lg border border-civic-crimson-border bg-civic-crimson-bg px-4 py-3 text-xs font-medium text-civic-crimson"
+            className="mb-5 space-y-3 rounded-lg border border-civic-crimson-border bg-civic-crimson-bg px-4 py-3 text-xs font-medium text-civic-crimson dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-300"
           >
-            {errorMsg}
+            <p>{errorMsg}</p>
+            {step === 4 && cloudSubmitFailed && (
+              <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void runFinalSubmit(false)}
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  Retry Cloud Submission
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void runFinalSubmit(true)}
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-full border border-amber-500/50 bg-white px-4 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-50 disabled:opacity-60 dark:bg-slate-900 dark:text-amber-200 dark:hover:bg-slate-800"
+                >
+                  Save on This Device Only (Offline Demo)
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -1027,10 +1093,14 @@ export function ReportWizard() {
               icon={ShieldCheck}
               filled
               loading={submitting}
-              onClick={() => void runFinalSubmit()}
+              onClick={() => void runFinalSubmit(false)}
               className="w-full sm:w-auto"
             >
-              {submitting ? 'Submitting…' : 'Submit Report for Verification'}
+              {submitting
+                ? 'Submitting…'
+                : cloudSubmitFailed
+                  ? 'Retry Cloud Submission'
+                  : 'Submit Report for Verification'}
             </CivicButton>
           )}
         </div>

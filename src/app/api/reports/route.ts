@@ -286,8 +286,13 @@ export async function POST(request: Request) {
 
     const { error } = await supabase.from('civic_reports').insert(record);
     if (error) {
+      console.error('[api/reports] Supabase insert failed:', {
+        code: error.code,
+        message: error.message,
+        hint: error.hint,
+      });
       return NextResponse.json(
-        { error: 'Unable to save report right now' },
+        { error: 'Unable to save report to cloud database right now. Please retry.' },
         { status: 500, headers: NO_STORE_HEADERS }
       );
     }
